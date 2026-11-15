@@ -101,6 +101,10 @@ class UIManager {
     this.initSakuraEffect();
     screen.classList.remove('hidden');
 
+    // 解除防白屏初始遮罩 & 刷新断点恢复按钮
+    if (typeof window.dismissPreloader === 'function') window.dismissPreloader();
+    if (window.autoSaveManager?.updateHomeResumeButton) window.autoSaveManager.updateHomeResumeButton();
+
     // 检查是否有新解禁系统的破印金芒演出
     if (this.pendingUnlockAnimationKeys && this.pendingUnlockAnimationKeys.length > 0) {
       const keys = [...this.pendingUnlockAnimationKeys];

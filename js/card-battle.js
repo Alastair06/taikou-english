@@ -1746,6 +1746,7 @@ class CardBattleEngine {
 
     this.persistentDeck[idx] = upId;
     this.savePersistentDeck();
+    if (window.autoSaveManager) window.autoSaveManager.saveAll({ showBadge: true });
 
     if (window.audioEngine) {
       if (window.audioEngine.playWoodHammer) window.audioEngine.playWoodHammer();
@@ -1841,6 +1842,85 @@ class CardBattleEngine {
 
     // 启动第 1 回合
     this.startTurn();
+    if (window.autoSaveManager) window.autoSaveManager.saveAll();
+  }
+
+  /**
+   * 序列化当前战斗状态快照 (用于自动存档与断点续战)
+   */
+  serializeBattleState() {
+    if (!this.isActive || !this.enemy) return null;
+    return {
+      isActive: this.isActive,
+      stageNum: this.stageNum,
+      turn: this.turn,
+      heroHp: this.heroHp,
+      heroMaxHp: this.heroMaxHp,
+      heroEnergy: this.heroEnergy,
+      heroMaxEnergy: this.heroMaxEnergy || 3,
+      heroBlock: this.heroBlock,
+      heroStrength: this.heroStrength || 0,
+      heroDexterity: this.heroDexterity || 0,
+      heroVulnerable: this.heroVulnerable || 0,
+      heroWeak: this.heroWeak || 0,
+      heroThorns: this.heroThorns || 0,
+      heroMetallicize: this.heroMetallicize || 0,
+      enemy: {
+        id: this.enemy.id,
+        name: this.enemy.name,
+        title: this.enemy.title,
+        avatar: this.enemy.avatar,
+        hp: this.enemy.hp,
+        maxHp: this.enemy.maxHp,
+        block: this.enemy.block || 0,
+        intent: this.enemy.intent,
+        nextMove: this.enemy.nextMove,
+        strength: this.enemy.strength || 0,
+        vulnerable: this.enemy.vulnerable || 0,
+        poison: this.enemy.poison || 0,
+        skills: this.enemy.skills || []
+      },
+      hand: [...this.hand],
+      drawPile: [...this.drawPile],
+      discardPile: [...this.discardPile],
+      persistentDeck: [...this.persistentDeck],
+      timestamp: Date.now()
+    };
+  }
+
+  /**
+   * 从自动存档中恢复战场 (断点续战)
+   */
+  resumeBattle(state) {
+    if (!state || !state.enemy) return false;
+    this.isActive = true;
+    this.stageNum = state.stageNum || 1;
+    this.turn = state.turn || 1;
+    this.heroHp = state.heroHp;
+    this.heroMaxHp = state.heroMaxHp;
+    this.heroEnergy = state.heroEnergy;
+    this.heroMaxEnergy = state.heroMaxEnergy || 3;
+    this.heroBlock = state.heroBlock || 0;
+    this.heroStrength = state.heroStrength || 0;
+    this.heroDexterity = state.heroDexterity || 0;
+    this.heroVulnerable = state.heroVulnerable || 0;
+    this.heroWeak = state.heroWeak || 0;
+    this.heroThorns = state.heroThorns || 0;
+    this.heroMetallicize = state.heroMetallicize || 0;
+    this.enemy = { ...state.enemy };
+    this.hand = [...state.hand];
+    this.drawPile = [...(state.drawPile || [])];
+    this.discardPile = [...(state.discardPile || [])];
+    if (state.persistentDeck) this.persistentDeck = [...state.persistentDeck];
+
+    // 渲染战场视口与手牌
+    this.renderBattleArena();
+    this.checkEndTurnGuidance();
+
+    if (window.ui) {
+      window.ui.showToast(`⚔️ 战局已无缝恢复！第 ${this.stageNum} 关 · 回合 ${this.turn}`, '🎴');
+    }
+    return true;
   }
 
   /**
@@ -2087,8 +2167,7 @@ class CardBattleEngine {
     }
 
     this.renderBattleArena();
-
-    // 回合开始：敌将用英语呼喊战术意图！(儿童英语纯正美音输入)
+    if (window.autoSaveManager) window.autoSaveManager.triggerAutoSave();
     setTimeout(() => {
       this.speakEnemyIntent();
     }, 550);
@@ -2332,6 +2411,7 @@ class CardBattleEngine {
 
     // 重新渲染手牌与状态
     this.renderBattleArena();
+    if (window.autoSaveManager) window.autoSaveManager.triggerAutoSave();
   }
 
   /**
@@ -2861,6 +2941,10 @@ class CardBattleEngine {
    */
   handleVictory() {
     this.isActive = false;
+    if (window.autoSaveManager) {
+      window.autoSaveManager.clearBattleCheckpoint();
+      window.autoSaveManager.saveAll();
+    }
 
     // 播放大捷雅乐与太鼓
     if (window.audioEngine?.playVictoryFanfare) {
@@ -2917,6 +3001,10 @@ class CardBattleEngine {
    */
   handleDefeat() {
     this.isActive = false;
+    if (window.autoSaveManager) {
+      window.autoSaveManager.clearBattleCheckpoint();
+      window.autoSaveManager.saveAll();
+    }
     if (window.audioEngine?.playMistake) window.audioEngine.playMistake();
     if (window.ui) {
       window.ui.showToast('🛡️ 战况胶着，暂时鸣金收兵！回营休整后再战！', '⚠️');

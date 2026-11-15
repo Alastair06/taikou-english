@@ -2,10 +2,11 @@
  * 太阁英语立志传 · PWA 离线运行与资产缓存 Service Worker (sw.js)
  * - 纯单机离线可用：断网也能畅玩战术卡牌决斗、宅邸装扮与集市贸易
  * - 极速加载：核心 App Shell 秒开
+ * - 防白屏设计：ignoreSearch 匹配版本化文件，避免网络抖动导致白屏
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v40';
+const CACHE_NAME = 'taikou-english-v41';
 
 const PRECACHE_ASSETS = [
   './',
@@ -41,6 +42,7 @@ const PRECACHE_ASSETS = [
   'js/scenic-world.js',
   'js/siege-battle.js',
   'js/card-battle.js',
+  'js/auto-save.js',
   'js/honor-scroll.js',
   'js/ui.js',
   'js/app.js'
@@ -96,27 +98,40 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match('./').then(res => res || caches.match('index.html')))
+        .catch(() => caches.match('./', { ignoreSearch: true }).then(res => res || caches.match('index.html', { ignoreSearch: true })))
     );
     return;
   }
 
-  // 静态资产请求：优先匹配本地缓存秒开，并在后台异步更新缓存 (Stale-While-Revalidate)
+  // 静态资产请求：优先匹配本地缓存秒开 (ignoreSearch 兼容 ?v=41 参数)，后台异步更新
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(req).then((cachedResponse) => {
-        const fetchPromise = fetch(req)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-              cache.put(req, networkResponse.clone());
-            }
-            return networkResponse;
-          })
-          .catch(() => null);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // 1. 优先查缓存 (忽略 ?v=41 查询参数，彻底杜绝缓存穿透白屏)
+      const cachedResponse = await cache.match(req, { ignoreSearch: true });
+      if (cachedResponse) {
+        // 后台静默刷新缓存
+        fetch(req).then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            cache.put(req, networkResponse.clone());
+          }
+        }).catch(() => {});
+        return cachedResponse;
+      }
 
-        // 如果本地已有缓存，则直接秒回本地缓存；否则等待网络响应
-        return cachedResponse || fetchPromise;
-      });
+      // 2. 缓存未命中则发起网络请求
+      try {
+        const networkResponse = await fetch(req);
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          cache.put(req, networkResponse.clone());
+        }
+        return networkResponse;
+      } catch (err) {
+        // 网络失败时的离线兜底
+        const fallback = await caches.match(req, { ignoreSearch: true });
+        if (fallback) return fallback;
+        // 杜绝返回 null 导致 TypeError 崩溃
+        return new Response('', { status: 408, statusText: 'Offline Asset Unavailable' });
+      }
     })
   );
 });

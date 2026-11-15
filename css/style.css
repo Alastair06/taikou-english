@@ -51,7 +51,7 @@ body, html {
   font-family: var(--font-simplified-cn);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f0fdf4; /* 清新草甸浅底色 */
+  background: #1c1612; /* 和风玄漆深底色，彻底杜绝切页白屏闪烁 */
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
@@ -10473,3 +10473,146 @@ body.theme-light .btn-home-fullscreen {
   0% { transform: translateY(0); }
   100% { transform: translateY(-4px); }
 }
+
+/* ============================================================
+   防白屏启动预载与自动存盘系统视觉规范 (v41)
+   ============================================================ */
+
+/* 顶部/右上角轻量自动存盘胶囊提示 */
+.auto-save-pill {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(52, 211, 153, 0.65);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.auto-save-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 主页断点恢复战斗高亮按键 */
+.btn-resume-battle-urgent {
+  background: linear-gradient(135deg, #d97706, #b45309) !important;
+  border: 1.5px solid #fef08a !important;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.6) !important;
+  animation: urgentResumePulse 1.2s infinite;
+}
+
+@keyframes urgentResumePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
+  50% { transform: scale(1.02); box-shadow: 0 0 20px rgba(245, 158, 11, 0.9); }
+}
+
+/* 防白屏自救预载壳 */
+.taikou-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #1c1612 radial-gradient(circle at 50% 30%, #2e2017 0%, #1c1612 80%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fef08a;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.taikou-preloader.is-faded {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.preloader-crest {
+  font-size: 52px;
+  margin-bottom: 12px;
+  animation: crestPulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes crestPulse {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.7)); }
+}
+
+.preloader-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+
+.preloader-sub {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+  text-align: center;
+  max-width: 80%;
+  line-height: 1.4;
+}
+
+.preloader-bar-wrap {
+  width: 180px;
+  height: 6px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.preloader-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  border-radius: 999px;
+  animation: preloaderSlide 1.2s infinite ease-in-out;
+  transform-origin: left;
+}
+
+@keyframes preloaderSlide {
+  0% { transform: scaleX(0.1); }
+  50% { transform: scaleX(0.75); }
+  100% { transform: scaleX(1); }
+}
+
+.preloader-rescue-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn-rescue-action {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border: 1px solid #fef08a;
+  color: #1e1b4b;
+  font-size: 14px;
+  font-weight: 900;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  transition: transform 0.15s;
+}
+
+.btn-rescue-action:active {
+  transform: scale(0.96);
+}
+

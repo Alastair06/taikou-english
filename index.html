@@ -18,16 +18,79 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
 
-  <!-- 儿童自然拼读与圆润无障碍字体 (Fredoka & Quicksand) -->
+  <!-- 儿童自然拼读与圆润无障碍字体 (异步非阻塞加载，杜绝弱网/离线白屏) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  </noscript>
 
   <!-- 样式表 -->
-  <link rel="stylesheet" href="css/style.css?v=32">
-  <link rel="stylesheet" href="css/modal.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=41">
+  <link rel="stylesheet" href="css/modal.css?v=41">
+
+  <!-- 全局防白屏与崩溃自救看门狗 (Crash Watchdog & Rescue) -->
+  <script>
+    window.__TAIKOU_CRASH__ = { errors: [] };
+    window.addEventListener('error', function(e) {
+      console.error('[Taikou Watchdog] 捕获运行时错误:', e.message, e.filename, e.lineno);
+      window.__TAIKOU_CRASH__.errors.push({ msg: e.message, file: e.filename, line: e.lineno, time: Date.now() });
+      try { if (window.autoSaveManager) window.autoSaveManager.saveAll({ isEmergency: true }); } catch(_) {}
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      console.warn('[Taikou Watchdog] 捕获未处理 Promise 异常:', e.reason);
+    });
+
+    // 防白屏自救超时器 (若 3.5 秒仍未正常进入游戏，激活应急恢复通道)
+    window.__watchdogTimer = setTimeout(function() {
+      const preloader = document.getElementById('taikou-preloader');
+      if (preloader && !preloader.classList.contains('is-faded')) {
+        console.warn('[Taikou Watchdog] 探测到渲染停滞，激活军情自救通道！');
+        const status = document.getElementById('preloader-status');
+        if (status) status.innerHTML = '🛡️ 军机就绪 · 点击直接进入游戏 (存档完好)';
+        const rescueBox = document.getElementById('preloader-rescue-box');
+        if (rescueBox) rescueBox.classList.remove('hidden');
+      }
+    }, 3500);
+
+    // 解除遮罩通用函数
+    window.dismissPreloader = function() {
+      if (window.__watchdogTimer) {
+        clearTimeout(window.__watchdogTimer);
+        window.__watchdogTimer = null;
+      }
+      const preloader = document.getElementById('taikou-preloader');
+      if (preloader) {
+        preloader.classList.add('is-faded');
+        setTimeout(function() { preloader.remove(); }, 600);
+      }
+    };
+
+    // 强制恢复进入大本营
+    window.emergencyEnterHome = function() {
+      window.dismissPreloader();
+      try {
+        if (window.ui) window.ui.showHomeScreen();
+      } catch(e) {
+        const home = document.getElementById('home-screen');
+        if (home) home.classList.remove('hidden');
+      }
+    };
+  </script>
 </head>
-<body>
+<body style="background: #1c1612;">
+  <!-- 防白屏初始装载与灾备自救屏 (Crash-Proof Loading & Rescue Shell) -->
+  <div id="taikou-preloader" class="taikou-preloader">
+    <div class="preloader-crest">🏯</div>
+    <div class="preloader-title">太阁英语立志传</div>
+    <div class="preloader-sub" id="preloader-status">正在装载战国军机绘卷...</div>
+    <div class="preloader-bar-wrap"><div class="preloader-bar-fill"></div></div>
+    <div class="preloader-rescue-box hidden" id="preloader-rescue-box">
+      <button class="btn-rescue-action" onclick="window.emergencyEnterHome()">🏠 一键进入战国大本营</button>
+      <button class="btn-rescue-action" style="background: linear-gradient(135deg, #10b981, #047857); color:#fff;" onclick="if (window.autoSaveManager?.hasBattleCheckpoint()) { window.dismissPreloader(); window.autoSaveManager.resumeBattleCheckpoint(); } else { window.emergencyEnterHome(); }">⚔️ 恢复上次战斗</button>
+    </div>
+  </div>
   <!-- 游戏主视口：HTML5 Canvas 60FPS 大世界 (已由晴和漫游绘卷替代，保留底层兼容) -->
   <div id="game-viewport" class="hidden">
     <canvas id="game-canvas"></canvas>
@@ -474,7 +537,7 @@
     <div class="home-content">
       <!-- 游戏主标题 -->
       <div class="home-header">
-        <div class="home-badge">🏯 战国大本营 <span style="opacity:0.8; font-size:11px; margin-left:6px; background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:10px;">v40</span></div>
+        <div class="home-badge">🏯 战国大本营 <span style="opacity:0.8; font-size:11px; margin-left:6px; background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:10px;">v41</span><span class="save-status-indicator" style="font-size:11px; margin-left:8px; opacity:0.85; color:#6ee7b7;">💾 自动存档中</span></div>
         <h1 class="home-title">太阁英语立志传 <img src="assets/ui/seal_taikou.png" class="title-seal" alt="印"></h1>
         <div class="home-header-tools">
           <button class="btn-home-fullscreen btn-home-hall" id="btn-home-hall" onclick="window.ui.openAchievementsModal()" title="天下布武大名殿堂与传世信物博览">🏆 殿堂</button>
@@ -1137,33 +1200,34 @@
   </script>
 
     <!-- 脚本模块按依赖加载 -->
-  <script src="js/words-data.js?v=40"></script>
-  <script src="js/phonics.js?v=40"></script>
-  <script src="js/progress.js?v=40"></script>
-  <script src="js/speech.js?v=40"></script>
-  <script src="js/skill-cards.js?v=40"></script>
-  <script src="js/quest-system.js?v=40"></script>
-  <script src="js/officer-system.js?v=40"></script>
-  <script src="js/nanban-trade.js?v=40"></script>
-  <script src="js/minigame-dojo.js?v=40"></script>
-  <script src="js/minigame-temple.js?v=40"></script>
-  <script src="js/hero.js?v=40"></script>
-  <script src="js/game-characters.js?v=40"></script>
-  <script src="js/treasure-hunt.js?v=40"></script>
-  <script src="js/tokichiro-estate.js?v=40"></script>
-  <script src="js/taikou-theater.js?v=40"></script>
-  <script src="js/lexicon-scrolls.js?v=40"></script>
-  <script src="js/game-map.js?v=40"></script>
-  <script src="js/minigame-tea.js?v=40"></script>
-  <script src="js/minigame-medicine.js?v=40"></script>
-  <script src="js/taikou-town.js?v=40"></script>
-  <script src="js/overworld.js?v=40"></script>
-  <script src="js/game-engine.js?v=40"></script>
-  <script src="js/scenic-world.js?v=40"></script>
-  <script src="js/siege-battle.js?v=40"></script>
-  <script src="js/card-battle.js?v=40"></script>
-  <script src="js/honor-scroll.js?v=40"></script>
-  <script src="js/ui.js?v=40"></script>
-  <script src="js/app.js?v=40"></script>
+  <script src="js/words-data.js?v=41"></script>
+  <script src="js/phonics.js?v=41"></script>
+  <script src="js/progress.js?v=41"></script>
+  <script src="js/speech.js?v=41"></script>
+  <script src="js/skill-cards.js?v=41"></script>
+  <script src="js/quest-system.js?v=41"></script>
+  <script src="js/officer-system.js?v=41"></script>
+  <script src="js/nanban-trade.js?v=41"></script>
+  <script src="js/minigame-dojo.js?v=41"></script>
+  <script src="js/minigame-temple.js?v=41"></script>
+  <script src="js/hero.js?v=41"></script>
+  <script src="js/game-characters.js?v=41"></script>
+  <script src="js/treasure-hunt.js?v=41"></script>
+  <script src="js/tokichiro-estate.js?v=41"></script>
+  <script src="js/taikou-theater.js?v=41"></script>
+  <script src="js/lexicon-scrolls.js?v=41"></script>
+  <script src="js/game-map.js?v=41"></script>
+  <script src="js/minigame-tea.js?v=41"></script>
+  <script src="js/minigame-medicine.js?v=41"></script>
+  <script src="js/taikou-town.js?v=41"></script>
+  <script src="js/overworld.js?v=41"></script>
+  <script src="js/game-engine.js?v=41"></script>
+  <script src="js/scenic-world.js?v=41"></script>
+  <script src="js/siege-battle.js?v=41"></script>
+  <script src="js/card-battle.js?v=41"></script>
+  <script src="js/auto-save.js?v=41"></script>
+  <script src="js/honor-scroll.js?v=41"></script>
+  <script src="js/ui.js?v=41"></script>
+  <script src="js/app.js?v=41"></script>
 </body>
 </html>

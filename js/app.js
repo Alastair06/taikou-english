@@ -25,6 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       window.ui.showHomeScreen(); // 默认启动展示战国大本营主页！
     }
+
+    // 检查并自动刷新未完结战局的“⚡ 恢复战局”按钮
+    if (window.autoSaveManager) {
+      window.autoSaveManager.updateHomeResumeButton();
+    }
+    // 解除防白屏预载遮罩
+    if (typeof window.dismissPreloader === 'function') {
+      window.dismissPreloader();
+    }
   } catch (err) {
     console.error('UI/World init error:', err);
   }
