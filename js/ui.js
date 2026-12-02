@@ -158,10 +158,14 @@ class UIManager {
     
     const curIdx = window.progressManager ? window.progressManager.getCurrentIndex() : 0;
     const curStage = Math.floor(curIdx / 3) + 1;
+    const allWords = window.wordManager ? window.wordManager.getAllTextbookWordsFlat() : [];
+    const stageWords = allWords.slice((curStage - 1) * 3, (curStage - 1) * 3 + 3);
 
-    // 优先开启战国英语战术卡牌决斗（英语语义破敌·连词成句，告别死板做题选单词！）
-    if (window.cardBattle) {
-      window.cardBattle.startBattle({ stageNum: curStage });
+    // 优先开启战国英语战术卡牌决斗（或行军路线图）
+    if (window.cardBattle && typeof window.cardBattle.openStageRouteModal === 'function') {
+      window.cardBattle.openStageRouteModal({ stageNum: curStage, stageWords, isReplay: false });
+    } else if (window.cardBattle) {
+      window.cardBattle.startBattle({ stageNum: curStage, stageWords, isReplay: false });
     } else if (window.siegeBattle) {
       window.siegeBattle.startSiege(curStage);
     } else if (window.scenicWorld) {
@@ -198,13 +202,10 @@ class UIManager {
 
     const heartsVal = document.getElementById('home-hearts-val');
     if (heartsVal) {
-      let heartsStr = '';
-      for (let i = 0; i < maxHearts; i++) {
-        heartsStr += (i < curHearts)
-          ? '<img src="assets/ui/magatama_green.png" class="hud-magatama-bead" alt="勾玉" style="width:18px;height:18px;vertical-align:middle;margin-right:2px;">'
-          : '<img src="assets/ui/magatama_green.png" class="hud-magatama-bead hud-bead-empty" alt="勾玉" style="width:18px;height:18px;vertical-align:middle;margin-right:2px;opacity:0.25;filter:grayscale(100%);">';
-      }
-      heartsVal.innerHTML = heartsStr;
+      const battleMax = window.heroManager.getBattleMaxHp ? window.heroManager.getBattleMaxHp() : 30;
+      const battleCur = window.heroManager.getBattleCurrentHp ? window.heroManager.getBattleCurrentHp() : battleMax;
+      heartsVal.innerHTML = `<span style="color:#dc2626; font-weight:800;">❤️ ${battleCur}/${battleMax} HP</span>`;
+      heartsVal.title = `当前决斗生命值 (${battleCur}/${battleMax}) · 官位与茶室可永久提升上限`;
     }
 
     const isLimitReached = window.progressManager ? window.progressManager.isDailyStageLimitReached() : false;
@@ -529,7 +530,7 @@ class UIManager {
             <span class="word-cn-text">${w.emoji} ${w.cn}</span>
           </div>
           <div class="word-actions">
-            <button class="btn-mini-audio" onclick="event.stopPropagation(); window.audioEngine.speak('${w.en}')" title="朗读发音">🔊</button>
+            <button class="btn-mini-audio" onclick="event.stopPropagation(); window.audioEngine.speak('${String(w.en || '').replace(/'/g, "\\'")}')" title="朗读发音">🔊</button>
             <button class="btn-mini-select" onclick="window.ui.selectProgressWord(${globalIdx})">
               ${isActive ? '进行中 ⭐' : '🎯 从此开练'}
             </button>
@@ -603,6 +604,43 @@ class UIManager {
   }
 
   /**
+   * 家长端存档保险箱：一键导出全量存档码
+   */
+  exportSaveVault() {
+    if (!window.saveStore) return;
+    const code = window.saveStore.exportSaveCode();
+    const input = document.getElementById('parent-save-code-input');
+    if (input) {
+      input.value = code;
+      input.select();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code)
+        .then(() => this.showToast('📤 全量存档码已导出并复制到剪贴板！', '🔐'))
+        .catch(() => this.showToast('📤 存档码已生成，请手动长按下方输入框复制保存！', '🔐'));
+    } else {
+      this.showToast('📤 存档码已生成在下方输入框，请复制妥善保存！', '🔐');
+    }
+  }
+
+  /**
+   * 家长端存档保险箱：导入并立即恢复存档
+   */
+  importSaveVault() {
+    if (!window.saveStore) return;
+    const input = document.getElementById('parent-save-code-input');
+    const code = input ? input.value.trim() : '';
+    const res = window.saveStore.importSaveCode(code);
+    if (res && res.ok) {
+      this.openParentProgressModal();
+      this.updateHomeProfile();
+      this.showToast('📥 存档已无损恢复！进度、卡组与金币已同步！', '✨');
+    } else {
+      this.showToast(`⚠️ 导入失败：${res?.error || '格式错误'}`, '⚠️');
+    }
+  }
+
+  /**
    * 打开今日主命大捷与鸣金休整对话框 (严格保障每日10分钟与3-5词吸收上限)
    */
   openTodayFinishedModal() {
@@ -637,7 +675,7 @@ class UIManager {
             </div>
             <div class="today-finished-words-grid">
               ${words.map(w => `
-                <div class="today-word-card" onclick="if(window.audioEngine) window.audioEngine.speak('${w.en}')" title="点击听发音">
+                <div class="today-word-card" onclick="if(window.audioEngine) window.audioEngine.speak('${String(w.en || '').replace(/'/g, "\\'")}')" title="点击听发音">
                   <span style="font-size:18px;">${w.emoji || '📖'}</span>
                   <span class="word-en">${w.en}</span>
                   <span class="word-cn">${w.cn}</span>
@@ -845,7 +883,7 @@ class UIManager {
       }
 
       const wordsChips = stageWords.map(w => `
-        <span class="stage-word-tag" onclick="event.stopPropagation(); if(window.audioEngine) window.audioEngine.speak('${w.en}')" title="点击倾听标准真人发音">
+        <span class="stage-word-tag" onclick="event.stopPropagation(); if(window.audioEngine) window.audioEngine.speak('${String(w.en || '').replace(/'/g, "\\'")}')" title="点击倾听标准真人发音">
           🔊 ${w.en} <small style="color:#786455; font-family:var(--font-simplified-cn); margin-left:3px;">${w.cn}</small>
         </span>
       `).join('');
@@ -906,7 +944,9 @@ class UIManager {
       window.audioEngine.playTaikoDrum();
     }
 
-    if (window.siegeBattle) {
+    if (window.cardBattle) {
+      window.cardBattle.startBattle({ stageNum, stageWords, isReplay });
+    } else if (window.siegeBattle) {
       window.siegeBattle.startSiege(stageNum, stageWords, isReplay);
     } else if (window.scenicWorld) {
       window.scenicWorld.show(stageNum);
@@ -947,7 +987,7 @@ class UIManager {
             <span style="font-size: 13px; color: var(--text-sub);">言灵评测殿</span>
           </div>
 
-          <div class="speech-word-display" id="speech-target-display" style="cursor: pointer;" onclick="if(window.audioEngine) window.audioEngine.speak('${word.en}')" title="点击听真人纯正范读">
+          <div class="speech-word-display" id="speech-target-display" style="cursor: pointer;" onclick="if(window.audioEngine) window.audioEngine.speak('${String(word.en || '').replace(/'/g, "\\'")}')" title="点击听真人纯正范读">
             ${word.en}
           </div>
 
@@ -960,10 +1000,10 @@ class UIManager {
           </div>
 
           <div class="speech-controls-row">
-            <button class="btn btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${word.en}')" style="font-size: 16px;">
+            <button class="btn btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${String(word.en || '').replace(/'/g, "\\'")}')" style="font-size: 16px;">
               🔊 范读倾听
             </button>
-            <button class="btn-mic-record" id="btn-speech-record" onclick="window.ui.triggerSpeechRecognition('${word.en}')" title="点击开始跟读录音">
+            <button class="btn-mic-record" id="btn-speech-record" onclick="window.ui.triggerSpeechRecognition('${String(word.en || '').replace(/'/g, "\\'")}')" title="点击开始跟读录音">
               🎙️
             </button>
             <button class="btn btn-secondary" onclick="window.ui.nextSpeechEvalWord()" style="font-size: 16px;">
@@ -1291,7 +1331,7 @@ class UIManager {
             <div class="v-word-box-header">📖 战利品词汇</div>
             <div class="v-words-stack">
               ${wordsList.map(w => `
-                <div class="v-compact-card" onclick="if(window.audioEngine) window.audioEngine.speak('${w.en}')">
+                <div class="v-compact-card" onclick="if(window.audioEngine) window.audioEngine.speak('${String(w.en || '').replace(/'/g, "\\'")}')">
                   <span class="v-emoji">${w.emoji || '📖'}</span>
                   <div class="v-word-text">
                     <span class="v-en">${w.en}</span>
@@ -1321,6 +1361,7 @@ class UIManager {
    * 领赏入仕：将金币与武勋入账，触发可能的大名晋升仪式，并呈现进军下一关通道与战国物语！
    */
   claimVictoryReward() {
+    if (this.hasClaimedCurrentVictory) return;
     this.hasClaimedCurrentVictory = true;
     const data = this.lastVictoryData || {};
     const gold = data.totalGold || 100;
@@ -1343,6 +1384,11 @@ class UIManager {
     // 每日打卡推进
     if (window.progressManager) {
       window.progressManager.finishTodayQuest({ isReplay: isReplay, stageNum: curStageNum });
+    }
+
+    // 自动持久化进账与通关进度
+    if (window.autoSaveManager) {
+      window.autoSaveManager.saveAll({ showBadge: true });
     }
 
     // 判定是否有新系统解禁
@@ -1886,7 +1932,17 @@ class UIManager {
 
     const curIdx = window.progressManager ? window.progressManager.getCurrentIndex() : 0;
     const stageNum = Math.floor(curIdx / 3) + 1;
-    if (window.siegeBattle) {
+    const allWords = window.wordManager ? window.wordManager.getAllTextbookWordsFlat() : [];
+    const stageWords = allWords.slice((stageNum - 1) * 3, (stageNum - 1) * 3 + 3);
+    const data = this.lastVictoryData || {};
+
+    if (window.cardBattle && (data.mode === 'card-battle' || !data.mode)) {
+      if (typeof window.cardBattle.openStageRouteModal === 'function') {
+        window.cardBattle.openStageRouteModal({ stageNum, stageWords, isReplay: false });
+      } else {
+        window.cardBattle.startBattle({ stageNum, stageWords, isReplay: false });
+      }
+    } else if (window.siegeBattle) {
       window.siegeBattle.startSiege(stageNum);
     } else if (window.scenicWorld) {
       window.scenicWorld.show(stageNum);
@@ -1906,7 +1962,13 @@ class UIManager {
 
     const curIdx = window.progressManager ? window.progressManager.getCurrentIndex() : 0;
     const stageNum = Math.floor(curIdx / 3) + 1;
-    if (window.siegeBattle) {
+    const allWords = window.wordManager ? window.wordManager.getAllTextbookWordsFlat() : [];
+    const stageWords = allWords.slice((stageNum - 1) * 3, (stageNum - 1) * 3 + 3);
+    const data = this.lastVictoryData || {};
+
+    if (window.cardBattle && (data.mode === 'card-battle' || !data.mode)) {
+      window.cardBattle.startBattle({ stageNum, stageWords, isReplay: false });
+    } else if (window.siegeBattle) {
       window.siegeBattle.startSiege(stageNum);
     } else if (window.scenicWorld) {
       window.scenicWorld.show(stageNum);
@@ -1925,23 +1987,19 @@ class UIManager {
     if (vp) vp.classList.add('hidden');
 
     const data = this.lastVictoryData || {};
-    if (data.isReplay && data.stageNum && data.words) {
-      if (window.siegeBattle) {
-        window.siegeBattle.startSiege(data.stageNum, data.words, true);
-      } else if (window.scenicWorld) {
-        window.scenicWorld.show(data.stageNum);
-      }
-      this.showToast(`🔄 重新出征第 ${data.stageNum} 关，温故知新！`, '⚔️');
-    } else {
-      const curIdx = window.progressManager ? window.progressManager.getCurrentIndex() : 0;
-      const stageNum = Math.floor(curIdx / 3) + 1;
-      if (window.siegeBattle) {
-        window.siegeBattle.startSiege(stageNum);
-      } else if (window.scenicWorld) {
-        window.scenicWorld.show(stageNum);
-      }
-      this.showToast(`🔄 重新出征第 ${stageNum} 关，温故知新！`, '⚔️');
+    const curIdx = window.progressManager ? window.progressManager.getCurrentIndex() : 0;
+    const stageNum = (data.isReplay && data.stageNum) ? data.stageNum : (data.stageNum || Math.floor(curIdx / 3) + 1);
+    const allWords = window.wordManager ? window.wordManager.getAllTextbookWordsFlat() : [];
+    const stageWords = (data.words && data.words.length > 0) ? data.words : allWords.slice((stageNum - 1) * 3, (stageNum - 1) * 3 + 3);
+
+    if (window.cardBattle && data.mode === 'card-battle') {
+      window.cardBattle.startBattle({ stageNum, stageWords, isReplay: !!data.isReplay });
+    } else if (window.siegeBattle) {
+      window.siegeBattle.startSiege(stageNum, stageWords, !!data.isReplay);
+    } else if (window.scenicWorld) {
+      window.scenicWorld.show(stageNum);
     }
+    this.showToast(`🔄 重新出征第 ${stageNum} 关，温故知新！`, '⚔️');
   }
 
   /**
@@ -4002,7 +4060,7 @@ class UIManager {
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:28px;">${w.emoji || '📖'}</span>
-              <button class="btn btn-sm btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${w.en}')" style="padding:4px 8px;">
+              <button class="btn btn-sm btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${String(w.en || '').replace(/'/g, "\\'")}')" style="padding:4px 8px;">
                 🔊
               </button>
             </div>

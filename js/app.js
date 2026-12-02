@@ -4,7 +4,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. 初始化 2D 动作游戏引擎
+  // 1. 初始化 2D 动作游戏引擎 (仅准备资源与绑定，不启动后台 60FPS 空转循环)
   try {
     window.gameEngine = new GameEngine();
     window.gameEngine.init('game-canvas');

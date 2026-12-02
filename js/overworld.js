@@ -321,8 +321,12 @@ class JapanOverworldManager {
   }
 
   startLoop() {
+    if (this.animId) cancelAnimationFrame(this.animId);
     const loop = () => {
-      if (!this.isActive) return;
+      if (!this.isActive || document.hidden) {
+        this.animId = null;
+        return;
+      }
       this.updateMovement();
       this.checkProximity();
       this.render();
@@ -809,6 +813,9 @@ class JapanOverworldManager {
 
   checkAndTriggerDailyTribute() {
     if ((window.siegeBattle && window.siegeBattle.isActive) || (window.cardBattle && window.cardBattle.isActive)) return;
+    const home = document.getElementById('home-screen');
+    if (!home || home.classList.contains('hidden')) return;
+    if (document.getElementById('modal-stage-route') || document.getElementById('modal-card-deck-viewer') || document.querySelector('.modal-overlay:not(.hidden)')) return;
 
     const today = new Date().toISOString().slice(0, 10);
     const lastDate = localStorage.getItem('taikou_tribute_date');

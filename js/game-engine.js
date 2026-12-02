@@ -98,8 +98,35 @@ class GameEngine {
     this.bindKeyboard();
     this.loadTodayEncounters();
 
+    // 惰性调度：仅当旧 2D 画布视口显式激活时才运行 60FPS 渲染循环，避免在 iPad 后台空转耗尽显存导致白屏
+    this.isRunning = false;
+    this.animFrameId = null;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.stop();
+      } else {
+        const vp = document.getElementById('game-viewport');
+        if (vp && !vp.classList.contains('hidden')) {
+          this.start();
+        }
+      }
+    });
+  }
+
+  start() {
+    if (this.isRunning) return;
     this.isRunning = true;
-    requestAnimationFrame((t) => this.gameLoop(t));
+    this.resizeCanvas();
+    this.animFrameId = requestAnimationFrame((t) => this.gameLoop(t));
+  }
+
+  stop() {
+    this.isRunning = false;
+    if (this.animFrameId) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    }
   }
 
   resizeCanvas() {
@@ -223,16 +250,26 @@ class GameEngine {
   }
 
   /**
-   * 主循环 60 FPS
+   * 主循环 60 FPS (视口隐藏或页面切后台时自动休眠，彻底消除 iPad 白屏隐患)
    */
   gameLoop() {
-    if (!this.isRunning) return;
+    if (!this.isRunning || document.hidden) {
+      this.isRunning = false;
+      this.animFrameId = null;
+      return;
+    }
+    const vp = document.getElementById('game-viewport');
+    if (!vp || vp.classList.contains('hidden')) {
+      this.isRunning = false;
+      this.animFrameId = null;
+      return;
+    }
     this.tick++;
 
     this.update();
     this.render();
 
-    requestAnimationFrame(() => this.gameLoop());
+    this.animFrameId = requestAnimationFrame(() => this.gameLoop());
   }
 
   /**

@@ -60,6 +60,9 @@ class ProgressManager {
   saveState() {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+      if (window.saveStore && !window.saveStore.isSaving) {
+        window.saveStore.markDirty('progress');
+      }
     } catch (e) {
       console.error('Progress save failed:', e);
     }

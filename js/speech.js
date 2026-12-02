@@ -282,6 +282,12 @@ class AudioEngine {
   }
 
   speakViaAudioElement(text, rate = null) {
+    // 若浏览器已明确处于断网离线状态，秒切本地 Web Speech API，零卡顿等待
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      this.speakViaSpeechSynth(text, rate);
+      return;
+    }
+
     if (!this.wordAudio && typeof document !== 'undefined') {
       try {
         this.wordAudio = document.createElement('audio');
@@ -299,37 +305,49 @@ class AudioEngine {
         this.wordAudio.currentTime = 0;
       } catch (e) {}
 
-      // 有道词典真人美音 API (type=2 代表标准美音，国内与海外 CDN 极速分发)
+      // 有道词典真人美音 API (type=2 代表标准美音，SW 层亦会协助本地 Cache)
       const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(text)}&type=2`;
       this.wordAudio.src = audioUrl;
-      if (rate !== null && rate > 0) {
-        this.wordAudio.playbackRate = rate;
-      } else {
-        this.wordAudio.playbackRate = 1.0;
-      }
+      this.wordAudio.playbackRate = (rate !== null && rate > 0) ? rate : 1.0;
 
-      let started = false;
+      let settled = false;
+      const fallbackToLocal = (reason) => {
+        if (settled) return;
+        settled = true;
+        if (timeoutId) clearTimeout(timeoutId);
+        console.warn('[AudioEngine] 在线发音超时或受限，切至本地语音引擎:', reason);
+        this.speakViaSpeechSynth(text, rate);
+      };
+
+      // 1200ms 弱网超时熔断，彻底杜绝弱网无声阻塞
+      const timeoutId = setTimeout(() => {
+        fallbackToLocal('1200ms network timeout');
+      }, 1200);
+
+      this.wordAudio.onplaying = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeoutId);
+        }
+      };
+
+      this.wordAudio.onerror = () => {
+        fallbackToLocal('audio element error');
+      };
+
       const playPromise = this.wordAudio.play();
-
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise
           .then(() => {
-            started = true;
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeoutId);
+            }
           })
           .catch((err) => {
-            console.warn('Word audio play error, falling back to Web Speech API:', err);
-            if (!started) {
-              this.speakViaSpeechSynth(text, rate);
-            }
+            fallbackToLocal(err?.message || 'play rejected');
           });
       }
-
-      this.wordAudio.onerror = () => {
-        if (!started) {
-          console.warn('Word audio network error, falling back to Web Speech API');
-          this.speakViaSpeechSynth(text, rate);
-        }
-      };
     } else {
       this.speakViaSpeechSynth(text, rate);
     }

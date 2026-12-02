@@ -27,8 +27,8 @@
   </noscript>
 
   <!-- 样式表 -->
-  <link rel="stylesheet" href="css/style.css?v=41">
-  <link rel="stylesheet" href="css/modal.css?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
+  <link rel="stylesheet" href="css/modal.css?v=42">
 
   <!-- 全局防白屏与崩溃自救看门狗 (Crash Watchdog & Rescue) -->
   <script>
@@ -207,7 +207,7 @@
       </div>
 
       <div class="siege-hud-right">
-        <button class="btn btn-secondary btn-sm" id="btn-siege-voice" onclick="window.siegeBattle.speakCurrentWord()" title="发音">🔊 发音</button>
+        <button class="btn btn-secondary btn-sm" id="btn-siege-voice" onclick="if (window.cardBattle?.isActive) { window.cardBattle.speakEnemyIntent(); } else { window.siegeBattle.speakCurrentWord(); }" title="发音">🔊 发音</button>
         <button class="btn btn-secondary btn-sm" id="btn-siege-fullscreen" onclick="window.ui.toggleFullscreen()" title="全屏">⛶</button>
         <div class="siege-combo-pill" id="siege-combo-pill">⚔️ 连击 x<span id="siege-combo-val">0</span></div>
         <button class="btn btn-secondary btn-sm" onclick="window.siegeBattle.retreat()" title="撤退回大本营">✕ 撤军</button>
@@ -537,7 +537,7 @@
     <div class="home-content">
       <!-- 游戏主标题 -->
       <div class="home-header">
-        <div class="home-badge">🏯 战国大本营 <span style="opacity:0.8; font-size:11px; margin-left:6px; background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:10px;">v41</span><span class="save-status-indicator" style="font-size:11px; margin-left:8px; opacity:0.85; color:#6ee7b7;">💾 自动存档中</span></div>
+        <div class="home-badge">🏯 战国大本营 <span style="opacity:0.8; font-size:11px; margin-left:6px; background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:10px;">v42</span><span class="save-status-indicator" style="font-size:11px; margin-left:8px; opacity:0.85; color:#6ee7b7;">💾 自动存档中</span></div>
         <h1 class="home-title">太阁英语立志传 <img src="assets/ui/seal_taikou.png" class="title-seal" alt="印"></h1>
         <div class="home-header-tools">
           <button class="btn-home-fullscreen btn-home-hall" id="btn-home-hall" onclick="window.ui.openAchievementsModal()" title="天下布武大名殿堂与传世信物博览">🏆 殿堂</button>
@@ -740,6 +740,21 @@
             <button class="btn btn-secondary btn-sm" id="btn-toggle-daily-limit" onclick="window.ui.toggleParentDailyLimit()">
               🔓 特许今日进军下一关
             </button>
+          </div>
+
+          <!-- 家长存档保险箱 (导出/导入存档码，免疫 iPad 清理缓存) -->
+          <div class="parent-save-vault" style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-weight: 800; color: #92400e; font-size: 14px;">🔐 存档保险箱（全 14 模块双备份 · 换设备/防清理）</div>
+                <div style="font-size: 12px; color: #b45309;">导出存档码保存或粘贴恢复，完整迁移词汇掌握、卡组强化、官位与金币</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" id="btn-export-save-code" onclick="window.ui.exportSaveVault()">📤 导出存档码</button>
+                <button class="btn btn-primary btn-sm" id="btn-import-save-code" onclick="window.ui.importSaveVault()">📥 导入恢复</button>
+              </div>
+            </div>
+            <textarea id="parent-save-code-input" rows="2" placeholder="点击“📤 导出存档码”生成备份，或在此粘贴 TAIKOU1:... 后点导入恢复" style="width:100%; font-size:12px; font-family:monospace; padding:6px 8px; border:1px solid #e2e8f0; border-radius:8px; resize:vertical; background:#ffffff; color:#0f172a;"></textarea>
           </div>
 
           <!-- 📖 新增：2024新版教材 178 词生词对照总表 -->
@@ -1200,34 +1215,34 @@
   </script>
 
     <!-- 脚本模块按依赖加载 -->
-  <script src="js/words-data.js?v=41"></script>
-  <script src="js/phonics.js?v=41"></script>
-  <script src="js/progress.js?v=41"></script>
-  <script src="js/speech.js?v=41"></script>
-  <script src="js/skill-cards.js?v=41"></script>
-  <script src="js/quest-system.js?v=41"></script>
-  <script src="js/officer-system.js?v=41"></script>
-  <script src="js/nanban-trade.js?v=41"></script>
-  <script src="js/minigame-dojo.js?v=41"></script>
-  <script src="js/minigame-temple.js?v=41"></script>
-  <script src="js/hero.js?v=41"></script>
-  <script src="js/game-characters.js?v=41"></script>
-  <script src="js/treasure-hunt.js?v=41"></script>
-  <script src="js/tokichiro-estate.js?v=41"></script>
-  <script src="js/taikou-theater.js?v=41"></script>
-  <script src="js/lexicon-scrolls.js?v=41"></script>
-  <script src="js/game-map.js?v=41"></script>
-  <script src="js/minigame-tea.js?v=41"></script>
-  <script src="js/minigame-medicine.js?v=41"></script>
-  <script src="js/taikou-town.js?v=41"></script>
-  <script src="js/overworld.js?v=41"></script>
-  <script src="js/game-engine.js?v=41"></script>
-  <script src="js/scenic-world.js?v=41"></script>
-  <script src="js/siege-battle.js?v=41"></script>
-  <script src="js/card-battle.js?v=41"></script>
-  <script src="js/auto-save.js?v=41"></script>
-  <script src="js/honor-scroll.js?v=41"></script>
-  <script src="js/ui.js?v=41"></script>
-  <script src="js/app.js?v=41"></script>
+  <script src="js/words-data.js?v=42"></script>
+  <script src="js/phonics.js?v=42"></script>
+  <script src="js/progress.js?v=42"></script>
+  <script src="js/speech.js?v=42"></script>
+  <script src="js/skill-cards.js?v=42"></script>
+  <script src="js/quest-system.js?v=42"></script>
+  <script src="js/officer-system.js?v=42"></script>
+  <script src="js/nanban-trade.js?v=42"></script>
+  <script src="js/minigame-dojo.js?v=42"></script>
+  <script src="js/minigame-temple.js?v=42"></script>
+  <script src="js/hero.js?v=42"></script>
+  <script src="js/game-characters.js?v=42"></script>
+  <script src="js/treasure-hunt.js?v=42"></script>
+  <script src="js/tokichiro-estate.js?v=42"></script>
+  <script src="js/taikou-theater.js?v=42"></script>
+  <script src="js/lexicon-scrolls.js?v=42"></script>
+  <script src="js/game-map.js?v=42"></script>
+  <script src="js/minigame-tea.js?v=42"></script>
+  <script src="js/minigame-medicine.js?v=42"></script>
+  <script src="js/taikou-town.js?v=42"></script>
+  <script src="js/overworld.js?v=42"></script>
+  <script src="js/game-engine.js?v=42"></script>
+  <script src="js/scenic-world.js?v=42"></script>
+  <script src="js/siege-battle.js?v=42"></script>
+  <script src="js/card-battle.js?v=42"></script>
+  <script src="js/auto-save.js?v=42"></script>
+  <script src="js/honor-scroll.js?v=42"></script>
+  <script src="js/ui.js?v=42"></script>
+  <script src="js/app.js?v=42"></script>
 </body>
 </html>

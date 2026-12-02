@@ -103,6 +103,9 @@ class HeroManager {
   saveHeroData() {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.hero));
+      if (window.saveStore && !window.saveStore.isSaving) {
+        window.saveStore.markDirty('hero');
+      }
     } catch (e) {
       console.error('Hero save failed:', e);
     }
@@ -313,6 +316,14 @@ class HeroManager {
     this.hero.gold += finalEarn;
     this.saveHeroData();
     return finalEarn;
+  }
+
+  spendGold(amount) {
+    if (!amount || amount <= 0) return true;
+    if ((this.hero.gold || 0) < amount) return false;
+    this.hero.gold -= amount;
+    this.saveHeroData();
+    return true;
   }
 
   addReward(merit, gold) {

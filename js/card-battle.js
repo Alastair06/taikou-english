@@ -100,10 +100,151 @@ const ENGLISH_PHRASE_COMBOS = [
     phraseEn: "Ruler and pencil!",
     phraseCn: "规矩画策！",
     desc: "智谋超群！造成 6 穿甲伤害并摸 1 张牌",
-    effect: (battle) => { 
-      battle.enemy.hp = Math.max(0, battle.enemy.hp - 6); 
-      battle.drawCards(1); 
+    effect: (battle) => {
+      battle.enemy.hp = Math.max(0, battle.enemy.hp - 6);
+      battle.drawCards(1);
     }
+  },
+  // --- 人教版 PEP Unit 1~4 全单元核心句型连携 (新增 20+ 组) ---
+  {
+    pair: ['good', 'morning'],
+    phraseEn: "Good morning!",
+    phraseCn: "晨光问安！",
+    desc: "神清气爽！获得 6 护甲并回 1 气力",
+    effect: (battle) => { battle.heroBlock += 6; battle.heroEnergy = Math.min(battle.heroMaxEnergy + 2, battle.heroEnergy + 1); }
+  },
+  {
+    pair: ['good', 'afternoon'],
+    phraseEn: "Good afternoon!",
+    phraseCn: "午后军仪！",
+    desc: "精神百倍！获得 6 护甲并抽 1 牌",
+    effect: (battle) => { battle.heroBlock += 6; battle.drawCards(1); }
+  },
+  {
+    pair: ['hello', 'friend'],
+    phraseEn: "Hello, friend!",
+    phraseCn: "知交见礼！",
+    desc: "友军呼应！力量 +2 并获 5 护甲",
+    effect: (battle) => { battle.heroStrength += 2; battle.heroBlock += 5; }
+  },
+  {
+    pair: ['nice', 'meet'],
+    phraseEn: "Nice to meet you!",
+    phraseCn: "幸会知己！",
+    desc: "结缘相助！抽 2 张牌并恢复 4 生命",
+    effect: (battle) => { battle.drawCards(2); battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 4); }
+  },
+  {
+    pair: ['happy', 'birthday'],
+    phraseEn: "Happy birthday!",
+    phraseCn: "庆典同欢！",
+    desc: "普天同庆！恢复 8 生命并回 1 气力",
+    effect: (battle) => { battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 8); battle.heroEnergy = Math.min(battle.heroMaxEnergy + 2, battle.heroEnergy + 1); }
+  },
+  {
+    pair: ['cut', 'cake'],
+    phraseEn: "Cut the cake!",
+    phraseCn: "利刃分甘！",
+    desc: "精准一刀！8 穿甲伤害并恢复 5 生命",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 8); battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 5); }
+  },
+  {
+    pair: ['draw', 'star'],
+    phraseEn: "Draw a star!",
+    phraseCn: "星纹结阵！",
+    desc: "阵法成型！6 伤害并施加 2 易伤",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 6); battle.enemy.vulnerable = (battle.enemy.vulnerable || 0) + 2; }
+  },
+  {
+    pair: ['red', 'apple'],
+    phraseEn: "Red apple!",
+    phraseCn: "赤果充饥！",
+    desc: "军粮补给！恢复 6 生命并力量 +1",
+    effect: (battle) => { battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 6); battle.heroStrength += 1; }
+  },
+  {
+    pair: ['blue', 'kite'],
+    phraseEn: "Blue kite!",
+    phraseCn: "青鸢侦敌！",
+    desc: "高空侦察！获得 8 护甲并抽 1 牌",
+    effect: (battle) => { battle.heroBlock += 8; battle.drawCards(1); }
+  },
+  {
+    pair: ['pink', 'flower'],
+    phraseEn: "Pink flower!",
+    phraseCn: "落樱繁花！",
+    desc: "樱舞护体！恢复 6 生命并获 6 护甲",
+    effect: (battle) => { battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 6); battle.heroBlock += 6; }
+  },
+  {
+    pair: ['big', 'dog'],
+    phraseEn: "Big dog!",
+    phraseCn: "猛犬突阵！",
+    desc: "威风凛凛！造成 10 伤并施加 1 虚弱",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 10); battle.enemy.weak = (battle.enemy.weak || 0) + 1; }
+  },
+  {
+    pair: ['cute', 'cat'],
+    phraseEn: "Cute cat!",
+    phraseCn: "灵猫闪避！",
+    desc: "敏捷如猫！获得 7 护甲并抽 1 牌",
+    effect: (battle) => { battle.heroBlock += 7; battle.drawCards(1); }
+  },
+  {
+    pair: ['play', 'game'],
+    phraseEn: "Play a game!",
+    phraseCn: "棋局破阵！",
+    desc: "运筹帷幄！抽 2 张牌并造成 5 伤害",
+    effect: (battle) => { battle.drawCards(2); battle.enemy.hp = Math.max(0, battle.enemy.hp - 5); }
+  },
+  {
+    pair: ['make', 'wish'],
+    phraseEn: "Make a wish!",
+    phraseCn: "祈愿胜捷！",
+    desc: "诚心祈福！恢复 7 生命并回 1 气力",
+    effect: (battle) => { battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 7); battle.heroEnergy = Math.min(battle.heroMaxEnergy + 2, battle.heroEnergy + 1); }
+  },
+  {
+    pair: ['blow_out', 'candle'],
+    phraseEn: "Blow out the candle!",
+    phraseCn: "吹灭烽火！",
+    desc: "熄敌锐气！10 穿甲伤并施加 2 虚弱",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 10); battle.enemy.weak = (battle.enemy.weak || 0) + 2; }
+  },
+  {
+    pair: ['two', 'slash'],
+    phraseEn: "Two slashes!",
+    phraseCn: "二连斩击！",
+    desc: "连环疾斩！追加 7 点物理伤害",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 7); }
+  },
+  {
+    pair: ['three', 'strike'],
+    phraseEn: "Three strikes!",
+    phraseCn: "三段突刺！",
+    desc: "疾风三刺！追加 9 点物理伤害",
+    effect: (battle) => { battle.enemy.hp = Math.max(0, battle.enemy.hp - 9); }
+  },
+  {
+    pair: ['red', 'yellow'],
+    phraseEn: "Red and yellow!",
+    phraseCn: "炽焰军旗！",
+    desc: "战旗迎风！力量 +2 并施加 1 易伤",
+    effect: (battle) => { battle.heroStrength += 2; battle.enemy.vulnerable = (battle.enemy.vulnerable || 0) + 1; }
+  },
+  {
+    pair: ['green', 'blue'],
+    phraseEn: "Green and blue!",
+    phraseCn: "青山绿水！",
+    desc: "山水养神！获得 8 护甲并恢复 5 生命",
+    effect: (battle) => { battle.heroBlock += 8; battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + 5); }
+  },
+  {
+    pair: ['schoolbag', 'pen'],
+    phraseEn: "Pen in schoolbag!",
+    phraseCn: "锦囊藏锋！",
+    desc: "妙计随身！抽 2 张牌",
+    effect: (battle) => { battle.drawCards(2); }
   }
 ];
 
@@ -459,12 +600,147 @@ class CardBattleEngine {
     this.turnCardsPlayed = []; // 本回合出牌记录，用于连词成句
     this.countersTriggeredThisBattle = 0; // 本局英语识策克制计数
 
-    // 核心卡牌数据库
+    // 核心卡牌数据库 + 动态注入人教版 178 个课本词汇卡与进阶版
     this.cardDatabase = this.initCardDatabase();
+    this.populateTextbookCardDatabase();
+
+    // 战役阶段与 3 节点微型行军路线状态
+    this.stageWords = [];
+    this.isReplay = false;
+    this.stageRoute = null;
+    this.voiceBoostActive = false;
+    this.revealEnemyCn = false;
 
     // 战胜回调
     this.onVictoryCallback = null;
     this.onDefeatCallback = null;
+  }
+
+  /**
+   * 标准化获取卡牌基础 ID (剥离升级后缀 '+' 与动态前缀 'tb_')
+   */
+  getCardBaseId(cardIdOrObj) {
+    if (!cardIdOrObj) return '';
+    if (typeof cardIdOrObj === 'object') {
+      return String(cardIdOrObj.baseId || cardIdOrObj.id || '').replace(/\+$/, '').replace(/^tb_/, '');
+    }
+    const c = this.cardDatabase?.[cardIdOrObj];
+    if (c && c.baseId) return String(c.baseId).replace(/\+$/, '').replace(/^tb_/, '');
+    return String(cardIdOrObj).replace(/\+$/, '').replace(/^tb_/, '');
+  }
+
+  /**
+   * 获取卡牌纯净英文发音文本 (绝不带 '+' 号，避免有道请求失败或念成 plus)
+   */
+  getCardSpeakText(card) {
+    if (!card) return '';
+    return String(card.speakText || card.en || '').replace(/\+$/, '').trim();
+  }
+
+  /**
+   * 安全获取卡牌定义 (若未缓存课本动态词卡则即时构造)
+   */
+  getCard(cardId) {
+    if (!cardId) return null;
+    if (this.cardDatabase[cardId]) return this.cardDatabase[cardId];
+    this.populateTextbookCardDatabase();
+    return this.cardDatabase[cardId] || null;
+  }
+
+  /**
+   * 178 个课本词「动态言灵卡炉」：按词性与语义自动映射为平衡战术卡及 '+' 强化卡
+   */
+  populateTextbookCardDatabase() {
+    if (!window.wordManager || typeof window.wordManager.getAllTextbookWordsFlat !== 'function') return;
+    const allWords = window.wordManager.getAllTextbookWordsFlat();
+    if (!Array.isArray(allWords)) return;
+
+    const numberWords = new Set(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'number', 'many', 'how many']);
+    const colorWords = new Set(['color', 'red', 'blue', 'green', 'yellow', 'white', 'black', 'pink', 'orange', 'colorful', 'light']);
+    const foodWords = new Set(['apple', 'banana', 'cake', 'egg', 'fish', 'noodle', 'ice cream', 'water', 'have']);
+    const animalWords = new Set(['cat', 'dog', 'duck', 'hen', 'lion', 'monkey', 'pig', 'rabbit', 'pet', 'woof']);
+    const verbWords = new Set(['run', 'jump', 'fly', 'swim', 'play', 'go', 'draw', 'cut', 'make', 'stop', 'look', 'show', 'love', 'thank', 'blow out', 'meet', 'wish']);
+    const familyWords = new Set(['friend', 'family', 'father', 'mother', 'mom', 'brother', 'sister', 'grandpa', 'grandma', 'uncle', 'aunt', 'boy', 'girl', 'teacher', 'doctor', 'nurse', 'farmer', 'cook', 'worker', 'hello', 'hi', 'nice', 'good', 'happy', 'welcome', 'morning', 'afternoon']);
+
+    allWords.forEach((w) => {
+      const enRaw = (w.en || '').trim();
+      if (!enRaw) return;
+      const slug = enRaw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!slug) return;
+
+      // 若手动精编库中已有同名 ID（如 meet, friend, book, run 等），仅补全 speakText 与 isTextbook 标记
+      if (this.cardDatabase[slug]) {
+        this.cardDatabase[slug].isTextbook = true;
+        this.cardDatabase[slug].speakText = enRaw;
+        if (this.cardDatabase[slug + '+']) {
+          this.cardDatabase[slug + '+'].isTextbook = true;
+          this.cardDatabase[slug + '+'].speakText = enRaw;
+        }
+        return;
+      }
+
+      const lower = enRaw.toLowerCase();
+      let cardDef = null;
+
+      if (colorWords.has(lower)) {
+        if (lower === 'red' || lower === 'orange') {
+          cardDef = { type: 'attack', cost: 1, dmg: 7, applyVulnerable: 1, vfx: 'thunder', desc: `【课本色彩 · ${w.cn}】炽热打击 7 伤并附 1 层易伤` };
+        } else if (lower === 'blue' || lower === 'white') {
+          cardDef = { type: 'defense', cost: 1, block: 7, applyWeak: 1, vfx: 'shield', desc: `【课本色彩 · ${w.cn}】玄冰护佑 7 甲并施加 1 层虚弱` };
+        } else if (lower === 'green') {
+          cardDef = { type: 'skill', cost: 1, heal: 5, block: 5, vfx: 'heal', desc: `【课本色彩 · ${w.cn}】生机勃发！回 5 血并获 5 护甲` };
+        } else {
+          cardDef = { type: 'attack', cost: 1, dmg: 6, draw: 1, vfx: 'slash', desc: `【课本色彩 · ${w.cn}】军旗闪耀！6 伤害并抽 1 牌` };
+        }
+      } else if (numberWords.has(lower)) {
+        cardDef = { type: 'attack', cost: 1, dmg: 4, hits: 2, vfx: 'slash', desc: `【课本数词 · ${w.cn}】连续二段打击 4×2 伤害` };
+      } else if (foodWords.has(lower)) {
+        cardDef = { type: 'skill', cost: 1, heal: 5, block: 4, vfx: 'heal', desc: `【课本美食 · ${w.cn}】行军补给！恢复 5 生命并获 4 护甲` };
+      } else if (animalWords.has(lower)) {
+        cardDef = { type: 'attack', cost: 1, dmg: 7, draw: 1, vfx: 'strike', desc: `【课本萌宠 · ${w.cn}】灵兽奇袭！造成 7 伤并抽 1 牌` };
+      } else if (verbWords.has(lower)) {
+        cardDef = { type: 'attack', cost: 1, dmg: 8, applyVulnerable: 1, vfx: 'strike', desc: `【课本动词 · ${w.cn}】果断出击！8 伤并附 1 易伤` };
+      } else if (familyWords.has(lower)) {
+        cardDef = { type: 'defense', cost: 1, block: 6, applyStrength: 1, vfx: 'shield', desc: `【课本人物 · ${w.cn}】同心守护！获 6 护甲并加 1 力量` };
+      } else {
+        cardDef = { type: 'skill', cost: 1, block: 5, draw: 1, vfx: 'charge', desc: `【课本核心词 · ${w.cn}】整备行囊！获 5 护甲并抽 1 牌` };
+      }
+
+      const phonics = enRaw.length > 2 && /^[a-z]+$/i.test(enRaw) ? enRaw.split('').join('-') : enRaw;
+      const baseCard = {
+        id: slug,
+        baseId: slug,
+        en: enRaw,
+        speakText: enRaw,
+        cn: w.cn,
+        phonetic: w.phonetic || '',
+        phonics,
+        icon: w.emoji || '📖',
+        isTextbook: true,
+        unit: w.unit || '',
+        ...cardDef
+      };
+
+      const upId = slug + '+';
+      const upCard = {
+        ...baseCard,
+        id: upId,
+        baseId: slug,
+        isUpgraded: true,
+        en: `${enRaw}+`,
+        speakText: enRaw,
+        cn: `${w.cn} · 强化`,
+        dmg: baseCard.dmg ? baseCard.dmg + 3 : 0,
+        block: baseCard.block ? baseCard.block + 3 : 0,
+        heal: baseCard.heal ? baseCard.heal + 3 : 0,
+        draw: baseCard.draw ? baseCard.draw + 1 : 0,
+        applyVulnerable: baseCard.applyVulnerable ? baseCard.applyVulnerable + 1 : 0,
+        desc: `${baseCard.desc} [✨进阶强化]`
+      };
+
+      this.cardDatabase[slug] = baseCard;
+      this.cardDatabase[upId] = upCard;
+    });
   }
 
   /**
@@ -1721,14 +1997,68 @@ class CardBattleEngine {
    * 将新卡永久加入玩家卡组
    */
   addCardToDeck(cardId) {
-    if (this.cardDatabase[cardId]) {
+    const c = this.getCard(cardId);
+    if (c) {
       this.persistentDeck.push(cardId);
       this.savePersistentDeck();
+      if (window.saveStore) window.saveStore.markDirty('cardDeck');
       if (window.ui) {
-        const c = this.cardDatabase[cardId];
         window.ui.showToast(`🎴 战术新卡【${c.en} · ${c.cn}】已永久加入卡组！`, '✨');
       }
     }
+  }
+
+  /**
+   * 禅院删牌 (Card Purge): 花费金币移除冗余基础牌精简卡组
+   */
+  removeCardFromDeck(cardId, cost = 50) {
+    if (this.persistentDeck.length <= 6) {
+      if (window.ui) window.ui.showToast('⚠️ 卡组至少需要保留 6 张军略牌，无法继续精简！', '⚠️');
+      return false;
+    }
+    const idx = this.persistentDeck.indexOf(cardId);
+    if (idx === -1) return false;
+
+    if (cost > 0) {
+      const gold = window.heroManager ? window.heroManager.getGold() : 0;
+      if (gold < cost) {
+        if (window.ui) window.ui.showToast(`🪙 金币不足！禅院删牌需要 ${cost} 贯（当前 ${gold} 贯）`, '⚠️');
+        return false;
+      }
+      window.heroManager.spendGold(cost);
+    }
+
+    const removed = this.getCard(cardId);
+    this.persistentDeck.splice(idx, 1);
+    this.savePersistentDeck();
+    if (window.saveStore) window.saveStore.saveAll({ showBadge: true });
+
+    if (window.audioEngine?.playFluteFanfare) window.audioEngine.playFluteFanfare();
+    if (window.ui) {
+      window.ui.updateHomeProfile();
+      window.ui.showToast(`🪷 禅院精简！移除了【${removed ? removed.en : cardId}】，卡组抽牌更纯粹！`, '✨');
+    }
+    return true;
+  }
+
+  /**
+   * 随军锻造铺：花费金币将卡组内卡牌进阶为 '+' 金卡
+   */
+  forgeCardWithGold(cardId, cost = 60) {
+    const upId = cardId.endsWith('+') ? cardId : cardId + '+';
+    if (!this.getCard(upId)) return false;
+    const baseId = cardId.replace(/\+$/, '');
+    if (!this.persistentDeck.includes(baseId)) return false;
+
+    const gold = window.heroManager ? window.heroManager.getGold() : 0;
+    if (gold < cost) {
+      if (window.ui) window.ui.showToast(`🪙 金币不足！锻造强化需要 ${cost} 贯（过关休整可免费强化！）`, '⚠️');
+      return false;
+    }
+    window.heroManager.spendGold(cost);
+    const ok = this.upgradeCardInDeck(baseId);
+    if (ok && window.ui) window.ui.updateHomeProfile();
+    return ok;
   }
 
   /**
@@ -1736,13 +2066,13 @@ class CardBattleEngine {
    */
   upgradeCardInDeck(cardId) {
     const upId = cardId.endsWith('+') ? cardId : cardId + '+';
-    if (!this.cardDatabase[upId]) return false;
+    const newCard = this.getCard(upId);
+    if (!newCard) return false;
     const baseId = cardId.replace(/\+$/, '');
     const idx = this.persistentDeck.indexOf(baseId);
     if (idx === -1) return false;
 
-    const oldCard = this.cardDatabase[baseId];
-    const newCard = this.cardDatabase[upId];
+    const oldCard = this.getCard(baseId) || { en: baseId, cn: baseId };
 
     this.persistentDeck[idx] = upId;
     this.savePersistentDeck();
@@ -1751,7 +2081,7 @@ class CardBattleEngine {
     if (window.audioEngine) {
       if (window.audioEngine.playWoodHammer) window.audioEngine.playWoodHammer();
       setTimeout(() => {
-        window.audioEngine.speak(`${oldCard.en} upgraded to ${newCard.en}!`);
+        window.audioEngine.speak(`${this.getCardSpeakText(oldCard)} upgraded!`);
       }, 300);
     }
 
@@ -1763,12 +2093,66 @@ class CardBattleEngine {
   }
 
   /**
+   * 获取当前已激活装备与战国信物汇总 (Slay the Spire Relics)
+   */
+  getActiveBattleRelics() {
+    const relics = [];
+    if (window.heroManager) {
+      const wpn = window.heroManager.getEquippedWeapon?.();
+      if (wpn && wpn.cost > 0) relics.push({ id: wpn.id, icon: wpn.icon, name: wpn.name, bonusDmg: wpn.bonusDmg || 0 });
+      const arm = window.heroManager.getEquippedArmor?.();
+      if (arm && arm.cost > 0) relics.push({ id: arm.id, icon: arm.icon, name: arm.name, hearts: arm.hearts || 3 });
+      const rel = window.heroManager.getEquippedRelic?.();
+      if (rel && rel.id !== 'relic-none') relics.push({ id: rel.id, icon: rel.icon, name: rel.name });
+    }
+    const estateRelicDefs = [
+      { id: 'relic-nene-sachet', icon: '👘', name: '宁宁香囊 (+5上限)' },
+      { id: 'relic-toshiie-spear-tassel', icon: '🔱', name: '利家枪穗 (+2力量)' },
+      { id: 'relic-shingen-war-fan', icon: '🪭', name: '信玄军配 (+3甲/回)' },
+      { id: 'relic-hanbei-tactics', icon: '📜', name: '半兵卫兵法 (首轮+1牌)' },
+      { id: 'relic-masamune-crescent', icon: '🌙', name: '政宗弦月 (+4穿甲)' }
+    ];
+    estateRelicDefs.forEach(r => {
+      if (window.estateSystem?.hasRelic(r.id)) relics.push(r);
+    });
+    return relics;
+  }
+
+  /**
+   * 解析并获取指定关卡对应的课本新词与言灵卡 ID
+   */
+  resolveStageTextbookWords(stageNum, customWords = null) {
+    if (Array.isArray(customWords) && customWords.length > 0) return customWords.slice(0, 3);
+    if (window.wordManager && typeof window.wordManager.getAllTextbookWordsFlat === 'function') {
+      const allWords = window.wordManager.getAllTextbookWordsFlat();
+      const startIdx = Math.max(0, (stageNum - 1) * 3);
+      const sliced = allWords.slice(startIdx, startIdx + 3);
+      if (sliced.length > 0) return sliced;
+    }
+    return [
+      { en: 'meet', cn: '遇见', emoji: '🤝' },
+      { en: 'friend', cn: '朋友', emoji: '🧑‍🤝‍🧑' },
+      { en: 'nice', cn: '高兴的', emoji: '😊' }
+    ];
+  }
+
+  /**
    * 启动一场战术卡牌决斗 (Tactical Card Duel)
    */
   startBattle(config = {}) {
+    document.getElementById('modal-feudal-tribute')?.remove();
     this.isActive = true;
+    this.isEnemyActing = false;
     this.stageNum = config.stageNum || 1;
+    this.isReplay = !!config.isReplay;
+    this.nodeType = config.nodeType || 'boss'; // 'normal' | 'elite' | 'boss'
+    this.stageWords = this.resolveStageTextbookWords(this.stageNum, config.stageWords);
     this.turn = 1;
+    this.turnCardsPlayed = [];
+    this.countersTriggeredThisBattle = 0;
+    this.voiceBoostActive = false;
+    this.revealEnemyCn = false;
+
     this.heroStrength = 0;
     this.heroDexterity = 0;
     this.heroVulnerable = 0;
@@ -1787,7 +2171,26 @@ class CardBattleEngine {
     this.heroMaxHp = battleMaxHp;
     this.heroHp = Math.max(15, Math.min(this.heroMaxHp, battleCurHp));
 
-    // 家臣羁绊信物加成
+    // 联动南蛮商馆武器、防具与家臣羁绊信物 (Slay the Spire Relics)
+    this._weaponAttackBonus = 0;
+    this._initialTurnBlock = 0;
+    if (window.heroManager) {
+      const wpn = window.heroManager.getEquippedWeapon?.();
+      if (wpn && wpn.bonusDmg) {
+        // 按比例折算为卡牌决斗加伤 (10~110 -> +1~+6 DMG)
+        this._weaponAttackBonus = Math.min(6, Math.max(1, Math.round(wpn.bonusDmg / 18)));
+      }
+      const arm = window.heroManager.getEquippedArmor?.();
+      if (arm && arm.hearts >= 6) {
+        this._initialTurnBlock = 12;
+        this.heroThorns += 2;
+      } else if (arm && arm.hearts === 5) {
+        this._initialTurnBlock = 8;
+      } else if (arm && arm.hearts === 4) {
+        this._initialTurnBlock = 4;
+      }
+    }
+
     if (window.estateSystem?.hasRelic('relic-nene-sachet')) {
       this.heroMaxHp += 5;
       this.heroHp += 5;
@@ -1796,8 +2199,20 @@ class CardBattleEngine {
       this.heroStrength += 2;
     }
 
-    // 配置敌将属性
+    // 配置敌将属性 (兼容普通斥候 / 精英伏兵 / 关底 BOSS)
     this.setupEnemy(this.stageNum, config.enemyConfig);
+    if (this.nodeType === 'normal') {
+      this.enemy.name = `斥候前锋 · 第 ${this.stageNum} 关`;
+      this.enemy.title = '先锋斥候';
+      this.enemy.maxHp = Math.max(28, Math.round(this.enemy.maxHp * 0.65));
+      this.enemy.hp = this.enemy.maxHp;
+    } else if (this.nodeType === 'elite') {
+      this.enemy.name = `铁甲精锐大将 · 第 ${this.stageNum} 关`;
+      this.enemy.title = '精英伏兵';
+      this.enemy.maxHp = Math.round(this.enemy.maxHp * 1.15);
+      this.enemy.hp = this.enemy.maxHp;
+      this.enemy.strength = (this.enemy.strength || 0) + 1;
+    }
 
     // 获取当前随行家臣并注入首轮专属支援卡
     const comp = (window.estateSystem && window.estateSystem.getActiveCompanion)
@@ -1820,6 +2235,19 @@ class CardBattleEngine {
     this.hand = [];
     this.discardPile = [];
 
+    // 课本进度强绑定：将本关正在学的 3 个新词转化为临时「主命言灵卡」注入抽牌堆，让孩子在出牌中实操课本词汇！
+    this.stageTextbookCardIds = [];
+    this.stageWords.forEach((w) => {
+      const slug = (w.en || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (slug && this.getCard(slug)) {
+        this.stageTextbookCardIds.push(slug);
+        if (!this.drawPile.includes(slug) && !this.drawPile.includes(slug + '+')) {
+          this.drawPile.push(slug);
+        }
+      }
+    });
+    this.drawPile = window.shuffleArray ? window.shuffleArray(this.drawPile) : this.drawPile;
+
     // 首轮必出：随行家臣专属战术支援卡置于堆顶！
     this.drawPile.push(compCardId);
 
@@ -1840,19 +2268,26 @@ class CardBattleEngine {
       setTimeout(() => window.audioEngine?.playTaikoDrum(), 160);
     }
 
-    // 启动第 1 回合
+    // 启动第 1 回合 (含半兵卫兵法首轮多抽1张)
     this.startTurn();
+    if (window.estateSystem?.hasRelic('relic-hanbei-tactics')) {
+      this.drawCards(1);
+      this.renderBattleArena();
+    }
     if (window.autoSaveManager) window.autoSaveManager.saveAll();
   }
 
   /**
-   * 序列化当前战斗状态快照 (用于自动存档与断点续战)
+   * 序列化当前战斗状态快照 (用于自动存档与断点续战，完整保留全量字段)
    */
   serializeBattleState() {
     if (!this.isActive || !this.enemy) return null;
     return {
       isActive: this.isActive,
       stageNum: this.stageNum,
+      isReplay: this.isReplay,
+      nodeType: this.nodeType || 'boss',
+      stageWords: [...(this.stageWords || [])],
       turn: this.turn,
       heroHp: this.heroHp,
       heroMaxHp: this.heroMaxHp,
@@ -1865,6 +2300,10 @@ class CardBattleEngine {
       heroWeak: this.heroWeak || 0,
       heroThorns: this.heroThorns || 0,
       heroMetallicize: this.heroMetallicize || 0,
+      _weaponAttackBonus: this._weaponAttackBonus || 0,
+      activeCompanion: this.activeCompanion || null,
+      turnCardsPlayed: [...(this.turnCardsPlayed || [])],
+      countersTriggeredThisBattle: this.countersTriggeredThisBattle || 0,
       enemy: {
         id: this.enemy.id,
         name: this.enemy.name,
@@ -1877,6 +2316,7 @@ class CardBattleEngine {
         nextMove: this.enemy.nextMove,
         strength: this.enemy.strength || 0,
         vulnerable: this.enemy.vulnerable || 0,
+        weak: this.enemy.weak || 0,
         poison: this.enemy.poison || 0,
         skills: this.enemy.skills || []
       },
@@ -1894,7 +2334,12 @@ class CardBattleEngine {
   resumeBattle(state) {
     if (!state || !state.enemy) return false;
     this.isActive = true;
+    this.isEnemyActing = false;
+    this.voiceBoostActive = false;
     this.stageNum = state.stageNum || 1;
+    this.isReplay = !!state.isReplay;
+    this.nodeType = state.nodeType || 'boss';
+    this.stageWords = state.stageWords || this.resolveStageTextbookWords(this.stageNum);
     this.turn = state.turn || 1;
     this.heroHp = state.heroHp;
     this.heroMaxHp = state.heroMaxHp;
@@ -1907,6 +2352,10 @@ class CardBattleEngine {
     this.heroWeak = state.heroWeak || 0;
     this.heroThorns = state.heroThorns || 0;
     this.heroMetallicize = state.heroMetallicize || 0;
+    this._weaponAttackBonus = state._weaponAttackBonus || 0;
+    this.activeCompanion = state.activeCompanion || { id: 'hidenaga', name: '木下秀长', role: '错题军师', icon: '📜' };
+    this.turnCardsPlayed = [...(state.turnCardsPlayed || [])];
+    this.countersTriggeredThisBattle = state.countersTriggeredThisBattle || 0;
     this.enemy = { ...state.enemy };
     this.hand = [...state.hand];
     this.drawPile = [...(state.drawPile || [])];
@@ -2117,6 +2566,12 @@ class CardBattleEngine {
     this.heroBlock = 0; // 回合初护甲重置
     this.turnCardsPlayed = []; // 重置本回合打出卡牌记录
 
+    // 防具自带首回合开局护甲
+    if (this.turn === 1 && this._initialTurnBlock > 0) {
+      this.heroBlock += this._initialTurnBlock;
+      this.showFloatingNumber(this.getHeroElem(), `+${this._initialTurnBlock} 🛡️具足`, 'fct-defense');
+    }
+
     // 金属化 (Metallicize: 回合初自动获得护甲)
     if (this.heroMetallicize > 0) {
       this.heroBlock += this.heroMetallicize;
@@ -2252,19 +2707,105 @@ class CardBattleEngine {
   }
 
   /**
+   * 切换或播报敌方意图气泡 (英文优先：先朗读纯正英文，点击后才揭示中文提示)
+   */
+  toggleEnemyIntentBubble() {
+    this.speakEnemyIntent();
+    this.revealEnemyCn = !this.revealEnemyCn;
+    const cnEl = document.getElementById('enemy-bubble-cn-text');
+    if (cnEl) {
+      cnEl.classList.toggle('is-revealed', this.revealEnemyCn);
+    }
+  }
+
+  /**
+   * 战中可选【言灵咏唱】暴击增强 (完全自愿，成功跟读下一张牌威力暴涨 1.35x / +4甲)
+   */
+  triggerVoiceBoost() {
+    if (!this.isActive || this.isEnemyActing) return;
+    if (!window.audioEngine || !window.audioEngine.isSpeechRecognitionSupported()) {
+      // 无麦克风环境下提供优雅的口语跟读赋能 (点击听取本关核心词即可获得 1 次轻度励志加护)
+      const hintWord = this.stageWords?.[0]?.en || 'strike';
+      window.audioEngine?.speak(hintWord);
+      this.voiceBoostActive = true;
+      this.renderBattleArena();
+      if (window.ui) window.ui.showToast(`🔊 跟读【${hintWord}】完成言灵蓄力！下一张牌威力提升！`, '🎙️');
+      return;
+    }
+
+    // 选取手牌中首张可用牌作为跟读目标
+    const targetCardId = this.hand.find(cid => this.getCard(cid)) || 'strike';
+    const targetCard = this.getCard(targetCardId);
+    const speakTarget = this.getCardSpeakText(targetCard) || 'strike';
+
+    if (window.ui) window.ui.showToast(`🎙️ 请大声念出【${speakTarget}】触发言灵暴击！`, '✨');
+    window.audioEngine.recognizeSpeech(
+      speakTarget,
+      () => {},
+      (res) => {
+        if (res?.evalResult?.matched) {
+          this.voiceBoostActive = true;
+          this.renderBattleArena();
+          if (window.audioEngine?.playEnergyCharge) window.audioEngine.playEnergyCharge();
+          if (window.ui) window.ui.showToast(`🔥 言灵暴击激活！下一张牌威力 +35%！`, '🎙️');
+        } else {
+          if (window.ui) window.ui.showToast(`💬 识别为 "${res?.spoken || ''}"，可直接出牌或再试一次！`, 'ℹ️');
+        }
+      },
+      () => {
+        if (window.ui) window.ui.showToast('💡 未获取到麦克风权限，可直接出牌战斗！', 'ℹ️');
+      }
+    );
+  }
+
+  /**
+   * 战中使用商馆补给消耗品 (饭团/卷轴/破阵雷)
+   */
+  useBattleItem(itemId) {
+    if (!this.isActive || this.isEnemyActing) return;
+    if (!window.heroManager || !window.heroManager.useItem(itemId)) {
+      if (window.ui) window.ui.showToast('该道具库存已用尽，可前往南蛮商馆补给！', '⚠️');
+      return;
+    }
+
+    if (itemId === 'item-riceball') {
+      const prev = this.heroHp;
+      this.heroHp = Math.min(this.heroMaxHp, this.heroHp + 12);
+      this.showFloatingNumber(this.getHeroElem(), `+${this.heroHp - prev} 🍙回血`, 'fct-heal');
+      if (window.audioEngine?.playHealChime) window.audioEngine.playHealChime();
+    } else if (itemId === 'item-scroll') {
+      this.drawCards(2);
+      this.showFloatingNumber(this.getHeroElem(), '+2 🎴卷轴摸牌', 'fct-buff');
+      if (window.audioEngine?.playFluteFanfare) window.audioEngine.playFluteFanfare();
+    } else if (itemId === 'item-bomb') {
+      this.enemy.hp = Math.max(0, this.enemy.hp - 12);
+      this.showFloatingNumber(this.getEnemyElem(), '-12 💣破阵雷', 'fct-pierce');
+      if (window.audioEngine?.playThunder) window.audioEngine.playThunder();
+      if (this.enemy.hp <= 0) {
+        this.enemy.hp = 0;
+        this.renderBattleArena();
+        setTimeout(() => this.handleVictory(), 450);
+        return;
+      }
+    }
+    this.renderBattleArena();
+    if (window.autoSaveManager) window.autoSaveManager.triggerAutoSave();
+  }
+
+  /**
    * 自然拼读拆解朗读 (Phonics Synthetic Spelling)
    */
   playPhonicsSpelling(cardId) {
-    const card = this.cardDatabase[cardId];
+    const card = this.getCard(cardId);
     if (!card || !card.phonics) return;
+    const wordText = this.getCardSpeakText(card);
 
     const parts = card.phonics.split('-');
     if (window.ui) {
-      window.ui.showToast(`🔤 自然拼读：${parts.join(' - ')} ➔ ${card.en}!`, '🔈');
+      window.ui.showToast(`🔤 自然拼读：${parts.join(' - ')} ➔ ${wordText}!`, '🔈');
     }
 
     if (window.audioEngine) {
-      // 逐个发音音素，随后连读全词
       let delay = 0;
       parts.forEach((p) => {
         setTimeout(() => {
@@ -2273,7 +2814,7 @@ class CardBattleEngine {
         delay += 550;
       });
       setTimeout(() => {
-        window.audioEngine.speak(card.en);
+        window.audioEngine.speak(wordText);
       }, delay + 250);
     }
   }
@@ -2288,7 +2829,7 @@ class CardBattleEngine {
     if (index < 0 || index >= this.hand.length) return;
 
     const cardId = this.hand[index];
-    const card = this.cardDatabase[cardId];
+    const card = this.getCard(cardId);
     if (!card) return;
 
     // 检查气力是否充足 (支持 Whirlwind X-Cost)
@@ -2317,17 +2858,24 @@ class CardBattleEngine {
     this.discardPile.push(cardId);
     this.turnCardsPlayed.push(cardId);
 
-    // 核心习得：真人发音大声朗读英文单词！
-    if (window.audioEngine) {
-      window.audioEngine.speak(card.en);
+    const speakWord = this.getCardSpeakText(card);
+    const baseId = this.getCardBaseId(card);
+
+    // 核心习得：真人发音大声朗读纯净英文单词 (剥离 + 号！)
+    if (window.audioEngine && speakWord) {
+      window.audioEngine.speak(speakWord);
     }
 
-    // 1. 检查是否达成【语义克制破敌】(Tactical Semantic Counter)
-    // 关键设计：攻击牌绝不能凭空送免费格挡！只有防守或针对性策略卡才能获得招架收益！
+    // 同步记录课本词汇艾宾浩斯练习掌握
+    if (card.isTextbook && window.progressManager?.recordWordResult && speakWord) {
+      window.progressManager.recordWordResult(speakWord, true, false);
+    }
+
+    // 1. 检查是否达成【语义克制破敌】(Tactical Semantic Counter - 兼容所有 '+' 升级卡！)
     let isCounter = false;
     let counterMsg = '';
     if (this.enemy.intent && Array.isArray(this.enemy.intent.counterWords)) {
-      if (this.enemy.intent.counterWords.includes(card.id)) {
+      if (this.enemy.intent.counterWords.includes(baseId) || this.enemy.intent.counterWords.includes(card.id)) {
         isCounter = true;
         this.countersTriggeredThisBattle = (this.countersTriggeredThisBattle || 0) + 1;
 
@@ -2376,18 +2924,24 @@ class CardBattleEngine {
       }
     }
 
-    // 2. 检查是否达成【连词成句 · 双词连携】(Collocation Combo)
+    // 2. 检查是否达成【连词成句 · 双词连携】(Collocation Combo - 按 baseId 匹配，支持升级卡！)
     let comboTriggered = null;
     if (this.turnCardsPlayed.length >= 2) {
-      const prevId = this.turnCardsPlayed[this.turnCardsPlayed.length - 2];
-      const curId = card.id;
+      const prevBaseId = this.getCardBaseId(this.turnCardsPlayed[this.turnCardsPlayed.length - 2]);
+      const curBaseId = baseId;
       comboTriggered = ENGLISH_PHRASE_COMBOS.find(c => {
-        return (c.pair[0] === prevId && c.pair[1] === curId) || (c.pair[0] === curId && c.pair[1] === prevId);
+        return (c.pair[0] === prevBaseId && c.pair[1] === curBaseId) || (c.pair[0] === curBaseId && c.pair[1] === prevBaseId);
       });
     }
 
-    // 结算卡牌基础效果 (杀戮尖塔流派深度计算)
-    this.applyCardEffects(card, spentEnergy);
+    // 结算卡牌基础效果 (支持言灵暴击与武器加伤)
+    const boostMult = this.voiceBoostActive ? 1.35 : 1.0;
+    const boostBlock = this.voiceBoostActive ? 4 : 0;
+    if (this.voiceBoostActive) {
+      this.voiceBoostActive = false;
+      this.showFloatingNumber(this.getHeroElem(), '🎙️ 言灵增幅!', 'fct-crit');
+    }
+    this.applyCardEffects(card, spentEnergy, { boostMult, boostBlock });
 
     // 触发语义克制反馈
     if (isCounter) {
@@ -2415,16 +2969,22 @@ class CardBattleEngine {
   }
 
   /**
-   * 结算卡牌战斗效果 (深度融入力量、敏捷、易伤、虚弱、金属化、剧毒)
+   * 结算卡牌战斗效果 (深度融入力量、敏捷、易伤、虚弱、金属化、剧毒与武器遗物)
    */
-  applyCardEffects(card, spentEnergy = 1) {
+  applyCardEffects(card, spentEnergy = 1, boost = { boostMult: 1.0, boostBlock: 0 }) {
+    const mult = boost?.boostMult || 1.0;
+    const extraBlock = boost?.boostBlock || 0;
+
     // 1. 伤害效果 (Attack)
     if (card.dmg) {
       const hits = card.isXCost ? spentEnergy : (card.hits || 1);
       for (let h = 0; h < hits; h++) {
-        let baseDmg = card.dmg + (this.heroStrength * (card.strengthMultiplier || 1));
+        let baseDmg = card.dmg + (this._weaponAttackBonus || 0) + (this.heroStrength * (card.strengthMultiplier || 1));
         if (card.vulnerableBonus && this.enemy.vulnerable > 0) {
           baseDmg += card.vulnerableBonus;
+        }
+        if (mult > 1.0) {
+          baseDmg = Math.round(baseDmg * mult);
         }
         // 虚弱削弱我方攻击输出 -25%
         if (this.heroWeak > 0) {
@@ -2441,11 +3001,9 @@ class CardBattleEngine {
 
         let actualDmg = Math.max(1, baseDmg);
         if (card.pierce) {
-          // 破甲直接扣生命
           this.enemy.hp = Math.max(0, this.enemy.hp - actualDmg);
           this.showFloatingNumber(this.getEnemyElem(), `-${actualDmg} 🏹穿甲`, 'fct-pierce');
         } else {
-          // 先扣护甲再扣生命
           if (this.enemy.block > 0) {
             if (this.enemy.block >= actualDmg) {
               this.enemy.block -= actualDmg;
@@ -2459,13 +3017,12 @@ class CardBattleEngine {
           }
           if (actualDmg > 0) {
             this.enemy.hp = Math.max(0, this.enemy.hp - actualDmg);
-            const isCrit = (this.enemy.vulnerable > 0) || card.vulnerableBonus;
+            const isCrit = (this.enemy.vulnerable > 0) || card.vulnerableBonus || (mult > 1.0);
             this.showFloatingNumber(this.getEnemyElem(), `-${actualDmg} ⚔️${isCrit ? '暴击' : ''}`, isCrit ? 'fct-crit' : 'fct-damage');
           }
         }
       }
 
-      // 动效与音效
       if (card.vfx === 'arrow') {
         if (window.audioEngine?.playBowShoot) window.audioEngine.playBowShoot();
         this.triggerVfx('vfx-arrow');
@@ -2480,8 +3037,8 @@ class CardBattleEngine {
     }
 
     // 2. 护甲效果 (Defense)
-    if (card.block) {
-      const gainBlock = card.block + (this.heroDexterity || 0);
+    if (card.block || extraBlock > 0) {
+      const gainBlock = (card.block || 0) + (this.heroDexterity || 0) + extraBlock;
       this.heroBlock += gainBlock;
       this.showFloatingNumber(this.getHeroElem(), `+${gainBlock} 🛡️`, 'fct-defense');
       if (card.vfx === 'wood') {
@@ -2937,10 +3494,19 @@ class CardBattleEngine {
   }
 
   /**
-   * 战胜敌将处理流程 (Slay the Spire 战利品选卡 & 休整成长)
+   * 战胜敌将处理流程 (Slay the Spire 战利品选卡 & 休整成长 & 进度打通)
    */
   handleVictory() {
     this.isActive = false;
+    this.isEnemyActing = false;
+
+    // 同步记录本关课本词汇艾宾浩斯掌握进度
+    if (window.progressManager?.recordWordResult && Array.isArray(this.stageWords)) {
+      this.stageWords.forEach(w => {
+        if (w && w.en) window.progressManager.recordWordResult(w.en, true, false);
+      });
+    }
+
     if (window.autoSaveManager) {
       window.autoSaveManager.clearBattleCheckpoint();
       window.autoSaveManager.saveAll();
@@ -2951,13 +3517,13 @@ class CardBattleEngine {
       window.audioEngine.playVictoryFanfare();
     }
 
-    // 获得金小判与武勋
-    let earnedGold = 25 + this.stageNum * 8;
-    // 秀长黄金算盘信物增益：金币 +20%
+    // 获得金小判与武勋 (精英战奖励额外丰厚)
+    const nodeMult = this.nodeType === 'elite' ? 1.5 : (this.nodeType === 'normal' ? 0.65 : 1.0);
+    let earnedGold = Math.round((25 + this.stageNum * 8) * nodeMult);
     if (window.estateSystem?.hasRelic('relic-hidenaga-abacus')) {
       earnedGold = Math.round(earnedGold * 1.2);
     }
-    const earnedMerit = 40 + this.stageNum * 10;
+    const earnedMerit = Math.round((40 + this.stageNum * 10) * nodeMult);
     if (window.heroManager) {
       window.heroManager.addGold(earnedGold);
       window.heroManager.addMerit(earnedMerit);
@@ -2972,7 +3538,7 @@ class CardBattleEngine {
 
     // 斩将里程碑关卡 (今川/斋藤/武田/伊达) 永久生命上限突破 (+5 Max HP)
     let milestoneBonus = false;
-    if ([5, 10, 25, 35].includes(this.stageNum)) {
+    if (this.nodeType === 'boss' && [5, 10, 25, 35].includes(this.stageNum)) {
       if (window.heroManager?.addPermanentMaxHp) {
         window.heroManager.addPermanentMaxHp(5);
         this.heroMaxHp = window.heroManager.getBattleMaxHp();
@@ -2987,11 +3553,25 @@ class CardBattleEngine {
       healAmt,
       milestoneBonus
     }, () => {
-      // 选卡或休整完成后，触发城池陷落胜仗感状
-      if (window.siegeBattle) {
-        window.siegeBattle.triggerCastleConquered();
-      } else if (this.onVictoryCallback) {
+      if (window.autoSaveManager) window.autoSaveManager.saveAll();
+
+      // 若处于微型行军路线图前哨节点，推进到路线下一步；否则落城胜利大捷
+      if (this.stageRoute && this.stageRoute.stageNum === this.stageNum && this.nodeType !== 'boss') {
+        this.stageRoute.completedStep = Math.max(this.stageRoute.completedStep, this.nodeType === 'normal' ? 1 : 2);
+        this.openStageRouteModal(this.stageRoute);
+        return;
+      }
+
+      this.stageRoute = null;
+      if (this.onVictoryCallback) {
         this.onVictoryCallback({ gold: earnedGold, merit: earnedMerit });
+      } else if (window.siegeBattle) {
+        window.siegeBattle.triggerCastleConquered({
+          fromCardBattle: true,
+          stageNum: this.stageNum,
+          stageWords: this.stageWords,
+          isReplay: this.isReplay
+        });
       }
     });
   }
@@ -3001,6 +3581,8 @@ class CardBattleEngine {
    */
   handleDefeat() {
     this.isActive = false;
+    this.isEnemyActing = false;
+    this.stageRoute = null;
     if (window.autoSaveManager) {
       window.autoSaveManager.clearBattleCheckpoint();
       window.autoSaveManager.saveAll();
@@ -3010,10 +3592,10 @@ class CardBattleEngine {
       window.ui.showToast('🛡️ 战况胶着，暂时鸣金收兵！回营休整后再战！', '⚠️');
     }
     setTimeout(() => {
-      if (window.siegeBattle) {
-        window.siegeBattle.retreat();
-      } else if (this.onDefeatCallback) {
+      if (this.onDefeatCallback) {
         this.onDefeatCallback();
+      } else if (window.siegeBattle) {
+        window.siegeBattle.retreat();
       }
     }, 800);
   }
@@ -3024,11 +3606,17 @@ class CardBattleEngine {
   showVictoryRewardsModal(rewards = {}, onFinish) {
     this._victoryCallback = onFinish;
 
-    // 1. 抽取 3 张战利品新卡
-    const textbookCards = [
+    // 1. 智能配比抽取 3 张战利品新卡 (优先绑定当前关卡正在学的 3 个课本新词！)
+    const stageSlugs = (this.stageWords || [])
+      .map(w => (w.en || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''))
+      .filter(slug => slug && this.getCard(slug));
+
+    const fallbackTextbook = [
       'meet', 'friend', 'nice', 'book', 'ruler', 'pencil', 'water', 'apple', 'look',
       'run', 'jump', 'fly', 'swim'
     ];
+    const textbookPool = stageSlugs.length > 0 ? stageSlugs : fallbackTextbook;
+
     const tacticalCards = [
       'bash', 'crush', 'heavy', 'whirlwind', 'quick', 'shrug', 'counter', 'entrench',
       'power', 'armor', 'disarm', 'pierce', 'double_slash', 'iron_wall', 'poison_blade', 'strike', 'dodge'
@@ -3038,12 +3626,12 @@ class CardBattleEngine {
     if (this.stageNum === 25) tacticalCards.unshift('wind');
     if (this.stageNum === 35) tacticalCards.unshift('dragon');
 
-    const shuffledTextbook = window.shuffleArray ? window.shuffleArray(textbookCards) : [...textbookCards];
+    const shuffledTextbook = window.shuffleArray ? window.shuffleArray(textbookPool) : [...textbookPool];
     const shuffledTactical = window.shuffleArray ? window.shuffleArray(tacticalCards) : [...tacticalCards];
     const selected3 = [shuffledTextbook[0], shuffledTactical[0], shuffledTactical[1]];
 
     // 2. 统计卡组中可升级卡牌
-    const upgradeableIds = [...new Set(this.persistentDeck)].filter(id => !id.endsWith('+') && this.cardDatabase[id + '+']);
+    const upgradeableIds = [...new Set(this.persistentDeck)].filter(id => !id.endsWith('+') && this.getCard(id + '+'));
 
     const modal = document.createElement('div');
     modal.className = 'modal-backdrop card-draft-modal-backdrop';
@@ -3070,11 +3658,13 @@ class CardBattleEngine {
         <div class="vtab-pane" id="pane-draft">
           <div class="card-draft-grid">
             ${selected3.map(cid => {
-              const c = this.cardDatabase[cid];
+              const c = this.getCard(cid);
               if (!c) return '';
+              const speakTxt = this.getCardSpeakText(c).replace(/'/g, "\\'");
               return `
-                <div class="tactical-card draft-card-item is-${c.type}" onclick="window.audioEngine?.speak('${c.en}')">
+                <div class="tactical-card draft-card-item is-${c.type}" onclick="window.audioEngine?.speak('${speakTxt}')">
                   <div class="card-cost-badge">${c.isXCost ? 'X' : c.cost} ⚡</div>
+                  ${c.isTextbook ? '<div class="card-origin-pill">课本词</div>' : ''}
                   <div class="card-crest-icon">${c.icon}</div>
                   <div class="card-title-en">${c.en}</div>
                   ${c.phonetic ? `<div class="card-phonetic-badge">${c.phonetic}</div>` : ''}
@@ -3100,8 +3690,8 @@ class CardBattleEngine {
           ` : `
             <div class="vtab-upgrade-grid">
               ${upgradeableIds.map(cid => {
-                const c = this.cardDatabase[cid];
-                const up = this.cardDatabase[cid + '+'];
+                const c = this.getCard(cid);
+                const up = this.getCard(cid + '+');
                 if (!c || !up) return '';
                 return `
                   <div class="tactical-card viewer-card-item is-${c.type}" style="transform: scale(0.95); margin: 0 auto;">
@@ -3125,7 +3715,7 @@ class CardBattleEngine {
           <div class="vtab-rest-card">
             <div class="rest-icon">🍵</div>
             <h3>千利休茶室 · 一期一会</h3>
-            <p>在寂静茶室内品味抹茶，心境澄澈无尘，强筋健骨，战意焕然一新。</p>
+            <p>在寂静茶室内品味抹茶，强筋健骨，恢复伤势并拓宽生命上限。</p>
             <div class="rest-benefits-row">
               <div class="benefit-tag">💚 伤势愈合：恢复 +15 点体力</div>
               <div class="benefit-tag">💖 武魄升华：永久提升生命上限 +3 Max HP</div>
@@ -3138,7 +3728,7 @@ class CardBattleEngine {
 
         <div class="card-draft-footer">
           <button class="btn btn-secondary btn-draft-skip" onclick="window.cardBattle.skipVictoryRewards()">
-            跳过整军 ✕
+            继续行军 ✕
           </button>
         </div>
       </div>
@@ -3233,14 +3823,14 @@ class CardBattleEngine {
   }
 
   /**
-   * 打开【我的战术卡组】查看面板 (Deck Viewer)
-   * 融入自然拼读 (Phonics) 与纯正发音教学，并支持一键锻造强化
+   * 打开【我的战术卡组】查看与随军锻造/禅院删牌面板 (Deck Viewer & Forge Economy)
    */
   openDeckViewerModal() {
     const counts = {};
     this.persistentDeck.forEach(id => {
       counts[id] = (counts[id] || 0) + 1;
     });
+    const gold = window.heroManager ? window.heroManager.getGold() : 0;
 
     const modal = document.createElement('div');
     modal.className = 'modal-backdrop card-deck-viewer-backdrop';
@@ -3250,17 +3840,18 @@ class CardBattleEngine {
       <div class="card-deck-viewer-box">
         <div class="deck-viewer-header">
           <div class="viewer-title-row">
-            <h3>🎴 木下藤吉郎 · 战国军略卡组 (共 ${this.persistentDeck.length} 张)</h3>
+            <h3>🎴 战国军略卡组 (共 ${this.persistentDeck.length} 张 · 🪙 ${gold} 贯)</h3>
             <button class="btn-close-viewer" onclick="document.getElementById('modal-card-deck-viewer')?.remove()">✕</button>
           </div>
-          <p class="viewer-tip">点击卡牌听美音发音；点击【🔤 拼读】拆解发音；可点击【🔨 强化】进阶卡牌！</p>
+          <p class="viewer-tip">过关营地可免费强化；此处可花费金币锻卡 (60贯) 或禅院精简删牌 (50贯)</p>
         </div>
 
         <div class="deck-viewer-grid">
           ${Object.entries(counts).map(([cid, count]) => {
-            const c = this.cardDatabase[cid] || { en: cid, cn: cid, type: 'attack', cost: 1, icon: '⚔️', desc: '', phonetic: '' };
+            const c = this.getCard(cid) || { en: cid, cn: cid, type: 'attack', cost: 1, icon: '⚔️', desc: '', phonetic: '' };
             const isUpgraded = c.isUpgraded || cid.endsWith('+');
-            const canUpgrade = !isUpgraded && !!this.cardDatabase[cid + '+'];
+            const canUpgrade = !isUpgraded && !!this.getCard(cid + '+');
+            const speakTxt = this.getCardSpeakText(c).replace(/'/g, "\\'");
 
             return `
               <div class="tactical-card viewer-card-item is-${c.type} ${isUpgraded ? 'is-upgraded' : ''}">
@@ -3274,17 +3865,22 @@ class CardBattleEngine {
                 <div class="card-title-cn">${c.cn}</div>
                 <div class="card-desc-pill">${c.desc}</div>
                 <div class="viewer-card-actions">
-                  <button class="btn btn-xs btn-sound-read" onclick="window.audioEngine?.speak('${c.en}')" title="朗读全词">
-                    🔊 朗读
+                  <button class="btn btn-xs btn-sound-read" onclick="window.audioEngine?.speak('${speakTxt}')" title="朗读全词">
+                    🔊
                   </button>
                   ${c.phonics ? `
-                    <button class="btn btn-xs btn-phonics-spell" onclick="window.cardBattle.playPhonicsSpelling('${cid}')" title="自然拼读拆解">
-                      🔤 拼读
+                    <button class="btn btn-xs btn-phonics-spell" onclick="window.cardBattle.playPhonicsSpelling('${cid}')" title="自然拼读">
+                      🔤
                     </button>
                   ` : ''}
                   ${canUpgrade ? `
-                    <button class="btn btn-xs btn-card-upgrade" onclick="window.cardBattle.upgradeCardFromViewer('${cid}')" title="进阶锻造此卡牌">
-                      🔨 强化
+                    <button class="btn btn-xs btn-card-upgrade" onclick="window.cardBattle.forgeCardFromViewer('${cid}')" title="花费 60 贯锻造升级">
+                      🔨60
+                    </button>
+                  ` : ''}
+                  ${this.persistentDeck.length > 6 ? `
+                    <button class="btn btn-xs btn-card-purge" onclick="window.cardBattle.purgeCardFromViewer('${cid}')" title="花费 50 贯禅院精简删牌">
+                      🗑️50
                     </button>
                   ` : ''}
                 </div>
@@ -3305,12 +3901,163 @@ class CardBattleEngine {
   }
 
   /**
-   * 从卡组查看器中直接升级卡牌并实时重刷界面
+   * 随军锻造升级并刷新卡组界面
+   */
+  forgeCardFromViewer(cardId) {
+    if (this.forgeCardWithGold(cardId, 60)) {
+      document.getElementById('modal-card-deck-viewer')?.remove();
+      this.openDeckViewerModal();
+    }
+  }
+
+  /**
+   * 禅院删牌精简并刷新卡组界面
+   */
+  purgeCardFromViewer(cardId) {
+    if (this.removeCardFromDeck(cardId, 50)) {
+      document.getElementById('modal-card-deck-viewer')?.remove();
+      this.openDeckViewerModal();
+    }
+  }
+
+  /**
+   * 保留接口别名 (兼容历史调用，内部走金币锻造或直接升级)
    */
   upgradeCardFromViewer(cardId) {
-    this.upgradeCardInDeck(cardId);
-    document.getElementById('modal-card-deck-viewer')?.remove();
-    this.openDeckViewerModal();
+    this.forgeCardFromViewer(cardId);
+  }
+
+  /**
+   * 杀戮尖塔风格：单关 3 节点微型行军路线图 (先遣 ➔ 分支抉择 ➔ 天守 BOSS)
+   */
+  openStageRouteModal(config = {}) {
+    document.getElementById('modal-feudal-tribute')?.remove();
+    const stageNum = config.stageNum || 1;
+    const stageWords = this.resolveStageTextbookWords(stageNum, config.stageWords);
+    const isReplay = !!config.isReplay;
+
+    if (!this.stageRoute || this.stageRoute.stageNum !== stageNum) {
+      this.stageRoute = {
+        stageNum,
+        stageWords,
+        isReplay,
+        completedStep: 0 // 0=未打先锋, 1=已破先锋可选分支, 2=可挑战BOSS
+      };
+    }
+
+    const existing = document.getElementById('modal-stage-route');
+    if (existing) existing.remove();
+
+    const step = this.stageRoute.completedStep;
+    const wordsPreview = stageWords.map(w => `
+      <span class="route-word-pill" onclick="window.audioEngine?.speak('${String(w.en || '').replace(/'/g, "\\'")}')">
+        🔊 <strong>${w.en}</strong> <small>${w.cn}</small>
+      </span>
+    `).join('');
+
+    const modal = document.createElement('div');
+    modal.className = 'modal-backdrop card-draft-modal-backdrop';
+    modal.id = 'modal-stage-route';
+
+    modal.innerHTML = `
+      <div class="card-draft-modal-box" style="max-width: 520px;">
+        <div class="card-draft-header">
+          <h2 class="draft-title">🗺️ 第 ${stageNum} 关 · 战国行军路线</h2>
+          <div class="route-words-strip">${wordsPreview}</div>
+        </div>
+
+        <div class="spire-route-map">
+          <!-- 节点 1: 先锋斥候 -->
+          <div class="spire-node ${step === 0 ? 'is-current' : 'is-done'}">
+            <div class="spire-node-icon">⚔️</div>
+            <div class="spire-node-info">
+              <div class="spire-node-title">① 先锋斥候战</div>
+              <div class="spire-node-sub">熟悉本关新词卡 · 获金币与战利品</div>
+            </div>
+            ${step === 0 ? `
+              <button class="btn btn-primary btn-sm" onclick="window.cardBattle.launchRouteNode('normal')">出战 ➔</button>
+            ` : `<span class="spire-done-tag">✓ 已破</span>`}
+          </div>
+
+          <div class="spire-route-connector">▼</div>
+
+          <!-- 节点 2: 二选一战略分支 -->
+          <div class="spire-node-fork">
+            <div class="spire-node is-branch ${step === 1 ? 'is-current' : (step > 1 ? 'is-done' : 'is-locked')}">
+              <div class="spire-node-icon">🔥</div>
+              <div class="spire-node-info">
+                <div class="spire-node-title">②A 精英伏兵</div>
+                <div class="spire-node-sub">高风险 · 1.5倍赏金</div>
+              </div>
+              ${step === 1 ? `<button class="btn btn-primary btn-sm" onclick="window.cardBattle.launchRouteNode('elite')">强攻</button>` : ''}
+            </div>
+
+            <div class="spire-node is-branch ${step === 1 ? 'is-current' : (step > 1 ? 'is-done' : 'is-locked')}">
+              <div class="spire-node-icon">🍵</div>
+              <div class="spire-node-info">
+                <div class="spire-node-title">②B 茶室与商行</div>
+                <div class="spire-node-sub">回血+15 / 锻卡删牌</div>
+              </div>
+              ${step === 1 ? `<button class="btn btn-secondary btn-sm" onclick="window.cardBattle.launchRouteCamp()">休整</button>` : ''}
+            </div>
+          </div>
+
+          <div class="spire-route-connector">▼</div>
+
+          <!-- 节点 3: 本丸天守 BOSS -->
+          <div class="spire-node is-boss ${step >= 2 ? 'is-current' : 'is-locked'}">
+            <div class="spire-node-icon">🏯</div>
+            <div class="spire-node-info">
+              <div class="spire-node-title">③ 本丸天守 BOSS 决战</div>
+              <div class="spire-node-sub">斩将落城 · 推进官位与主线</div>
+            </div>
+            ${step >= 2 ? `
+              <button class="btn btn-primary btn-sm" onclick="window.cardBattle.launchRouteNode('boss')">决战 ⚔️</button>
+            ` : `
+              <button class="btn btn-secondary btn-sm" onclick="window.cardBattle.launchRouteNode('boss')" title="直接斩首直取天守">直取</button>
+            `}
+          </div>
+        </div>
+
+        <div class="card-draft-footer" style="gap: 8px;">
+          <button class="btn btn-secondary btn-sm" onclick="window.cardBattle.openDeckViewerModal()">🎴 卡组锻造</button>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('modal-stage-route')?.remove(); window.ui?.showHomeScreen();">🏠 返回大本营</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+  }
+
+  /**
+   * 启动路线图中的指定战斗节点
+   */
+  launchRouteNode(nodeType) {
+    const modal = document.getElementById('modal-stage-route');
+    if (modal) modal.remove();
+    const r = this.stageRoute || { stageNum: 1, stageWords: [], isReplay: false };
+    this.startBattle({
+      stageNum: r.stageNum,
+      stageWords: r.stageWords,
+      isReplay: r.isReplay,
+      nodeType
+    });
+  }
+
+  /**
+   * 路线分支 B：营地茶室休整与锻造 (回血+15, MaxHP+2, 打开卡组锻造)
+   */
+  launchRouteCamp() {
+    if (window.heroManager) {
+      const curMax = window.heroManager.getBattleMaxHp();
+      const curHp = window.heroManager.getBattleCurrentHp();
+      window.heroManager.addPermanentMaxHp(2);
+      window.heroManager.setBattleCurrentHp(Math.min(curMax + 2, curHp + 15));
+    }
+    if (window.audioEngine?.playHealChime) window.audioEngine.playHealChime();
+    if (window.ui) window.ui.showToast('🍵 茶室休整！生命上限 +2，体力 +15！直趋本丸天守！', '✨');
+    if (this.stageRoute) this.stageRoute.completedStep = 2;
+    this.openStageRouteModal(this.stageRoute || {});
   }
 
   /**
@@ -3333,13 +4080,20 @@ class CardBattleEngine {
     if (!scene) return;
     scene.classList.remove('hidden');
 
-    // 1. 顶部 HUD 状态栏
+    // 1. 顶部 HUD 状态栏 (同步刷新城池名、关卡号与节点)
+    const castleTitleEl = document.getElementById('siege-castle-title');
+    const stageSubEl = document.getElementById('siege-stage-sub');
+    const castleInfo = window.siegeBattle?.getCastleInfo ? window.siegeBattle.getCastleInfo(this.stageNum) : null;
+    const nodeLabel = this.nodeType === 'normal' ? '先锋' : (this.nodeType === 'elite' ? '精英' : '天守');
+    if (castleTitleEl) castleTitleEl.textContent = castleInfo ? castleInfo.name : `第 ${this.stageNum} 关`;
+    if (stageSubEl) stageSubEl.textContent = `第 ${this.stageNum} 关 · ${nodeLabel}战 · 回合 ${this.turn}`;
+
     const hudNode = document.getElementById('siege-step-nodes');
     if (hudNode) {
       hudNode.innerHTML = `
         <div class="card-battle-hud-pill">
           <span class="hud-crest">🎴</span>
-          <span class="hud-stage-name">战国卡牌决斗 · 回合 ${this.turn}</span>
+          <span class="hud-stage-name">第 ${this.stageNum} 关 [${nodeLabel}] · 回合 ${this.turn}</span>
         </div>
       `;
     }
@@ -3347,6 +4101,7 @@ class CardBattleEngine {
     // 2. 战场舞台 (Hero vs Enemy)
     const heroHpPct = Math.max(0, Math.min(100, (this.heroHp / this.heroMaxHp) * 100));
     const enemyHpPct = Math.max(0, Math.min(100, (this.enemy.hp / this.enemy.maxHp) * 100));
+    const activeRelics = this.getActiveBattleRelics();
 
     // 我方大将主角卡牌状态栏
     const heroSide = document.getElementById('siege-side-hero');
@@ -3365,27 +4120,29 @@ class CardBattleEngine {
                 <span class="card-hp-label">❤️ ${this.heroHp}/${this.heroMaxHp}</span>
               </div>
             </div>
-            <!-- 杀戮尖塔主角状态药丸栏 -->
             <div class="battle-status-row hero-status-row" id="hero-status-row">
               ${this.renderHeroStatusRow()}
             </div>
-            <!-- 随行家臣助战标牌 -->
+            ${activeRelics.length > 0 ? `
+              <div class="battle-relics-strip" title="已装备名刀、具足与战国信物增益">
+                ${activeRelics.slice(0, 5).map(r => `<span class="battle-relic-badge" title="${r.name}">${r.icon}</span>`).join('')}
+              </div>
+            ` : ''}
             <div class="companion-battle-tag-strip" title="随行家臣助战">
               <span class="comp-tag-avatar">${this.activeCompanion ? (this.activeCompanion.icon || '🧑‍🤝‍🧑') : '📜'}</span>
               <span class="comp-tag-name">${this.activeCompanion ? this.activeCompanion.name : '木下秀长'}</span>
-              <span class="comp-tag-role">助战</span>
             </div>
           </div>
         </div>
       `;
     }
 
-    // 中间区域：意图告示与听音辨敌
-    const intent = (this.enemy && this.enemy.intent) || { 
-      icon: '⚔️', 
-      text: '准备行动', 
-      keyword: 'strike', 
-      speechEn: 'I will strike!', 
+    // 中间区域：英文优先意图气泡 (默认先看懂/听懂英文，点击揭示中文译文)
+    const intent = (this.enemy && this.enemy.intent) || {
+      icon: '⚔️',
+      text: '准备行动',
+      keyword: 'strike',
+      speechEn: 'I will strike!',
       speechCn: '接招！',
       counterHint: '根据英语词义选择克制战术！'
     };
@@ -3395,9 +4152,9 @@ class CardBattleEngine {
       vsCenter.innerHTML = `
         <div class="card-battle-turn-indicator">
           <div class="turn-badge">第 ${this.turn} 回合</div>
-          <div class="enemy-tactical-bubble" onclick="window.cardBattle.speakEnemyIntent()" title="点击倾听敌将语音">
-            <div class="bubble-speech-en">🔊 "${intent.speechEn}"</div>
-            <div class="bubble-speech-cn">${intent.speechCn}</div>
+          <div class="enemy-tactical-bubble" onclick="window.cardBattle.toggleEnemyIntentBubble()" title="点击播报英文并切换中文提示">
+            <div class="bubble-speech-en">🔊 "${intent.speechEn}" <span class="bubble-hint-chip">💡</span></div>
+            <div class="bubble-speech-cn ${this.revealEnemyCn ? 'is-revealed' : ''}" id="enemy-bubble-cn-text">${intent.speechCn}</div>
           </div>
         </div>
         <div class="siege-impact-vfx hidden" id="siege-impact-vfx"></div>
@@ -3419,7 +4176,6 @@ class CardBattleEngine {
               </div>
               ${this.enemy.block > 0 ? `<div class="enemy-block-pill">🛡️ 护甲: ${this.enemy.block}</div>` : ''}
             </div>
-            <!-- 杀戮尖塔敌方状态药丸栏 -->
             <div class="battle-status-row enemy-status-row" id="enemy-status-row">
               ${this.renderEnemyStatusRow()}
             </div>
@@ -3432,21 +4188,24 @@ class CardBattleEngine {
       `;
     }
 
-    // 3. 底部指令台：手牌阵列 + 气力指示 + 结束回合按钮
+    // 3. 底部指令台：手牌阵列 + 气力指示 + 道具/言灵咏唱 + 结束回合按钮
     const deckEl = document.getElementById('siege-command-deck');
     if (deckEl) {
-      // 检查是否有任何手牌可以打出，智能引导点击【结束回合】
       const hasPlayableCard = this.hand.some(cid => {
-        const c = this.cardDatabase[cid];
+        const c = this.getCard(cid);
         if (!c) return false;
         if (c.isXCost) return this.heroEnergy > 0;
         return this.heroEnergy >= c.cost;
       });
       const shouldUrgeEndTurn = (!hasPlayableCard || this.heroEnergy === 0) && !this.isEnemyActing;
 
+      const riceCount = window.heroManager?.getItemCount?.('item-riceball') || 0;
+      const scrollCount = window.heroManager?.getItemCount?.('item-scroll') || 0;
+      const bombCount = window.heroManager?.getItemCount?.('item-bomb') || 0;
+
       deckEl.innerHTML = `
         <div class="card-deck-container">
-          <!-- 气力槽与牌堆统计 -->
+          <!-- 气力槽、牌堆统计、战术道具与结束回合 -->
           <div class="card-control-header">
             <div class="energy-orb-container ${this.heroEnergy === 0 ? 'is-empty' : ''}" id="card-energy-orb">
               <span class="energy-crest">⚡</span>
@@ -3457,6 +4216,12 @@ class CardBattleEngine {
             <div class="deck-counts-strip">
               <span class="deck-count-pill" title="抽牌堆">🎴 ${this.drawPile.length}</span>
               <span class="deck-count-pill" title="弃牌堆">🗑️ ${this.discardPile.length}</span>
+              <button class="btn-voice-boost ${this.voiceBoostActive ? 'is-armed' : ''}" onclick="window.cardBattle.triggerVoiceBoost()" title="可选口语咏唱暴击 (+35%威力)">
+                ${this.voiceBoostActive ? '🔥暴击' : '🎙️咏唱'}
+              </button>
+              ${riceCount > 0 ? `<button class="btn-battle-quick-item" onclick="window.cardBattle.useBattleItem('item-riceball')" title="饭团 +12HP">🍙${riceCount}</button>` : ''}
+              ${scrollCount > 0 ? `<button class="btn-battle-quick-item" onclick="window.cardBattle.useBattleItem('item-scroll')" title="卷轴 +2牌">📜${scrollCount}</button>` : ''}
+              ${bombCount > 0 ? `<button class="btn-battle-quick-item" onclick="window.cardBattle.useBattleItem('item-bomb')" title="破雷 -12伤">💣${bombCount}</button>` : ''}
             </div>
 
             <div class="end-turn-btn-wrapper" style="position:relative;">
@@ -3469,23 +4234,29 @@ class CardBattleEngine {
             </div>
           </div>
 
-          <!-- 展开的手牌 (支持单屏横滑/平铺) -->
+          <!-- 展开的手牌 (极简清爽牌面 + 完整金卡升级样式 + 兼容 baseId 克制检测) -->
           <div class="card-hand-deck" id="card-hand-deck" style="${this.isEnemyActing ? 'pointer-events:none; opacity:0.6;' : ''}">
             ${this.hand.map((cid, idx) => {
-              const c = this.cardDatabase[cid];
+              const c = this.getCard(cid);
               if (!c) return '';
+              const baseId = this.getCardBaseId(c);
+              const isUpgraded = !!(c.isUpgraded || cid.endsWith('+'));
               const canPlay = !this.isEnemyActing && (c.isXCost ? this.heroEnergy > 0 : this.heroEnergy >= c.cost);
-              const isCounter = this.enemy.intent && Array.isArray(this.enemy.intent.counterWords) && this.enemy.intent.counterWords.includes(cid);
+              const isCounter = this.enemy.intent && Array.isArray(this.enemy.intent.counterWords) && (this.enemy.intent.counterWords.includes(baseId) || this.enemy.intent.counterWords.includes(cid));
+              const speakTxt = this.getCardSpeakText(c).replace(/'/g, "\\'");
+
               return `
-                <div class="tactical-card hand-card-item is-${c.type} ${canPlay ? 'can-play' : 'no-energy'} ${isCounter ? 'is-counter-ready' : ''}" 
+                <div class="tactical-card hand-card-item is-${c.type} ${isUpgraded ? 'is-upgraded' : ''} ${canPlay ? 'can-play' : 'no-energy'} ${isCounter ? 'is-counter-ready' : ''}" 
                      onclick="window.cardBattle.playCard(${idx})"
                      title="${c.desc}">
                   <div class="card-cost-badge">${c.isXCost ? 'X' : c.cost} ⚡</div>
+                  ${isUpgraded ? '<div class="card-upgraded-tag" style="position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:3;">✨+</div>' : ''}
                   ${isCounter ? `<div class="card-counter-sparkle-badge">⚡ 克制</div>` : ''}
                   <div class="card-crest-icon">${c.icon}</div>
                   <div class="card-title-en">${c.en}</div>
                   <div class="card-title-cn">${c.cn}</div>
                   <div class="card-badge-val">${this.getCardBadgeVal(c)}</div>
+                  <button class="card-peek-btn" onclick="event.stopPropagation(); window.audioEngine?.speak('${speakTxt}'); window.ui?.showToast('📖 ${c.en} ${c.phonetic || ''} · ${c.cn} (${c.phonics || ''})', '🔈');" title="听发音与词义">ⓘ</button>
                 </div>
               `;
             }).join('')}

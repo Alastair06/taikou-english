@@ -213,11 +213,13 @@ class TaikouTownManager {
   startLoop() {
     if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
     const loop = () => {
-      if (this.isActive) {
+      if (this.isActive && !document.hidden) {
         this.updatePlayerMovement();
         this.checkBuildingProximity();
         this.renderPlayerPosition();
         this.animFrameId = requestAnimationFrame(loop);
+      } else {
+        this.animFrameId = null;
       }
     };
     this.animFrameId = requestAnimationFrame(loop);

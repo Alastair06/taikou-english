@@ -520,7 +520,7 @@ class ScenicWorld {
     this.petalsContainer.innerHTML = '';
 
     const spawnPetal = () => {
-      if (!this.isActive) return;
+      if (!this.isActive || document.hidden) return;
       const petal = document.createElement('div');
       petal.className = 'scenic-petal';
       const startX = Math.random() * 100;

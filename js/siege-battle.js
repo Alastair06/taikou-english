@@ -1249,8 +1249,20 @@ class SiegeBattleEngine {
   /**
    * 落城胜利大捷 (Castle Conquered Victory)
    */
-  triggerCastleConquered() {
+  triggerCastleConquered(overrides = null) {
     this.isActive = false;
+    if (overrides) {
+      if (overrides.stageNum) this.stageNum = overrides.stageNum;
+      if (Array.isArray(overrides.stageWords) && overrides.stageWords.length > 0) {
+        this.stageWords = overrides.stageWords;
+      }
+      if (typeof overrides.isReplay === 'boolean') this.isReplay = overrides.isReplay;
+      // 来自卡牌决斗的独立结算，重置累加池避免上一关金币/武勋滚雪球重复发放
+      if (overrides.fromCardBattle) {
+        this.earnedGold = 0;
+        this.earnedMerit = 0;
+      }
+    }
     const castle = this.getCastleInfo(this.stageNum);
 
     // 战胜大捷犒赏：金币与武勋
@@ -1296,7 +1308,7 @@ class SiegeBattleEngine {
     // 触发感状胜利大弹窗
     if (window.ui) {
       window.ui.showVictoryModal({
-        mode: 'campaign',
+        mode: (overrides && overrides.fromCardBattle) ? 'card-battle' : 'campaign',
         isReplay: this.isReplay,
         stageNum: this.stageNum,
         castleName: castle.name,
@@ -1315,6 +1327,10 @@ class SiegeBattleEngine {
    */
   retreat() {
     this.isActive = false;
+    if (window.cardBattle && window.cardBattle.isActive) {
+      if (window.autoSaveManager) window.autoSaveManager.saveAll();
+      window.cardBattle.isActive = false;
+    }
     const battleScene = document.getElementById('scene-siege-battle');
     if (battleScene) {
       battleScene.classList.add('hidden');
