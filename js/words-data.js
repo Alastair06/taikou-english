@@ -325,7 +325,7 @@ class WordManager {
       if (!line) continue;
       line = line.replace(/^[\d]+[\.\、\)\s]+/, '').trim();
       line = line.replace(/\[.*?\]|\/.*?\/|（.*?）|\(.*?\)/g, ' ').trim();
-      line = line.replace(/[\:\：\-\—\,\，\t]+/g, ' ');
+      line = line.replace(/[\:\：\-\u2014\,\，\t]+/g, ' ');
 
       const match = line.match(/^([a-zA-Z\s\-\'\’]+?)\s+([\u4e00-\u9fa5\w\s、，。！？\(\)\uff08\uff09]+)$/);
       if (match) {

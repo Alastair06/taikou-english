@@ -410,16 +410,16 @@ class NanbanTradeManager {
         <div class="merchant-speech-box" style="gap: 4px; flex:1;">
           <div class="merchant-name-row" style="display:flex; justify-content:space-between; align-items:center;">
             <span class="merchant-name" style="font-size:13px; font-weight:800;">阿方索商会</span>
-            <span class="trade-gold-pill" style="font-size:12px;">🪙 <strong>${heroGold}</strong> 贯</span>
+            <span class="trade-gold-pill" style="font-size:13px;">🪙 <strong>${heroGold}</strong> 贯</span>
           </div>
-          <div class="merchant-quote-en" onclick="window.nanbanTrade.speakMerchantGreeting()" style="cursor:pointer; font-size:12px; line-height:1.25;" title="点击听语音">
+          <div class="merchant-quote-en" onclick="window.nanbanTrade.speakMerchantGreeting()" style="cursor:pointer; font-size:13px; line-height:1.25;" title="点击听语音">
             🔊 “Welcome! Fresh Apples & fine Swords are ready!”
           </div>
           <div class="merchant-polite-bar" style="margin-top: 2px; display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="polite-chip ${this.hasGreeted ? 'is-active' : ''}" onclick="window.nanbanTrade.greetMerchant('Nice to meet you!', 'Welcome! Take 20% off!')" style="font-size:11px; padding:3px 8px;">
+            <button class="polite-chip ${this.hasGreeted ? 'is-active' : ''}" onclick="window.nanbanTrade.greetMerchant('Nice to meet you!', 'Welcome! Take 20% off!')" style="font-size:13px; padding:4px 8px;">
               🤝 "Nice to meet you!" (-20%)
             </button>
-            <button class="dialogue-chip" onclick="window.nanbanTrade.speakShoppingDialogue('discount')" style="font-size:11px; padding:3px 8px;">
+            <button class="dialogue-chip" onclick="window.nanbanTrade.speakShoppingDialogue('discount')" style="font-size:13px; padding:4px 8px;">
               🏷️ "Discount, please?"
             </button>
           </div>
@@ -451,7 +451,7 @@ class NanbanTradeManager {
               <div class="good-card-top">
                 <span class="good-icon">${g.icon}</span>
                 <div class="good-title-col">
-                  <span class="good-en">${g.en} ${g.cardReward ? `<span class="market-card-badge" style="font-size:10px; background:rgba(217,119,6,0.25); color:#f59e0b; padding:1px 5px; border-radius:4px; border:1px solid rgba(245,158,11,0.4); margin-left:4px;">🎴战术卡</span>` : ''}</span>
+                  <span class="good-en">${g.en} ${g.cardReward ? `<span class="market-card-badge" style="font-size:13px; background:rgba(217,119,6,0.25); color:#f59e0b; padding:1px 5px; border-radius:4px; border:1px solid rgba(245,158,11,0.4); margin-left:4px;">🎴战术卡</span>` : ''}</span>
                   <span class="good-cn">${g.name}</span>
                 </div>
                 <button class="btn btn-sm btn-sound-circle" onclick="window.audioEngine?.speak('${g.voicePhrase.replace(/'/g, "\\'")}')" title="朗读物名与价格">
@@ -478,7 +478,7 @@ class NanbanTradeManager {
     // 视图 2：特产跑商货仓与异地倾销
     const cargoEntries = Object.keys(this.cargo).filter(k => this.cargo[k] > 0);
     const cargoHtml = cargoEntries.length === 0 
-      ? `<div style="font-size:12px;color:#64748b;padding:8px 0;text-align:center;">随身商运货仓空空如也，前往各大名城采购特产，异地高价倾销赚取金判！</div>`
+      ? `<div style="font-size:14px;color:#64748b;padding:8px 0;text-align:center;">随身商运货仓空空如也，前往各大名城采购特产，异地高价倾销赚取金判！</div>`
       : cargoEntries.map(specId => {
           const spec = SENGOKU_SPECIALTIES.find(s => s.id === specId);
           if (!spec) return '';

@@ -224,7 +224,7 @@ class TempleSentenceMinigame {
       <div class="temple-footer-actions">
         ${isRoundDone 
           ? `<button class="btn btn-primary btn-lg pulse" onclick="window.templeMinigame.verifyRound()">✨ 颂念经文 · 验证通卷！</button>`
-          : `<span style="font-size:12px;color:#94a3b8;">请依次点击竹简，拼接成通顺英文句子</span>`
+          : `<span style="font-size:14px;color:#94a3b8;">请依次点击竹简，拼接成通顺英文句子</span>`
         }
       </div>
     `;

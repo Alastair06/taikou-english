@@ -344,7 +344,7 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   padding: 3px 8px;
   border-radius: 8px;
@@ -384,7 +384,7 @@
 }
 
 .shop-item-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   line-height: 1.4;
   flex: 1;
@@ -534,7 +534,7 @@
 }
 
 .claimed-rank {
-  font-size: 12px;
+  font-size: 13px;
   color: #14532d;
   margin-top: 2px;
 }
@@ -579,7 +579,7 @@
 }
 
 .v-lbl {
-  font-size: 12px;
+  font-size: 13px;
   color: #b45309;
   font-weight: 800;
   margin-top: 2px;
@@ -708,7 +708,7 @@
 .stepper-row .btn {
   flex-shrink: 0;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 10px;
 }
 
@@ -751,7 +751,7 @@
 }
 
 .flow-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #c2410c;
   background: #ffedd5;
@@ -769,7 +769,7 @@
 }
 
 .flow-goal {
-  font-size: 12px;
+  font-size: 13px;
   color: #64748b;
   margin-top: 2px;
   white-space: nowrap;
@@ -793,7 +793,7 @@
 }
 
 .campaign-tip {
-  font-size: 12px;
+  font-size: 13px;
   color: #d97706;
   font-weight: 700;
 }
@@ -853,13 +853,13 @@
 }
 
 .chap-meta p {
-  font-size: 12px;
+  font-size: 13px;
   color: #64748b;
   margin-bottom: 4px;
 }
 
 .chap-stats {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #d97706;
   display: flex;
@@ -893,7 +893,7 @@
 
 .unit-filter-tabs .tab-btn {
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   border-radius: 8px;
   border: 1.5px solid #cbd5e1;
@@ -953,7 +953,7 @@
 }
 
 .word-idx-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #64748b;
   background: #f1f5f9;
@@ -970,7 +970,7 @@
 }
 
 .word-unit-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #0369a1;
   background: #e0f2fe;
@@ -1664,7 +1664,7 @@
   color: #ffffff;
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   border: 1px solid #f87171;
 }
@@ -1690,7 +1690,7 @@
 }
 
 .intel-scroll-cn {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #cbd5e1;
   line-height: 1.3;
@@ -1698,7 +1698,7 @@
 
 /* 阶段一：嫌疑人排查阵容卡片 */
 .suspect-order-badge {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #fef3c7;
   background: #78350f;
@@ -1723,7 +1723,7 @@
 }
 
 .siege-concept-card.is-suspect .suspect-role-tag {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -1746,7 +1746,7 @@
 }
 
 .tactical-banner-text {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
   font-weight: 700;
   color: #fee2e2;
@@ -1760,7 +1760,7 @@
 .siege-tactical-banner .btn-replay-sound {
   flex-shrink: 0;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tactical-banner-text strong {
@@ -1938,7 +1938,7 @@
 }
 .estate-furn-en {
   color: #0284c7 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   margin-left: 4px !important;
   font-family: monospace !important;
 }
@@ -2031,7 +2031,7 @@
   background: #f8fafc !important;
   border-radius: 10px !important;
   font-weight: 800 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   color: #475569 !important;
   cursor: pointer !important;
   transition: all 0.2s ease !important;
@@ -2098,17 +2098,17 @@
     padding: 2px 4px !important;
   }
   .estate-slot-title {
-    font-size: 8.5px !important;
+    font-size: 13px !important;
   }
   .estate-slot-emoji {
     font-size: 15px !important;
     margin: 0 !important;
   }
   .estate-slot-name {
-    font-size: 9.5px !important;
+    font-size: 13px !important;
   }
   .estate-slot-sub {
-    font-size: 8px !important;
+    font-size: 13px !important;
     margin-top: 0 !important;
   }
 }
@@ -2161,7 +2161,7 @@
   transition: all 0.2s ease !important;
 }
 .estate-slot-title {
-  font-size: 9.5px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   color: #64748b !important;
   line-height: 1.1 !important;
@@ -2172,7 +2172,7 @@
   margin: 1px 0 !important;
 }
 .estate-slot-name {
-  font-size: 10.5px !important;
+  font-size: 13px !important;
   font-weight: 800 !important;
   color: #0f172a !important;
   white-space: nowrap !important;
@@ -2182,7 +2182,7 @@
   line-height: 1.1 !important;
 }
 .estate-slot-sub {
-  font-size: 9px !important;
+  font-size: 13px !important;
   margin-top: 1px !important;
   display: flex !important;
   align-items: center !important;
@@ -2255,7 +2255,7 @@
     font-size: 22px !important;
   }
   .estate-furn-name-row {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
   }
   .estate-furn-desc {
     font-size: 13px !important;
@@ -2380,7 +2380,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .v-word-box-header {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #0369a1;
   text-align: center;
@@ -2395,7 +2395,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 
 .victory-actions-grid .btn {
   padding: 6px 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   border-radius: 12px;
 }
@@ -2444,7 +2444,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 
 .btn-teaser-btn {
   width: 100%;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   padding: 5px 8px;
 }
@@ -2459,7 +2459,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .victory-unlock-mini {
-  font-size: 12px;
+  font-size: 13px;
   color: #854d0e;
   background: #fef9c3;
   border: 1px solid #facc15;
@@ -2526,7 +2526,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
     margin: 2px 0 4px !important;
   }
   .tribute-modal-card p {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
     margin-bottom: 8px !important;
     line-height: 1.3 !important;
   }
@@ -2540,7 +2540,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
     min-width: 90px !important;
   }
   .tribute-modal-card > div:nth-of-type(2) > div > div:first-child {
-    font-size: 12px !important;
+    font-size: 13px !important;
   }
   .tribute-modal-card > div:nth-of-type(2) > div > div:last-child {
     font-size: 16px !important;
@@ -2573,7 +2573,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
     margin: 0 !important;
   }
   #modal-victory .victory-stage-tag {
-    font-size: 10.5px !important;
+    font-size: 13px !important;
     padding: 2px 8px !important;
     align-self: flex-start !important;
     margin: 0 !important;
@@ -2609,7 +2609,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
   }
   #modal-victory .btn-claim-main {
     padding: 5px 12px !important;
-    font-size: 12.5px !important;
+    font-size: 13px !important;
   }
   #modal-victory .victory-promo-box,
   #modal-victory .victory-claimed-box {
@@ -2656,7 +2656,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
     border-radius: 10px !important;
   }
   #modal-shop .shop-item-badge {
-    font-size: 9px !important;
+    font-size: 13px !important;
     padding: 1px 4px !important;
     top: 3px !important;
     right: 3px !important;
@@ -2714,7 +2714,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .shop-page-indicator {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #64748b;
 }
@@ -2790,7 +2790,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
     display: none !important;
   }
   #modal-shop .shop-perk {
-    font-size: 10.5px !important;
+    font-size: 13px !important;
     padding: 1px 5px !important;
     margin: 2px 0 0 0 !important;
     white-space: nowrap !important;
@@ -2804,7 +2804,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
   }
   #modal-shop .shop-item-footer .btn {
     padding: 6px 12px !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     white-space: nowrap !important;
   }
 }
@@ -2850,7 +2850,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 .special-banner-tag {
   background: rgba(255, 255, 255, 0.2);
   color: #fef08a;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 4px;
@@ -2858,7 +2858,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .special-banner-title {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: #f8fafc;
   font-weight: 700;
@@ -2991,7 +2991,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .seat-role-pill {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   background: rgba(212, 163, 89, 0.25);
   color: #fef9c3;
@@ -3000,7 +3000,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .companion-seat-bubble {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
   color: #e2e8f0;
   font-style: italic;
@@ -3017,7 +3017,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
   background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
   color: #fff;
   border: 1px solid #f59e0b;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 6px;
@@ -3058,13 +3058,13 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
 }
 
 .pod-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #f1f5f9;
 }
 
 .pod-sub {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
 }
 
@@ -3077,7 +3077,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #fff;
   border: 1px solid #34d399;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 6px;
@@ -3097,7 +3097,7 @@ body:has(.modal-overlay:not(.hidden)) .tokichiro-sit-sprite {
   background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
   color: #fff;
   border: 1px solid #fbbf24;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 6px;

@@ -284,7 +284,7 @@ const TAIKOU_THEATER_STORIES = [
           { en: 'water', cn: '清水', emoji: '💧', correct: false }
         ],
         successVoice: 'stone',
-        successText: '大块巨型基石【stone】咬合紧密，护坡稳如泰山！'
+        successText: '大块巨型基石【stone】贴合紧密，护坡稳如泰山！'
       },
       {
         speaker: '木下藤吉郎',

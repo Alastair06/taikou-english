@@ -139,7 +139,7 @@ body, html {
 .hud-badge {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 12px;
   border-radius: 999px;
@@ -743,7 +743,7 @@ body, html {
 }
 
 .target-chip-voice {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .intro-close-btn {
@@ -802,13 +802,13 @@ body, html {
 }
 
 .target-chip-cn {
-  font-size: 12px;
+  font-size: 13px;
   color: #0284c7;
   font-weight: 700;
 }
 
 .target-chip-voice {
-  font-size: 12px;
+  font-size: 13px;
   color: #0ea5e9;
 }
 
@@ -872,7 +872,7 @@ body, html {
   right: -4px;
   background: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   width: 22px;
   height: 22px;
@@ -1146,7 +1146,7 @@ body, html {
 
 .town-rank {
   font-family: var(--font-serif);
-  font-size: 12px;
+  font-size: 13px;
   padding: 3px 10px;
   border-radius: 4px;
   background: #2a2019;
@@ -1502,7 +1502,7 @@ body, html {
 }
 
 .tea-reward-item {
-  font-size: 12.5px;
+  font-size: 13px;
   color: #f1f5f9;
 }
 
@@ -1574,7 +1574,7 @@ body, html {
 
 .med-touch-hint {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: #94a3b8;
 }
 
@@ -1877,7 +1877,7 @@ body, html {
 }
 
 .mission-stat-cell .stat-lbl {
-  font-size: 9.5px;
+  font-size: 13px;
   color: #a16207;
   font-weight: 600;
 }
@@ -2039,7 +2039,7 @@ body, html {
   border: 1px solid #dc2626;
   background: rgba(220, 38, 38, 0.12);
   color: #dc2626;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 900;
   border-radius: 3px;
   flex-shrink: 0;
@@ -2306,7 +2306,7 @@ body, html {
     white-space: nowrap !important;
   }
   .home-hero-rank {
-    font-size: 9.5px !important;
+    font-size: 13px !important;
     padding: 1px 6px !important;
     white-space: nowrap !important;
     border-radius: 999px !important;
@@ -2317,11 +2317,11 @@ body, html {
     flex-wrap: wrap !important;
   }
   .home-stat-chip {
-    font-size: 9.5px !important;
+    font-size: 13px !important;
     padding: 1px 6px !important;
   }
   .home-hero-progress-chip {
-    font-size: 9.5px !important;
+    font-size: 13px !important;
     padding: 2px 6px !important;
     margin-top: 2px !important;
     white-space: nowrap !important;
@@ -2381,7 +2381,7 @@ body, html {
     line-height: 1 !important;
   }
   .home-nav-label {
-    font-size: 10.5px !important;
+    font-size: 13px !important;
     white-space: nowrap !important;
     line-height: 1.1 !important;
   }
@@ -2394,7 +2394,7 @@ body, html {
     line-height: 1 !important;
   }
   .seal-text {
-    font-size: 8.5px !important;
+    font-size: 13px !important;
   }
   .home-mission-card {
     display: none !important;
@@ -2403,7 +2403,7 @@ body, html {
     position: absolute !important;
     top: 2px !important;
     right: 3px !important;
-    font-size: 8px !important;
+    font-size: 13px !important;
     padding: 0px 3px !important;
     border-radius: 3px !important;
     line-height: 1.1 !important;
@@ -2508,7 +2508,7 @@ body, html {
   position: absolute;
   top: 10px;
   left: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   padding: 3px 8px;
   border-radius: 6px;
@@ -2693,13 +2693,13 @@ body, html {
 }
 
 .q-card-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #1e293b;
 }
 
 .q-card-gold {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #b45309;
 }
@@ -2711,7 +2711,7 @@ body, html {
 }
 
 .q-card-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #475569;
   line-height: 1.4;
   flex-grow: 1;
@@ -2749,7 +2749,7 @@ body, html {
 }
 
 .quest-status-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 12px;
@@ -2784,7 +2784,7 @@ body, html {
   border: 1.5px solid #94a3b8;
   border-radius: 20px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -2897,7 +2897,7 @@ body, html {
 .sensei-avatar { font-size: 26px; }
 
 .dojo-step-indicator {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   background: #3b82f6;
   color: #fff;
@@ -3011,7 +3011,7 @@ body, html {
   border-radius: 4px;
   border: 1px solid #8c672b;
   background: #28201a;
-  font-size: 12px;
+  font-size: 13px;
   font-family: var(--font-serif);
   font-weight: 700;
   color: #d4a359;
@@ -3093,7 +3093,7 @@ body, html {
   border: 1.5px solid #b91c1c;
   border-radius: 4px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   color: #2b1f17;
   cursor: pointer;
   transition: all 0.15s;
@@ -3120,7 +3120,7 @@ body, html {
 }
 
 .companion-perk-card p {
-  font-size: 12px;
+  font-size: 13px;
   color: #3b2c20;
   line-height: 1.4;
   margin: 0;
@@ -3160,7 +3160,7 @@ body, html {
 }
 
 .trade-gold-indicator { font-size: 14px; font-weight: 800; color: #0e7490; }
-.trade-desc { font-size: 12px; color: #155e75; margin-top: 4px; line-height: 1.4; }
+.trade-desc { font-size: 13px; color: #155e75; margin-top: 4px; line-height: 1.4; }
 
 .trade-section-box {
   background: #f8fafc;
@@ -3204,7 +3204,7 @@ body, html {
 .spec-icon-box { font-size: 38px; }
 .spec-info-box { flex-grow: 1; }
 .spec-title { font-size: 15px; font-weight: 800; color: #0f172a; }
-.spec-en { font-size: 12px; color: #0284c7; margin: 2px 0; }
+.spec-en { font-size: 13px; color: #0284c7; margin: 2px 0; }
 /* ========================================================
    京都大德寺经卷拼装与城下町各町主题定制
 ======================================================== */
@@ -3235,7 +3235,7 @@ body, html {
 }
 
 .temple-monk-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #78350f;
   margin-top: 2px;
 }
@@ -3341,7 +3341,7 @@ body, html {
 }
 
 .slip-remove-hint {
-  font-size: 12px;
+  font-size: 13px;
   color: #60a5fa;
   font-weight: 700;
 }
@@ -4517,7 +4517,7 @@ body, html {
     border-radius: 10px;
   }
   .chest-choice-label {
-    font-size: 12.5px;
+    font-size: 13px;
     padding: 2px 6px;
     margin-right: 6px;
   }
@@ -4572,7 +4572,7 @@ body, html {
     height: 26px;
   }
   .nobunaga-speech-quote {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.25;
   }
   .nobunaga-mission-detail {
@@ -4598,10 +4598,10 @@ body, html {
     font-size: 15px;
   }
   .step-title {
-    font-size: 12px;
+    font-size: 13px;
   }
   .step-status {
-    font-size: 10.5px;
+    font-size: 13px;
   }
   .rank-promotion-bar {
     padding: 3px 8px;
@@ -4618,7 +4618,7 @@ body, html {
   }
   .scroll-actions-row .btn {
     padding: 4px 12px !important;
-    font-size: 12.5px !important;
+    font-size: 13px !important;
   }
 
   /* 漫游横屏顶部 HUD 简化与底部横幅收纳 */
@@ -5176,7 +5176,7 @@ body, html {
     padding: 6px 10px;
   }
   #modal-nobunaga-scroll .mission-desc-text {
-    font-size: 12px;
+    font-size: 13px;
   }
   #modal-nobunaga-scroll .rank-promotion-bar {
     padding: 6px 10px;
@@ -5243,7 +5243,7 @@ body, html {
   position: absolute;
   top: -4px;
   right: -4px;
-  font-size: 12px;
+  font-size: 13px;
   animation: ambientSparkle 2s infinite alternate ease-in-out;
 }
 
@@ -5373,7 +5373,7 @@ body, html {
 }
 
 .ambient-pop-cn {
-  font-size: 12.5px;
+  font-size: 13px;
   color: #0f172a;
   font-weight: 800;
   margin-top: 2px;
@@ -5497,7 +5497,7 @@ body, html {
 }
 
 .room-furn-item .furn-tag {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 800;
   color: #0369a1;
   margin-top: 2px;
@@ -5919,7 +5919,7 @@ body, html {
 }
 
 .theater-chapter-sub {
-  font-size: 12.5px;
+  font-size: 13px;
   opacity: 0.9;
   margin-top: 4px;
   line-height: 1.4;
@@ -5930,7 +5930,7 @@ body, html {
   border: 1.5px solid #fde68a;
   border-radius: 999px;
   padding: 4px 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #fef3c7;
   white-space: nowrap;
@@ -5976,7 +5976,7 @@ body, html {
 }
 
 .episode-tag-num {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #b45309;
   background: #fef3c7;
@@ -6013,7 +6013,7 @@ body, html {
 }
 
 .episode-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #64748b;
   line-height: 1.45;
   margin-bottom: 10px;
@@ -6097,7 +6097,7 @@ body, html {
 .theater-btn-catalog {
   font-weight: 700;
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: 13px;
   flex-shrink: 0;
   white-space: nowrap;
   border-radius: 8px;
@@ -6130,7 +6130,7 @@ body, html {
 }
 
 .theater-speaker-name {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #0f172a;
 }
@@ -6227,7 +6227,7 @@ body, html {
 }
 
 .theater-chapter-timespan {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.2);
   padding: 2px 8px;
@@ -6317,7 +6317,7 @@ body, html {
   }
 
   .theater-opt-word {
-    font-size: 12px !important;
+    font-size: 13px !important;
     padding: 2px 6px !important;
   }
 
@@ -6362,7 +6362,7 @@ body, html {
   border: 1.5px solid rgba(254, 240, 138, 0.4);
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -6446,7 +6446,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     font-size: 16px !important;
   }
   .scenic-footer-prompt .prompt-text {
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 1.3 !important;
     font-weight: 700 !important;
     white-space: nowrap !important;
@@ -6582,7 +6582,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     white-space: nowrap !important;
   }
   .home-hero-rank {
-    font-size: 9px !important;
+    font-size: 13px !important;
     padding: 1px 5px !important;
     border-radius: 999px !important;
   }
@@ -6593,11 +6593,11 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     margin-top: 1px !important;
   }
   .home-stat-chip {
-    font-size: 8.5px !important;
+    font-size: 13px !important;
     padding: 1px 4px !important;
   }
   .home-hero-progress-chip {
-    font-size: 8.5px !important;
+    font-size: 13px !important;
     padding: 2px 4px !important;
     margin-top: 1px !important;
     white-space: nowrap !important;
@@ -6618,17 +6618,17 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     flex: 1 !important;
   }
   .mission-card-title {
-    font-size: 10.5px !important;
+    font-size: 13px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
   }
   .mission-tag {
-    font-size: 8px !important;
+    font-size: 13px !important;
     padding: 1px 5px !important;
   }
   .mission-desc {
-    font-size: 9px !important;
+    font-size: 13px !important;
     line-height: 1.25 !important;
     padding: 3px 5px !important;
   }
@@ -6640,10 +6640,10 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     gap: 1px !important;
   }
   .mission-stat-cell .stat-lbl {
-    font-size: 7.5px !important;
+    font-size: 13px !important;
   }
   .mission-stat-cell .stat-val {
-    font-size: 9px !important;
+    font-size: 13px !important;
   }
   .home-actions {
     grid-column: 2 !important;
@@ -6702,7 +6702,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     line-height: 1 !important;
   }
   .home-nav-label {
-    font-size: 9.5px !important;
+    font-size: 13px !important;
     white-space: nowrap !important;
     line-height: 1.1 !important;
   }
@@ -6712,7 +6712,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     line-height: 1 !important;
   }
   .seal-text {
-    font-size: 8px !important;
+    font-size: 13px !important;
   }
   .parent-badge-pill {
     position: absolute !important;
@@ -6721,7 +6721,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     background: #dbeafe !important;
     border: 1px solid #93c5fd !important;
     color: #1d4ed8 !important;
-    font-size: 8px !important;
+    font-size: 13px !important;
     font-weight: 800 !important;
     padding: 0px 3px !important;
     border-radius: 3px !important;
@@ -6758,7 +6758,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     border-radius: 10px !important;
   }
   .theater-speech-text {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
     line-height: 1.4 !important;
   }
   .theater-quiz-card {
@@ -6775,7 +6775,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   }
   .theater-opt-btn {
     padding: 5px 8px !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     border-radius: 8px !important;
   }
   .theater-opt-word {
@@ -6858,7 +6858,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .siege-stage-sub {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #94a3b8;
   font-weight: 700;
   white-space: nowrap;
@@ -6899,7 +6899,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(255, 255, 255, 0.2);
   text-align: center;
   line-height: 14px;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 900;
 }
 
@@ -7084,7 +7084,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 
 .hero-battle-rank,
 .enemy-battle-title {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #94a3b8;
   font-weight: 700;
   white-space: nowrap;
@@ -7141,7 +7141,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 .phase-badge-pill {
   background: #e11d48;
   color: #fff;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 900;
   padding: 1.5px 6px;
   border-radius: 999px;
@@ -7791,7 +7791,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     white-space: nowrap !important;
   }
   .siege-stage-sub {
-    font-size: 9px !important;
+    font-size: 13px !important;
   }
   .siege-hud-center {
     flex: 1 1 auto !important;
@@ -7815,11 +7815,11 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   }
   .siege-hud-right button#btn-siege-voice {
     padding: 2px 5px !important;
-    font-size: 10.5px !important;
+    font-size: 13px !important;
   }
   .siege-combo-pill {
     padding: 2px 5px !important;
-    font-size: 9.5px !important;
+    font-size: 13px !important;
   }
 }
 
@@ -7837,7 +7837,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   padding: 3px 10px;
   border-radius: 999px;
   color: #fef08a;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
@@ -7878,7 +7878,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   color: #ffffff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
@@ -7892,7 +7892,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: #2563eb;
   border: 1.5px solid #60a5fa;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
@@ -7901,7 +7901,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .enemy-block-pill {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: #93c5fd;
   background: rgba(30, 58, 138, 0.7);
@@ -7911,7 +7911,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .buff-badge {
-  font-size: 10px;
+  font-size: 13px;
   background: #b45309;
   color: #fef08a;
   padding: 1px 4px;
@@ -7928,7 +7928,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .status-pill {
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 4px;
@@ -8004,7 +8004,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .turn-badge {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #cbd5e1;
   background: rgba(30, 41, 59, 0.7);
@@ -8022,7 +8022,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border-radius: 999px;
   padding: 3px 10px;
   color: #fecaca;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
   animation: pulseIntent 1.5s infinite;
@@ -8076,7 +8076,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .energy-orb-container .energy-max {
-  font-size: 11px;
+  font-size: 13px;
   color: #fef08a;
 }
 
@@ -8086,7 +8086,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .deck-count-pill {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #cbd5e1;
   background: rgba(30, 41, 59, 0.8);
   padding: 3px 8px;
@@ -8100,7 +8100,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border-radius: 8px;
   color: #ffffff;
   padding: 6px 14px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(225, 29, 72, 0.4);
@@ -8194,7 +8194,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border: 1.5px solid #ffffff;
   border-radius: 50%;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -8218,14 +8218,14 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .card-title-cn {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: #fef08a;
   opacity: 0.95;
 }
 
 .card-badge-val {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 800;
   color: #ffffff;
   background: rgba(0, 0, 0, 0.4);
@@ -8235,7 +8235,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .card-desc-pill {
-  font-size: 9.5px;
+  font-size: 13px;
   color: #e2e8f0;
   line-height: 1.25;
   background: rgba(0, 0, 0, 0.35);
@@ -8387,7 +8387,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(234, 179, 8, 0.2);
   border: 1px solid #eab308;
   color: #fef08a;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 10px;
   border-radius: 999px;
@@ -8402,7 +8402,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .draft-subtitle {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #cbd5e1;
   margin: 0 0 14px;
   line-height: 1.35;
@@ -8423,7 +8423,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 
 .btn-draft-pick {
   width: 100%;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 2px;
   border-radius: 6px;
@@ -8437,7 +8437,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: transparent;
   border: 1px solid #64748b;
   color: #94a3b8;
-  font-size: 11.5px;
+  font-size: 13px;
   padding: 6px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -8492,7 +8492,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .viewer-tip {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
   margin: 4px 0 12px;
 }
@@ -8548,7 +8548,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: #3b82f6;
   border: 1px solid #ffffff;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 900;
   border-radius: 999px;
   padding: 1px 5px;
@@ -8569,7 +8569,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 .card-upgraded-tag {
   background: linear-gradient(135deg, #d97706, #b45309);
   color: #ffffff;
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 3px;
@@ -8585,7 +8585,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   font-weight: 900;
   border-radius: 4px;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 13px;
   cursor: pointer;
   transition: transform 0.15s, filter 0.15s;
 }
@@ -8607,7 +8607,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(239, 68, 68, 0.25);
   border: 1px solid #ef4444;
   color: #fca5a5;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
@@ -8617,7 +8617,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(168, 85, 247, 0.25);
   border: 1px solid #a855f7;
   color: #d8b4fe;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
@@ -8627,7 +8627,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(234, 179, 8, 0.25);
   border: 1px solid #eab308;
   color: #fef08a;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;
@@ -8648,7 +8648,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: transparent;
   border: none;
   color: #94a3b8;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 6px 4px;
   border-radius: 6px;
@@ -8697,7 +8697,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .vtab-rest-card p {
-  font-size: 11px;
+  font-size: 13px;
   color: #cbd5e1;
   margin: 0 0 12px;
   line-height: 1.4;
@@ -8714,7 +8714,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(16, 185, 129, 0.2);
   border: 1px solid rgba(16, 185, 129, 0.4);
   color: #a7f3d0;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 6px;
@@ -8724,7 +8724,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: linear-gradient(135deg, #10b981, #059669);
   border: 1px solid #6ee7b7;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   padding: 8px 18px;
   border-radius: 8px;
@@ -8756,7 +8756,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .start-sub-badge {
-  font-size: 10.5px;
+  font-size: 13px;
   background: rgba(254, 240, 138, 0.25);
   border: 1px solid #fef08a;
   color: #fef08a;
@@ -8774,12 +8774,12 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border-radius: 999px;
   padding: 1px 7px;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 13px;
   color: #fef3c7;
 }
 
 .companion-battle-tag-strip .comp-tag-avatar {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .companion-battle-tag-strip .comp-tag-name {
@@ -8792,7 +8792,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   color: #ffffff;
   border-radius: 4px;
   padding: 0 3px;
-  font-size: 8.5px;
+  font-size: 13px;
 }
 
 /* 卡牌来源标识 (课本词 / 家臣专属) */
@@ -8803,7 +8803,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: linear-gradient(135deg, #0284c7, #0369a1);
   border: 1px solid #7dd3fc;
   color: #ffffff;
-  font-size: 8.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 0 4px;
   border-radius: 4px;
@@ -8864,7 +8864,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .trade-gold-pill {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   color: #fbbf24;
   background: rgba(0, 0, 0, 0.4);
@@ -8874,7 +8874,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .merchant-quote-en {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.35;
@@ -8882,7 +8882,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .merchant-quote-cn {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #cbd5e1;
   line-height: 1.3;
   margin-bottom: 6px;
@@ -8898,7 +8898,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .polite-lead {
-  font-size: 10px;
+  font-size: 13px;
   color: #94a3b8;
   font-weight: 700;
 }
@@ -8907,7 +8907,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(56, 189, 248, 0.15);
   border: 1px solid #38bdf8;
   color: #e0f2fe;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 999px;
@@ -8926,7 +8926,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   background: rgba(16, 185, 129, 0.2);
   border: 1px solid #10b981;
   color: #6ee7b7;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   border-radius: 6px;
   padding: 2px 8px;
@@ -8946,7 +8946,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border: 1.5px solid #cbd5e1;
   border-radius: 8px;
   padding: 6px 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #475569;
   cursor: pointer;
@@ -9006,7 +9006,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .good-cn {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #64748b;
   font-weight: 700;
 }
@@ -9018,7 +9018,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   border-radius: 50%;
   width: 24px;
   height: 24px;
-  font-size: 11px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9026,7 +9026,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .good-desc {
-  font-size: 10px;
+  font-size: 13px;
   color: #64748b;
   line-height: 1.35;
   margin: 0 0 6px;
@@ -9044,7 +9044,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .price-val {
@@ -9053,7 +9053,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .good-stock-chip {
-  font-size: 9.5px;
+  font-size: 13px;
   color: #64748b;
   background: #f1f5f9;
   padding: 1px 5px;
@@ -9062,7 +9062,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 
 .btn-buy-good {
   width: 100%;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 0;
   border-radius: 6px;
@@ -9089,7 +9089,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .wish-badge {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   background: #f59e0b;
   color: #78350f;
@@ -9098,14 +9098,14 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .wish-text-en {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #92400e;
   line-height: 1.35;
 }
 
 .wish-text-cn {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #78350f;
   line-height: 1.3;
   margin-bottom: 6px;
@@ -9117,7 +9117,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 6px;
 }
 
@@ -9127,7 +9127,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .wish-reward-tag {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: #15803d;
   background: #dcfce7;
@@ -9137,7 +9137,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .wish-relic-badge {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   color: #b45309;
   background: #fef3c7;
@@ -9153,7 +9153,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 
 .btn-fulfill-wish {
   width: 100%;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -9162,7 +9162,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 
 .btn-go-market {
   width: 100%;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
 }
@@ -9220,13 +9220,13 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     margin-top: 2px !important;
   }
   .tactical-card .card-title-en {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
   .tactical-card .card-title-cn {
-    font-size: 9px !important;
+    font-size: 13px !important;
   }
   .tactical-card .card-badge-val {
-    font-size: 9px !important;
+    font-size: 13px !important;
     padding: 1px 4px !important;
   }
   .card-control-header {
@@ -9237,7 +9237,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   }
   .btn-end-turn {
     padding: 4px 10px !important;
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
 }
 
@@ -9252,10 +9252,10 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
     padding: 4px 2px !important;
   }
   .tactical-card .card-title-en {
-    font-size: 11.5px !important;
+    font-size: 13px !important;
   }
   .tactical-card .card-title-cn {
-    font-size: 9px !important;
+    font-size: 13px !important;
   }
   .tactical-card .card-crest-icon {
     font-size: 22px !important;
@@ -9310,7 +9310,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .pwa-app-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
   margin-top: 2px;
 }
@@ -9352,7 +9352,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
 }
 
 .pwa-step-content p {
-  font-size: 12px;
+  font-size: 13px;
   color: #9ca3af;
   margin: 3px 0 0 0;
 }
@@ -9363,7 +9363,7 @@ body:has(#scene-siege-battle:not(.hidden)) .orientation-toast {
   color: #fbbf24;
   padding: 1px 6px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .pwa-modal-footer {
@@ -9508,7 +9508,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .achieve-rank-badge {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(245, 158, 11, 0.2);
   color: #fbbf24;
@@ -9524,7 +9524,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .achieve-stat-chip {
-  font-size: 11.5px;
+  font-size: 13px;
   background: rgba(0, 0, 0, 0.3);
   padding: 2px 8px;
   border-radius: 6px;
@@ -9620,14 +9620,14 @@ body.theme-light .btn-home-fullscreen {
   position: absolute;
   top: -4px;
   right: -4px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pedestal-lock {
   position: absolute;
   top: -4px;
   right: -4px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .pedestal-relic-meta {
@@ -9641,13 +9641,13 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .relic-source-tag {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
   margin-top: 2px;
 }
 
 .pedestal-effect {
-  font-size: 12px;
+  font-size: 13px;
   color: #cbd5e1;
   background: rgba(0, 0, 0, 0.25);
   padding: 6px 8px;
@@ -9660,7 +9660,7 @@ body.theme-light .btn-home-fullscreen {
   background: linear-gradient(135deg, #d97706, #b45309);
   color: #fff;
   border: 1px solid #f59e0b;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 8px;
   border-radius: 6px;
@@ -9673,7 +9673,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .relic-lock-hint {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
   line-height: 1.3;
 }
@@ -9727,7 +9727,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .badge-status-pill {
-  font-size: 10.5px;
+  font-size: 13px;
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(16, 185, 129, 0.2);
@@ -9740,7 +9740,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .badge-desc {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #94a3b8;
   line-height: 1.3;
 }
@@ -9792,7 +9792,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .bubble-audio-btn {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.15);
@@ -9804,7 +9804,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .bubble-keyword-pill {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #f59e0b;
   background: rgba(245, 158, 11, 0.15);
   border: 1px solid rgba(245, 158, 11, 0.35);
@@ -9818,7 +9818,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .bubble-speech-en {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #f8fafc;
   line-height: 1.25;
@@ -9827,7 +9827,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .bubble-speech-cn {
-  font-size: 10.5px;
+  font-size: 13px;
   color: #cbd5e1;
   line-height: 1.2;
 }
@@ -9842,7 +9842,7 @@ body.theme-light .btn-home-fullscreen {
   border-radius: 8px;
   padding: 4px 10px;
   margin-bottom: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: #f1f5f9;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -9871,7 +9871,7 @@ body.theme-light .btn-home-fullscreen {
   right: -4px;
   background: linear-gradient(135deg, #f59e0b, #ef4444);
   color: #fff;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 900;
   padding: 1px 5px;
   border-radius: 999px;
@@ -9934,7 +9934,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .tactical-counter-banner .counter-badge-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: #fef08a;
 }
 
@@ -9944,7 +9944,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .phrase-combo-banner .phrase-combo-tag {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #38bdf8;
   letter-spacing: 0.5px;
@@ -9959,13 +9959,13 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .phrase-combo-banner .phrase-combo-cn {
-  font-size: 12px;
+  font-size: 13px;
   color: #bae6fd;
 }
 
 /* 5. 自然拼读与音标按键 */
 .card-phonetic-badge {
-  font-size: 10px;
+  font-size: 13px;
   color: #94a3b8;
   font-family: monospace;
   background: rgba(148, 163, 184, 0.15);
@@ -9986,7 +9986,7 @@ body.theme-light .btn-home-fullscreen {
 
 .btn-sound-read,
 .btn-phonics-spell {
-  font-size: 10.5px;
+  font-size: 13px;
   padding: 2px 7px;
   border-radius: 4px;
   font-weight: 700;
@@ -10036,7 +10036,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .scenario-crest {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #f59e0b;
   background: rgba(245, 158, 11, 0.15);
@@ -10073,7 +10073,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .prompt-speaker-btn {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.15);
@@ -10099,7 +10099,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .prompt-text-cn {
-  font-size: 12px;
+  font-size: 13px;
   color: #94a3b8;
   line-height: 1.3;
 }
@@ -10134,7 +10134,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .opt-verb-tag {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #f59e0b;
   background: rgba(245, 158, 11, 0.15);
@@ -10157,7 +10157,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .opt-cn {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
 }
 
@@ -10167,7 +10167,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .scenario-success-badge {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #10b981;
   background: rgba(16, 185, 129, 0.15);
@@ -10186,7 +10186,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .scenario-success-desc {
-  font-size: 12.5px;
+  font-size: 13px;
   color: #cbd5e1;
   margin-bottom: 16px;
 }
@@ -10203,14 +10203,14 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .dialogue-lead {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #38bdf8;
   flex-shrink: 0;
 }
 
 .dialogue-chip {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(56, 189, 248, 0.12);
   color: #bae6fd;
@@ -10299,7 +10299,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .banner-sub-title {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   opacity: 0.85;
   letter-spacing: 0.8px;
@@ -10346,7 +10346,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .enemy-card-top-tag {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   background: rgba(239, 68, 68, 0.25);
   border: 1px solid rgba(239, 68, 68, 0.4);
@@ -10371,7 +10371,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .enemy-card-phonetic {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
   font-family: monospace;
 }
@@ -10466,7 +10466,7 @@ body.theme-light .btn-home-fullscreen {
   right: 0;
   background: #f59e0b;
   color: #0f172a;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 6px;
@@ -10493,7 +10493,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(15, 23, 42, 0.92);
   border: 1px solid rgba(52, 211, 153, 0.65);
   color: #6ee7b7;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
@@ -10630,7 +10630,7 @@ body.theme-light .btn-home-fullscreen {
 /* 英文优先敌意气泡：中文按需展开 */
 .enemy-tactical-bubble .bubble-speech-cn {
   display: none;
-  font-size: 11px;
+  font-size: 13px;
   color: #cbd5e1;
   margin-top: 2px;
 }
@@ -10640,7 +10640,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .bubble-hint-chip {
-  font-size: 10px;
+  font-size: 13px;
   opacity: 0.75;
   margin-left: 3px;
 }
@@ -10658,7 +10658,7 @@ body.theme-light .btn-home-fullscreen {
   border: 1px solid rgba(245, 158, 11, 0.55);
   border-radius: 5px;
   padding: 1px 4px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.1;
 }
 
@@ -10667,7 +10667,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(59, 130, 246, 0.25);
   border: 1px solid rgba(96, 165, 250, 0.65);
   color: #dbeafe;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 999px;
@@ -10685,7 +10685,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(16, 185, 129, 0.22);
   border: 1px solid rgba(52, 211, 153, 0.55);
   color: #d1fae5;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 999px;
@@ -10707,7 +10707,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #e2e8f0;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 13px;
   text-align: center;
   padding: 0;
@@ -10723,7 +10723,7 @@ body.theme-light .btn-home-fullscreen {
   font-weight: 800;
   border-radius: 4px;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -10740,7 +10740,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(59, 130, 246, 0.2);
   border: 1px solid rgba(147, 197, 253, 0.45);
   color: #eff6ff;
-  font-size: 11px;
+  font-size: 13px;
   padding: 3px 8px;
   border-radius: 999px;
   cursor: pointer;
@@ -10803,7 +10803,7 @@ body.theme-light .btn-home-fullscreen {
 }
 
 .spire-node-sub {
-  font-size: 11px;
+  font-size: 13px;
   color: #cbd5e1;
   margin-top: 2px;
 }
@@ -10811,7 +10811,7 @@ body.theme-light .btn-home-fullscreen {
 .spire-route-connector {
   text-align: center;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -10819,7 +10819,7 @@ body.theme-light .btn-home-fullscreen {
   background: rgba(16, 185, 129, 0.25);
   border: 1px solid #34d399;
   color: #6ee7b7;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   padding: 2px 8px;
   border-radius: 999px;

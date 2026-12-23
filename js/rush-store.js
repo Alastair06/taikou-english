@@ -1,0 +1,509 @@
+/**
+ * 太阁英语立志传 v44 · 精简存档层、遗忘曲线复习与正统名将名册
+ * 完全向后兼容旧版 taikou_english_progress_v2 / taikou_english_hero_v2 / TAIKOU1: 存档码
+ */
+
+(function() {
+  window.TAIKOU_RANKS = [
+    { id: 'r1', title: '草鞋小厮', reqMerit: 0 },
+    { id: 'r2', title: '足轻组头', reqMerit: 100 },
+    { id: 'r3', title: '足轻大将', reqMerit: 300 },
+    { id: 'r4', title: '侍大将', reqMerit: 600 },
+    { id: 'r5', title: '部将', reqMerit: 1100 },
+    { id: 'r6', title: '家老', reqMerit: 1800 },
+    { id: 'r7', title: '城主', reqMerit: 2800 },
+    { id: 'r8', title: '大名', reqMerit: 4200 },
+    { id: 'r9', title: '太阁', reqMerit: 6000 }
+  ];
+
+  window.TAIKOU_GENERALS = [
+    {
+      id: 'tokichiro',
+      name: '木下藤吉郎',
+      school: '新阴流 · 太刀',
+      perkTitle: '连斩回血',
+      perkDesc: '每 3 连斩恢复 1 点体力',
+      cost: 0,
+      portrait: 'assets/portraits/tokichiro.jpg',
+      sprite: 'assets/characters/tokichiro.png',
+      flipHero: false,
+      weaponStyle: 'katana',
+      calls: ['一闪！', '居合斩！', '燕返！'],
+      desc: '织田家足轻起步，挥太刀斩出绯红剑气。'
+    },
+    {
+      id: 'koroku',
+      name: '蜂须贺小六',
+      school: '川并众 · 忍具',
+      perkTitle: '疾行延时',
+      perkDesc: '温故复习倒计时 +3 秒',
+      cost: 300,
+      portrait: 'assets/characters/ninja.png',
+      sprite: 'assets/characters/ninja.png',
+      flipHero: true,
+      weaponStyle: 'shuriken',
+      calls: ['手里剑！', '影斩！', '火遁爆破！'],
+      desc: '墨俣奇谋先锋，三连手里剑配火遁连破。'
+    },
+    {
+      id: 'nobunaga',
+      name: '织田信长',
+      school: '种子岛 · 铁炮',
+      perkTitle: '乐市增产',
+      perkDesc: '通关金判赏赐 +30%',
+      cost: 600,
+      portrait: 'assets/portraits/nobunaga.jpg',
+      sprite: 'assets/characters/general.png',
+      flipHero: true,
+      weaponStyle: 'musket',
+      calls: ['狙击！', '三段击！', '天下布武！'],
+      desc: '织田家家督，铁炮三段击烈焰破阵。'
+    }
+  ];
+
+  const STORE_KEY = 'taikou_rush_v44';
+  const LEGACY_PROGRESS_KEY = 'taikou_english_progress_v2';
+  const LEGACY_HERO_KEY = 'taikou_english_hero_v2';
+  const LEGACY_MASTER_KEY = 'taikou_master_save_v42';
+  const SRS_DAYS = [0, 1, 3, 7, 15];
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function addDaysStr(dateStr, days) {
+    const parts = String(dateStr).split('-').map(Number);
+    const dt = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+    dt.setDate(dt.getDate() + days);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  }
+
+  function safeParse(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeWrite(key, obj) {
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function calcStreak(days) {
+    if (!Array.isArray(days) || days.length === 0) return 0;
+    const sorted = Array.from(new Set(days)).sort().reverse();
+    const today = getTodayStr();
+    const yesterday = addDaysStr(today, -1);
+    if (sorted[0] !== today && sorted[0] !== yesterday) return 0;
+    let streak = 0;
+    let cursor = sorted[0];
+    for (const d of sorted) {
+      if (d === cursor) {
+        streak++;
+        cursor = addDaysStr(cursor, -1);
+      } else {
+        break;
+      }
+    }
+    return Math.max(1, streak);
+  }
+
+  function getDefaultState() {
+    return {
+      version: 'v44',
+      activeBookId: 'pep-3a',
+      bookCursorMap: { 'pep-3a': 0, 'pep-3b-preview': 0 },
+      gold: 100,
+      merit: 0,
+      attendanceDays: [],
+      streakDays: 0,
+      activeGeneralId: 'tokichiro',
+      unlockedGenerals: ['tokichiro'],
+      masteredWords: {},
+      srsMap: {},
+      speechSpeedIdx: 1,
+      dailyLimitEnabled: false,
+      dailyMaxStages: 2,
+      todayDate: getTodayStr(),
+      todayStagesDone: 0,
+      dailyOverride: false,
+      totalStagesWon: 0
+    };
+  }
+
+  function migrateFromLegacy() {
+    const st = getDefaultState();
+    const lp = safeParse(LEGACY_PROGRESS_KEY);
+    const lh = safeParse(LEGACY_HERO_KEY);
+    if (lp) {
+      st.bookCursorMap['pep-3a'] = Math.max(0, Number(lp.currentWordIndex) || 0);
+      if (Array.isArray(lp.attendanceDays)) {
+        st.attendanceDays = lp.attendanceDays.slice();
+        st.streakDays = calcStreak(st.attendanceDays);
+      }
+      if (lp.masteryMap && typeof lp.masteryMap === 'object') {
+        Object.entries(lp.masteryMap).forEach(([k, v]) => {
+          const enKey = String(k).toLowerCase();
+          const right = Number(v.correct || v.right || 0);
+          const wrong = Number(v.wrong || 0);
+          const box = Math.min(4, Math.max(0, Number(v.level || 0)));
+          st.srsMap[enKey] = {
+            box,
+            nextReviewDate: getTodayStr(),
+            right,
+            wrong
+          };
+        });
+      }
+      if (lp.dailyLimitUnlocked) st.dailyOverride = true;
+    }
+    if (lh) {
+      if (typeof lh.gold === 'number') st.gold = lh.gold;
+      if (typeof lh.merit === 'number') st.merit = lh.merit;
+      if (typeof lh.totalBattlesWon === 'number') st.totalStagesWon = lh.totalBattlesWon;
+    }
+    return st;
+  }
+
+  function loadInitialState() {
+    const saved = safeParse(STORE_KEY);
+    const st = saved ? { ...getDefaultState(), ...saved } : migrateFromLegacy();
+    if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
+      st.bookCursorMap = { 'pep-3a': 0, 'pep-3b-preview': 0 };
+    }
+    if (!Array.isArray(st.unlockedGenerals) || st.unlockedGenerals.length === 0) {
+      st.unlockedGenerals = ['tokichiro'];
+    }
+    if (!st.unlockedGenerals.includes('tokichiro')) st.unlockedGenerals.unshift('tokichiro');
+    if (st.todayDate !== getTodayStr()) {
+      st.todayDate = getTodayStr();
+      st.todayStagesDone = 0;
+      st.dailyOverride = false;
+    }
+    st.streakDays = calcStreak(st.attendanceDays);
+    return st;
+  }
+
+  function mirrorToLegacy(st) {
+    const lp = safeParse(LEGACY_PROGRESS_KEY) || {};
+    lp.currentWordIndex = Number(st.bookCursorMap['pep-3a'] || 0);
+    lp.attendanceDays = st.attendanceDays;
+    lp.dailyLimitUnlocked = !!st.dailyOverride;
+    safeWrite(LEGACY_PROGRESS_KEY, lp);
+
+    const lh = safeParse(LEGACY_HERO_KEY) || {};
+    lh.gold = st.gold;
+    lh.merit = st.merit;
+    lh.totalBattlesWon = st.totalStagesWon;
+    safeWrite(LEGACY_HERO_KEY, lh);
+  }
+
+  const rushStore = {
+    state: loadInitialState(),
+
+    save() {
+      this.state.streakDays = calcStreak(this.state.attendanceDays);
+      safeWrite(STORE_KEY, this.state);
+      mirrorToLegacy(this.state);
+    },
+
+    getActiveBookId() {
+      return this.state.activeBookId || 'pep-3a';
+    },
+
+    setActiveBookId(bookId) {
+      const book = window.curriculumStore.getBook(bookId);
+      this.state.activeBookId = book.id;
+      if (typeof this.state.bookCursorMap[book.id] !== 'number') {
+        this.state.bookCursorMap[book.id] = 0;
+      }
+      this.save();
+    },
+
+    getCursor(bookId) {
+      const id = bookId || this.getActiveBookId();
+      const total = window.curriculumStore.getFlatWords(id).length;
+      const raw = Number(this.state.bookCursorMap[id] || 0);
+      return Math.max(0, Math.min(Math.max(0, total - 1), raw));
+    },
+
+    setBookCursor(bookId, idx) {
+      const id = bookId || this.getActiveBookId();
+      const total = window.curriculumStore.getFlatWords(id).length;
+      this.state.activeBookId = id;
+      this.state.bookCursorMap[id] = Math.max(0, Math.min(Math.max(0, total), Math.floor(Number(idx) || 0)));
+      this.save();
+    },
+
+    getRankByMerit(meritVal) {
+      const m = typeof meritVal === 'number' ? meritVal : this.state.merit;
+      let cur = window.TAIKOU_RANKS[0];
+      for (const r of window.TAIKOU_RANKS) {
+        if (m >= r.reqMerit) cur = r;
+      }
+      return cur;
+    },
+
+    getCurrentRank() {
+      return this.getRankByMerit(this.state.merit);
+    },
+
+    getNextRank() {
+      const cur = this.getCurrentRank();
+      const idx = window.TAIKOU_RANKS.findIndex(r => r.id === cur.id);
+      return idx >= 0 && idx < window.TAIKOU_RANKS.length - 1 ? window.TAIKOU_RANKS[idx + 1] : null;
+    },
+
+    getActiveGeneral() {
+      return window.TAIKOU_GENERALS.find(g => g.id === this.state.activeGeneralId) || window.TAIKOU_GENERALS[0];
+    },
+
+    isGeneralUnlocked(id) {
+      return this.state.unlockedGenerals.includes(id);
+    },
+
+    unlockGeneral(id) {
+      const gen = window.TAIKOU_GENERALS.find(g => g.id === id);
+      if (!gen) return { ok: false, error: '未找到该名将' };
+      if (this.isGeneralUnlocked(id)) return { ok: true, already: true };
+      if (this.state.gold < gen.cost) {
+        return { ok: false, error: `金判不足，还差 ${gen.cost - this.state.gold} 贯` };
+      }
+      this.state.gold -= gen.cost;
+      this.state.unlockedGenerals.push(id);
+      this.state.activeGeneralId = id;
+      this.save();
+      return { ok: true, general: gen };
+    },
+
+    selectGeneral(id) {
+      if (!this.isGeneralUnlocked(id)) return false;
+      this.state.activeGeneralId = id;
+      this.save();
+      return true;
+    },
+
+    isMastered(en) {
+      const key = String(en || '').trim().toLowerCase();
+      return !!this.state.masteredWords[key];
+    },
+
+    toggleMastered(en) {
+      const key = String(en || '').trim().toLowerCase();
+      if (!key) return false;
+      if (this.state.masteredWords[key]) {
+        delete this.state.masteredWords[key];
+      } else {
+        this.state.masteredWords[key] = true;
+      }
+      this.save();
+      return !!this.state.masteredWords[key];
+    },
+
+    setMastered(en, val) {
+      const key = String(en || '').trim().toLowerCase();
+      if (!key) return;
+      if (val) {
+        this.state.masteredWords[key] = true;
+      } else {
+        delete this.state.masteredWords[key];
+      }
+      this.save();
+    },
+
+    getNextNewWords(count = 6) {
+      const bookId = this.getActiveBookId();
+      const words = window.curriculumStore.getFlatWords(bookId);
+      if (words.length === 0) return [];
+      const start = Number(this.state.bookCursorMap[bookId] || 0) % words.length;
+      const picked = [];
+      let visited = 0;
+      let idx = start;
+      while (picked.length < count && visited < words.length) {
+        const w = words[idx % words.length];
+        if (!this.isMastered(w.en)) {
+          picked.push(w);
+        }
+        idx++;
+        visited++;
+      }
+      return picked.length > 0 ? picked : words.slice(start, start + Math.min(count, words.length));
+    },
+
+    getDueReviewWords(count = 6) {
+      const bookId = this.getActiveBookId();
+      const words = window.curriculumStore.getFlatWords(bookId);
+      const today = getTodayStr();
+      const cursor = Number(this.state.bookCursorMap[bookId] || 0);
+
+      // 筛出尚未标记为已掌握、且已学过（在游标前或有 SRS 记录）的词
+      const learned = words.filter((w, i) => {
+        if (this.isMastered(w.en)) return false;
+        const key = String(w.en).toLowerCase();
+        return i < cursor || !!this.state.srsMap[key];
+      });
+
+      if (learned.length === 0) return [];
+
+      const ranked = learned.slice().sort((a, b) => {
+        const sa = this.state.srsMap[String(a.en).toLowerCase()] || { box: 0, nextReviewDate: today, wrong: 0 };
+        const sb = this.state.srsMap[String(b.en).toLowerCase()] || { box: 0, nextReviewDate: today, wrong: 0 };
+        const dueA = sa.nextReviewDate <= today ? 1 : 0;
+        const dueB = sb.nextReviewDate <= today ? 1 : 0;
+        if (dueA !== dueB) return dueB - dueA;
+        if ((sb.wrong || 0) !== (sa.wrong || 0)) return (sb.wrong || 0) - (sa.wrong || 0);
+        return (sa.box || 0) - (sb.box || 0);
+      });
+
+      return ranked.slice(0, count);
+    },
+
+    getDueReviewCount() {
+      const bookId = this.getActiveBookId();
+      const words = window.curriculumStore.getFlatWords(bookId);
+      const today = getTodayStr();
+      let count = 0;
+      words.forEach((w, i) => {
+        if (this.isMastered(w.en)) return;
+        const key = String(w.en).toLowerCase();
+        const srs = this.state.srsMap[key];
+        const isLearned = i < Number(this.state.bookCursorMap[bookId] || 0) || !!srs;
+        if (isLearned && (!srs || srs.nextReviewDate <= today)) {
+          count++;
+        }
+      });
+      return count;
+    },
+
+    recordWordResult(en, isCorrect) {
+      const key = String(en || '').trim().toLowerCase();
+      if (!key) return;
+      const today = getTodayStr();
+      const cur = this.state.srsMap[key] || { box: 0, nextReviewDate: today, right: 0, wrong: 0 };
+      if (isCorrect) {
+        cur.right = (cur.right || 0) + 1;
+        cur.box = Math.min(SRS_DAYS.length - 1, (cur.box || 0) + 1);
+        cur.nextReviewDate = addDaysStr(today, SRS_DAYS[cur.box]);
+      } else {
+        cur.wrong = (cur.wrong || 0) + 1;
+        cur.box = 0;
+        cur.nextReviewDate = today;
+      }
+      this.state.srsMap[key] = cur;
+      this.save();
+    },
+
+    isDailyLimited() {
+      if (this.state.todayDate !== getTodayStr()) {
+        this.state.todayDate = getTodayStr();
+        this.state.todayStagesDone = 0;
+        this.state.dailyOverride = false;
+      }
+      if (!this.state.dailyLimitEnabled || this.state.dailyOverride) return false;
+      return this.state.todayStagesDone >= (this.state.dailyMaxStages || 2);
+    },
+
+    completeStage({ mode, words, score, maxCombo, missedWords }) {
+      const oldRank = this.getCurrentRank();
+      const bookId = this.getActiveBookId();
+      const totalWords = window.curriculumStore.getFlatWords(bookId).length;
+
+      if (mode === 'learn' && Array.isArray(words) && words.length > 0) {
+        const cur = Number(this.state.bookCursorMap[bookId] || 0);
+        this.state.bookCursorMap[bookId] = (cur + words.length) % Math.max(1, totalWords);
+      }
+
+      const baseGold = 60 + Math.min(80, Math.round((score || 0) / 25)) + (maxCombo || 0) * 5;
+      const goldBonus = this.state.activeGeneralId === 'nobunaga' ? Math.round(baseGold * 0.3) : 0;
+      const goldEarned = baseGold + goldBonus;
+      const meritEarned = 50 + (missedWords && missedWords.length === 0 ? 35 : 15);
+      this.state.gold += goldEarned;
+      this.state.merit += meritEarned;
+      this.state.totalStagesWon = (this.state.totalStagesWon || 0) + 1;
+
+      const today = getTodayStr();
+      if (this.state.todayDate !== today) {
+        this.state.todayDate = today;
+        this.state.todayStagesDone = 0;
+        this.state.dailyOverride = false;
+      }
+      this.state.todayStagesDone += 1;
+      if (!this.state.attendanceDays.includes(today)) {
+        this.state.attendanceDays.push(today);
+      }
+
+      this.save();
+      const newRank = this.getCurrentRank();
+      return {
+        goldEarned,
+        goldBonus,
+        meritEarned,
+        promotedRank: newRank.id !== oldRank.id ? newRank : null
+      };
+    },
+
+    exportSaveCode() {
+      this.save();
+      const legacyMaster = safeParse(LEGACY_MASTER_KEY);
+      const bundle = {
+        format: 'TAIKOU_V44',
+        savedAt: Date.now(),
+        rushV44: this.state,
+        modules: (legacyMaster && legacyMaster.modules) ? legacyMaster.modules : {
+          progress: safeParse(LEGACY_PROGRESS_KEY),
+          hero: safeParse(LEGACY_HERO_KEY)
+        }
+      };
+      const bytes = new TextEncoder().encode(JSON.stringify(bundle));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return 'TAIKOU1:' + btoa(bin);
+    },
+
+    importSaveCode(codeStr) {
+      if (!codeStr || typeof codeStr !== 'string') {
+        return { ok: false, error: '存档码为空' };
+      }
+      const clean = codeStr.trim();
+      if (!clean.startsWith('TAIKOU1:')) {
+        return { ok: false, error: '存档码格式不正确（需以 TAIKOU1: 开头）' };
+      }
+      try {
+        const b64 = clean.slice(8);
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const bundle = JSON.parse(json);
+
+        if (bundle.rushV44 && typeof bundle.rushV44 === 'object') {
+          this.state = { ...getDefaultState(), ...bundle.rushV44 };
+          this.save();
+          return { ok: true, source: 'v44' };
+        }
+        if (bundle.modules && (bundle.modules.progress || bundle.modules.hero)) {
+          if (bundle.modules.progress) safeWrite(LEGACY_PROGRESS_KEY, bundle.modules.progress);
+          if (bundle.modules.hero) safeWrite(LEGACY_HERO_KEY, bundle.modules.hero);
+          this.state = migrateFromLegacy();
+          this.save();
+          return { ok: true, source: 'legacy' };
+        }
+        return { ok: false, error: '存档内容缺少有效进度数据' };
+      } catch (e) {
+        return { ok: false, error: '存档码解析失败，请核对是否复制完整' };
+      }
+    }
+  };
+
+  window.rushStore = rushStore;
+})();

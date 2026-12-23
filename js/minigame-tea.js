@@ -331,7 +331,7 @@ class TeaCeremonyMinigame {
       window.heroManager.addMerit(20);
     }
 
-    this._customCompanionQuote = `“【${comp.name}微笑着说道】：“<strong>${chat.en}</strong>”<br><span style='color:#059669;'>（${chat.cn}）</span><br><span style='font-size:11px; color:#d97706;'>✨ 羁绊加深！金判 +15 贯，武勋 +20！</span>”`;
+    this._customCompanionQuote = `“【${comp.name}微笑着说道】：“<strong>${chat.en}</strong>”<br><span style='color:#059669;'>（${chat.cn}）</span><br><span style='font-size:13px; color:#d97706;'>✨ 羁绊加深！金判 +15 贯，武勋 +20！</span>”`;
     this.renderCompanionBanquet();
 
     if (window.ui) {

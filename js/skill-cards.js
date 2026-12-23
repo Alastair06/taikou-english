@@ -314,7 +314,7 @@ class TaikouCardsManager {
     div.innerHTML = `
       <div class="modal-container modal-cards-container">
         <div class="modal-header">
-          <h3>🎴 太阁卡片绘卷一览 · 秘技与名将图鉴</h3>
+          <h3>🎴 太阁卡片绘卷一览 · 名将秘技图鉴</h3>
           <button class="modal-close" onclick="document.getElementById('modal-cards-book').classList.add('hidden')">✕</button>
         </div>
         <div class="cards-book-tabs">

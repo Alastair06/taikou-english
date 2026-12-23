@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>太阁英语立志传 · 和纸朱印画廊风预览样板</title>
+  <style>
+    :root {
+      --washi-1: #FAF9F6;
+      --washi-2: #F6F4EF;
+      --washi-3: #FFFFFF;
+      --washi-4: #EFECE4;
+      --washi-5: #E5E0D5;
+      --washi-6: #DDD6C7;
+      --washi-7: #CFC6B4;
+      --washi-10: #57534E;
+      --washi-11: #292524;
+      --washi-12: #1C1917;
+
+      --accent-soft: #FDF2F0;
+      --accent-border: #EABFB8;
+      --accent-main: #C83E2B;
+      --accent-hover: #A93221;
+
+      --type-atk: #C83E2B;
+      --type-def: #2B5B84;
+      --type-skl: #1F7A5A;
+      --type-up: #B47218;
+
+      --ease-damping: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Fredoka", "Quicksand", -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-cn);
+      background: var(--washi-2);
+      color: var(--washi-12);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 顶部预览切换栏 (仅用于样板切屏演示) */
+    .preview-switcher {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(28, 25, 23, 0.9);
+      padding: 6px;
+      border-radius: 999px;
+      display: flex;
+      gap: 6px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .switcher-btn {
+      border: none;
+      background: transparent;
+      color: #E5E0D5;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s var(--ease-damping);
+    }
+
+    .switcher-btn.active {
+      background: var(--accent-main);
+      color: #FFFFFF;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+       画面一：大本营首页 (留白 >= 35%，1 视觉主角 + 1 核心交互区)
+       ============================================================ */
+    .home-screen {
+      background: var(--washi-2);
+      padding: 18px 20px 76px;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .home-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .crest-3d {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(200, 62, 43, 0.25));
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--washi-12);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .topbar-tools {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      background: var(--washi-3);
+      border: 1px solid var(--washi-6);
+      color: var(--washi-11);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-damping), background 0.2s;
+    }
+
+    .tool-btn:active {
+      transform: translateY(1px);
+      background: var(--washi-4);
+    }
+
+    /* 唯一视觉主角：藤吉郎军机名牌卡 (单层卡片、零嵌套) */
+    .hero-gallery-card {
+      background: var(--washi-3);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 2px solid var(--washi-5);
+      flex-shrink: 0;
+    }
+
+    .hero-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .hero-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .rank-tag {
+      background: var(--washi-4);
+      color: var(--washi-11);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .hero-metrics {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--washi-11);
+    }
+
+    .metric-hp {
+      color: var(--accent-main);
+    }
+
+    .mission-strip {
+      padding-top: 14px;
+      border-top: 1px solid var(--washi-5);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--washi-10);
+      font-weight: 600;
+    }
+
+    .mission-target {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--washi-4);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 18%;
+      height: 100%;
+      background: var(--accent-main);
+      border-radius: 999px;
+    }
+
+    /* 唯一核心交互区：1 枚朱砂主按钮 + 1 行 3 项精简入口 */
+    .home-action-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-primary-campaign {
+      width: 100%;
+      min-height: 58px;
+      background: var(--accent-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(200, 62, 43, 0.28);
+      transition: transform 0.2s var(--ease-damping), background 0.2s;
+    }
+
+    .btn-primary-campaign:active {
+      transform: translateY(1px);
+      background: var(--accent-hover);
+    }
+
+    .home-sub-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sub-nav-item {
+      background: var(--washi-3);
+      border: 1px solid var(--washi-6);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-damping);
+    }
+
+    .sub-nav-item:active {
+      transform: translateY(1px);
+      background: var(--washi-4);
+    }
+
+    .sub-nav-icon {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .sub-nav-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--washi-12);
+    }
+
+    /* ============================================================
+       画面二：卡牌决斗舞台 (战国城垣天守实景 + 对峙站位 + 高清牌桌)
+       ============================================================ */
+    .battle-screen {
+      background: #1C1917;
+      justify-content: space-between;
+      padding-bottom: 64px;
+    }
+
+    .battle-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(250, 249, 246, 0.96);
+      border-bottom: 1px solid var(--washi-6);
+      z-index: 5;
+    }
+
+    .battle-stage-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .battle-stage-sub {
+      font-size: 14px;
+      color: var(--washi-10);
+      font-weight: 600;
+    }
+
+    .battle-top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .battle-stage-arena {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(246, 244, 239, 0.72) 0%, rgba(239, 236, 228, 0.55) 58%, rgba(41, 37, 36, 0.88) 100%),
+        url('../assets/environment/scenic_adventure_bg.jpg') center/cover no-repeat;
+      border-bottom: 3px solid var(--type-up);
+    }
+
+    /* 远景天守阁与樱树剪影构图 */
+    .arena-bg-tenshu {
+      position: absolute;
+      right: -18px;
+      bottom: 24px;
+      width: 210px;
+      opacity: 0.42;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 18px rgba(28, 25, 23, 0.25));
+      z-index: 0;
+    }
+
+    .arena-bg-sakura {
+      position: absolute;
+      left: -28px;
+      bottom: 18px;
+      width: 170px;
+      opacity: 0.48;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 石垣校场地面线 */
+    .arena-ground-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      background: linear-gradient(180deg, rgba(41, 37, 36, 0) 0%, rgba(28, 25, 23, 0.65) 45%, rgba(28, 25, 23, 0.92) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .combatants-hud-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .unit-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      padding: 10px 12px;
+      width: 48.5%;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.14);
+      border-top: 3px solid var(--type-def);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .unit-panel.is-enemy-hud {
+      border-top-color: var(--accent-main);
+    }
+
+    .unit-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .unit-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .unit-role-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--washi-10);
+    }
+
+    .hp-bar-wrap {
+      width: 100%;
+      height: 20px;
+      background: var(--washi-4);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: #1F7A5A;
+      border-radius: 999px;
+    }
+
+    .hp-bar-fill.is-enemy {
+      background: var(--accent-main);
+    }
+
+    .hp-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+
+    .unit-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--washi-11);
+    }
+
+    .unit-tag-pill {
+      background: var(--washi-4);
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+
+    /* 英文优先敌意气泡 */
+    .intent-bubble {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.96);
+      border-left: 4px solid var(--accent-main);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.16);
+      max-width: 92%;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .intent-en {
+      font-family: var(--font-en);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--washi-12);
+    }
+
+    .intent-hint {
+      font-size: 13px;
+      color: var(--washi-10);
+      margin-top: 2px;
+    }
+
+    /* 武将校场正面交锋站位区 */
+    .duel-fighters-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 14px 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .fighter-stand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .fighter-sprite {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .fighter-sprite.is-enemy {
+      width: 102px;
+      height: 102px;
+    }
+
+    .fighter-shadow {
+      width: 78px;
+      height: 14px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%);
+      margin-top: -6px;
+    }
+
+    .duel-clash-emblem {
+      align-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .clash-crest-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid var(--accent-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(200, 62, 43, 0.3);
+    }
+
+    .clash-turn-pill {
+      background: rgba(28, 25, 23, 0.85);
+      color: #F6F4EF;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* 自动存档提示条：居中悬浮于牌桌上方，永不遮挡顶栏 */
+    .autosave-toast-bottom {
+      align-self: center;
+      background: rgba(28, 25, 23, 0.88);
+      color: #F6F4EF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 底部手牌操控台 (单行不折行) */
+    .battle-command-deck {
+      background: #1C1917;
+      padding: 12px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .energy-pill {
+      background: var(--accent-main);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .deck-mini-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #EFECE4;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mini-action-btn {
+      background: #292524;
+      border: 1px solid #57534E;
+      color: #F6F4EF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-end-turn-clean {
+      background: var(--washi-3);
+      color: var(--washi-12);
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hand-cards-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hand-card {
+      background: var(--washi-3);
+      border-radius: 14px;
+      border-top: 4px solid var(--type-atk);
+      padding: 22px 5px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .hand-card.is-def {
+      border-top-color: var(--type-def);
+    }
+
+    .hand-card.is-skl {
+      border-top-color: var(--type-skl);
+    }
+
+    .hand-card.is-upgraded {
+      box-shadow: 0 0 0 2px var(--type-up), 0 6px 16px rgba(180, 114, 24, 0.35);
+    }
+
+    .card-cost {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .card-counter-tag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-main);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .card-up-badge {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--type-up);
+    }
+
+    .card-icon {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .card-en {
+      font-family: var(--font-en);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--washi-12);
+      line-height: 1.15;
+    }
+
+    .card-cn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--washi-10);
+    }
+
+    .card-val {
+      margin-top: 2px;
+      background: var(--washi-4);
+      color: var(--washi-12);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    /* ============================================================
+       画面三：战后选卡弹窗 (手机竖屏全宽列表，彻底消除裁切)
+       ============================================================ */
+    .draft-screen {
+      background: rgba(28, 25, 23, 0.6);
+      padding: 20px 16px 76px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .draft-modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--washi-2);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .draft-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .draft-header h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .summary-strip {
+      background: var(--washi-3);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--washi-11);
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.06);
+    }
+
+    .draft-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--washi-4);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .draft-tab {
+      border: none;
+      background: transparent;
+      color: var(--washi-10);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .draft-tab.active {
+      background: var(--washi-3);
+      color: var(--accent-main);
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.08);
+    }
+
+    .draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .draft-row-card {
+      background: var(--washi-3);
+      border-radius: 16px;
+      border-left: 4px solid var(--type-def);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    .draft-row-card.is-atk {
+      border-left-color: var(--type-atk);
+    }
+
+    .draft-row-card.is-skl {
+      border-left-color: var(--type-skl);
+    }
+
+    .draft-row-icon {
+      font-size: 28px;
+      width: 44px;
+      height: 44px;
+      background: var(--washi-4);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .draft-row-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .draft-row-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .draft-row-en {
+      font-family: var(--font-en);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--washi-12);
+    }
+
+    .draft-row-phonetic {
+      font-size: 14px;
+      color: var(--washi-10);
+    }
+
+    .draft-row-desc {
+      font-size: 14px;
+      color: var(--washi-10);
+      margin-top: 2px;
+    }
+
+    .draft-pick-btn {
+      background: var(--accent-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .draft-skip-btn {
+      align-self: center;
+      background: transparent;
+      border: 1px solid var(--washi-7);
+      color: var(--washi-10);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 画面一：大本营首页 -->
+  <section class="screen home-screen active" id="screen-home">
+    <header class="home-topbar">
+      <div class="brand-mark">
+        <img src="../assets/ui/sengoku_crest_3d.webp" class="crest-3d" alt="织田朱印">
+        <h1 class="brand-title">太阁英语立志传</h1>
+      </div>
+      <div class="topbar-tools">
+        <button class="tool-btn">试音</button>
+        <button class="tool-btn">主题</button>
+        <button class="tool-btn">家长</button>
+      </div>
+    </header>
+
+    <main class="hero-gallery-card">
+      <div class="hero-top-row">
+        <img src="../assets/portraits/tokichiro.jpg" class="hero-avatar" alt="木下藤吉郎">
+        <div class="hero-identity">
+          <div class="hero-name-line">
+            <span class="hero-name">木下藤吉郎</span>
+            <span class="rank-tag">草鞋小厮</span>
+          </div>
+          <div class="hero-metrics num">
+            <span class="metric-hp">❤️ 30/30</span>
+            <span>🪙 100 贯</span>
+            <span>出勤 1 天</span>
+          </div>
+        </div>
+      </div>
+      <div class="mission-strip">
+        <div class="mission-label">
+          <span>当前主命</span>
+          <span class="num">第 1 / 62 关</span>
+        </div>
+        <div class="mission-target">Unit 1 · 结识新朋（那古野城）</div>
+        <div class="progress-track">
+          <div class="progress-fill"></div>
+        </div>
+      </div>
+    </main>
+
+    <section class="home-action-zone">
+      <button class="btn-primary-campaign num">出征 · 第 1 关</button>
+      <div class="home-sub-nav">
+        <button class="sub-nav-item">
+          <span class="sub-nav-icon">🎴</span>
+          <span class="sub-nav-text">军略卡组</span>
+        </button>
+        <button class="sub-nav-item">
+          <span class="sub-nav-icon">🏯</span>
+          <span class="sub-nav-text">六十名城</span>
+        </button>
+        <button class="sub-nav-item">
+          <span class="sub-nav-icon">🏮</span>
+          <span class="sub-nav-text">清洲城下町</span>
+        </button>
+      </div>
+    </section>
+  </section>
+
+  <!-- 画面二：卡牌决斗舞台 -->
+  <section class="screen battle-screen" id="screen-battle">
+    <header class="battle-topbar">
+      <div>
+        <div class="battle-stage-title">尾张 · 那古野城</div>
+        <div class="battle-stage-sub num">第 2 关 · 天守决战 · 回合 1</div>
+      </div>
+      <div class="battle-top-actions">
+        <button class="tool-btn">🔊 发音</button>
+        <button class="tool-btn">撤军</button>
+      </div>
+    </header>
+
+    <div class="battle-stage-arena">
+      <img src="../assets/environment/sakura_tree.png" class="arena-bg-sakura" alt="樱树">
+      <img src="../assets/environment/tenshu_castle.png" class="arena-bg-tenshu" alt="战国天守">
+      <div class="arena-ground-floor"></div>
+
+      <div class="combatants-hud-row">
+        <div class="unit-panel">
+          <div class="unit-name-row">
+            <span class="unit-name">木下藤吉郎</span>
+            <span class="unit-role-tag">织田军</span>
+          </div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill" style="width: 75%;"></div>
+            <div class="hp-bar-text num">30 / 40</div>
+          </div>
+          <div class="unit-tags num">
+            <span class="unit-tag-pill">🛡️ 8</span>
+            <span class="unit-tag-pill">秀长助战</span>
+          </div>
+        </div>
+
+        <div class="unit-panel is-enemy-hud">
+          <div class="unit-name-row">
+            <span class="unit-name">尾张守将</span>
+            <span class="unit-role-tag">守备</span>
+          </div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill is-enemy" style="width: 100%;"></div>
+            <div class="hp-bar-text num">58 / 58</div>
+          </div>
+          <div class="unit-tags num">
+            <span class="unit-tag-pill">⚔️ 意图 11</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="intent-bubble">
+        <div class="intent-en">🔊 "Blade Strike! Take this!"</div>
+        <div class="intent-hint">点击气泡可听发音并查看中文提示</div>
+      </div>
+
+      <div class="duel-fighters-stage">
+        <div class="fighter-stand">
+          <img src="../assets/characters/tokichiro.png" class="fighter-sprite" alt="木下藤吉郎">
+          <div class="fighter-shadow"></div>
+        </div>
+
+        <div class="duel-clash-emblem">
+          <div class="clash-crest-badge">⚔️</div>
+          <span class="clash-turn-pill num">第 1 回合</span>
+        </div>
+
+        <div class="fighter-stand">
+          <img src="../assets/characters/goblin.png" class="fighter-sprite is-enemy" alt="尾张守将">
+          <div class="fighter-shadow"></div>
+        </div>
+      </div>
+
+      <div class="autosave-toast-bottom">💾 进度已自动存档</div>
+    </div>
+
+    <footer class="battle-command-deck">
+      <div class="control-bar-row num">
+        <div class="energy-pill">⚡ 3/3</div>
+        <div class="deck-mini-pills">
+          <span>牌10</span>
+          <span>弃0</span>
+        </div>
+        <button class="mini-action-btn">🎙️咏唱</button>
+        <button class="mini-action-btn">🍙锦囊</button>
+        <button class="btn-end-turn-clean">结束回合</button>
+      </div>
+
+      <div class="hand-cards-row">
+        <div class="hand-card is-def is-upgraded">
+          <span class="card-counter-tag">⚡ 克制</span>
+          <span class="card-cost num">1⚡</span>
+          <span class="card-up-badge">✨+</span>
+          <span class="card-icon">🛡️</span>
+          <span class="card-en">Guard+</span>
+          <span class="card-cn">格挡强化</span>
+          <span class="card-val num">🛡️ +9</span>
+        </div>
+
+        <div class="hand-card is-skl">
+          <span class="card-cost num">1⚡</span>
+          <span class="card-icon">👍</span>
+          <span class="card-en">good</span>
+          <span class="card-cn">好的</span>
+          <span class="card-val num">力量+1</span>
+        </div>
+
+        <div class="hand-card is-def">
+          <span class="card-cost num">1⚡</span>
+          <span class="card-icon">🌅</span>
+          <span class="card-en">morning</span>
+          <span class="card-cn">早晨</span>
+          <span class="card-val num">🛡️ +6</span>
+        </div>
+
+        <div class="hand-card">
+          <span class="card-cost num">1⚡</span>
+          <span class="card-icon">⚔️</span>
+          <span class="card-en">Slash</span>
+          <span class="card-cn">斩击</span>
+          <span class="card-val num">⚔️ 8</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 画面三：战后整军与选卡弹窗 -->
+  <section class="screen draft-screen" id="screen-draft">
+    <div class="draft-modal-card">
+      <div class="draft-header">
+        <h2>🎉 战役大捷 · 整军休整</h2>
+        <div class="summary-strip num">体力 40/45（军医 +14） · 武勋 +90 · 金贯 +65</div>
+        <div class="draft-tabs">
+          <button class="draft-tab active">挑选新卡</button>
+          <button class="draft-tab">研武锻卡</button>
+          <button class="draft-tab">煎茶休整</button>
+        </div>
+      </div>
+
+      <div class="draft-list">
+        <div class="draft-row-card is-atk">
+          <div class="draft-row-icon">🏃</div>
+          <div class="draft-row-body">
+            <div class="draft-row-top">
+              <span class="draft-row-en">run</span>
+              <span class="draft-row-phonetic">/rʌn/ · 跑</span>
+            </div>
+            <div class="draft-row-desc num">1⚡ · 造成 7 伤害并抽 1 张牌</div>
+          </div>
+          <button class="draft-pick-btn">入队</button>
+        </div>
+
+        <div class="draft-row-card">
+          <div class="draft-row-icon">🛡️</div>
+          <div class="draft-row-body">
+            <div class="draft-row-top">
+              <span class="draft-row-en">Iron Wall</span>
+              <span class="draft-row-phonetic">/ˈaɪərn wɔːl/ · 铁壁</span>
+            </div>
+            <div class="draft-row-desc num">2⚡ · 获得 14 点护甲</div>
+          </div>
+          <button class="draft-pick-btn">入队</button>
+        </div>
+
+        <div class="draft-row-card is-skl">
+          <div class="draft-row-icon">🍎</div>
+          <div class="draft-row-body">
+            <div class="draft-row-top">
+              <span class="draft-row-en">apple</span>
+              <span class="draft-row-phonetic">/ˈæpl/ · 苹果</span>
+            </div>
+            <div class="draft-row-desc num">1⚡ · 恢复 5 生命并获 4 护甲</div>
+          </div>
+          <button class="draft-pick-btn">入队</button>
+        </div>
+      </div>
+
+      <button class="draft-skip-btn">跳过整军</button>
+    </div>
+  </section>
+
+  <!-- 预览切屏控制条 -->
+  <nav class="preview-switcher">
+    <button class="switcher-btn active" onclick="showScreen('home', this)">大本营</button>
+    <button class="switcher-btn" onclick="showScreen('battle', this)">决斗舞台</button>
+    <button class="switcher-btn" onclick="showScreen('draft', this)">战后选卡</button>
+  </nav>
+
+  <script>
+    function showScreen(name, btn) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.querySelectorAll('.switcher-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

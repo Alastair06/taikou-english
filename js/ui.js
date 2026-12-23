@@ -51,32 +51,9 @@ class UIManager {
    * 移动端旋转横屏轻柔引导提示
    */
   initOrientationHint() {
-    const isMobile = window.innerWidth <= 650 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (!isMobile) return;
-
-    const checkAndShow = () => {
-      if (window.siegeBattle && window.siegeBattle.isActive) return;
-      const isPortrait = window.innerHeight > window.innerWidth;
-      const existing = document.getElementById('mobile-orientation-hint');
-      if (isPortrait && !existing && !sessionStorage.getItem('dismiss_orientation_hint')) {
-        const hint = document.createElement('div');
-        hint.id = 'mobile-orientation-hint';
-        hint.className = 'orientation-toast';
-        hint.innerHTML = `
-          <span>📱 建议横屏游玩，操作视野更开阔</span>
-          <span class="tip-close" onclick="sessionStorage.setItem('dismiss_orientation_hint', '1'); this.parentElement.remove();">✕</span>
-        `;
-        document.body.appendChild(hint);
-        setTimeout(() => {
-          if (hint && hint.parentElement) hint.remove();
-        }, 5000);
-      } else if (!isPortrait && existing) {
-        existing.remove();
-      }
-    };
-
-    setTimeout(checkAndShow, 1200);
-    window.addEventListener('resize', checkAndShow);
+    // v43 采用移动端竖屏优先布局，无需弹出横屏提示条遮挡底部导航
+    const existing = document.getElementById('mobile-orientation-hint');
+    if (existing) existing.remove();
   }
 
   /**
@@ -204,22 +181,36 @@ class UIManager {
     if (heartsVal) {
       const battleMax = window.heroManager.getBattleMaxHp ? window.heroManager.getBattleMaxHp() : 30;
       const battleCur = window.heroManager.getBattleCurrentHp ? window.heroManager.getBattleCurrentHp() : battleMax;
-      heartsVal.innerHTML = `<span style="color:#dc2626; font-weight:800;">❤️ ${battleCur}/${battleMax} HP</span>`;
-      heartsVal.title = `当前决斗生命值 (${battleCur}/${battleMax}) · 官位与茶室可永久提升上限`;
+      heartsVal.textContent = `❤️ ${battleCur}/${battleMax}`;
+      heartsVal.title = `当前决斗生命值 (${battleCur}/${battleMax})`;
     }
 
     const isLimitReached = window.progressManager ? window.progressManager.isDailyStageLimitReached() : false;
     const isTodayDone = window.progressManager ? window.progressManager.isTodayFinished() : false;
 
+    const stageNumEl = document.getElementById('home-mission-stage-num');
+    if (stageNumEl) {
+      stageNumEl.textContent = `第 ${curStage} / ${totalStages} 关`;
+    }
+
+    const progressFill = document.getElementById('home-progress-fill');
+    if (progressFill) {
+      const pct = Math.max(4, Math.min(100, Math.round((curStage / Math.max(1, totalStages)) * 100)));
+      progressFill.style.width = `${pct}%`;
+    }
+
+    const castleInfo = (window.siegeBattle && window.siegeBattle.getCastleInfo) ? window.siegeBattle.getCastleInfo(curStage) : null;
+    const targetCastle = castleInfo ? castleInfo.name.replace(/^.*?·\s*/, '') : `第 ${curStage} 关`;
+
     const progressText = document.getElementById('home-progress-text');
     if (progressText) {
       if (window.questSystem && window.questSystem.state.activeQuest) {
         const q = window.questSystem.state.activeQuest;
-        progressText.innerHTML = `📜 信长主命：<strong>${q.title}</strong> [${q.currentCount}/${q.targetCount}]`;
+        progressText.textContent = `信长主命 · ${q.title} (${q.currentCount}/${q.targetCount})`;
       } else if (isLimitReached) {
-        progressText.innerHTML = `🏯 今日主命：<strong>今日大捷已落城！</strong>（已掌握 3 词 · 建议入营休整）`;
+        progressText.textContent = `今日大捷 · 已掌握 3 词（建议入营休整）`;
       } else {
-        progressText.innerHTML = `🚩 当前主命：<strong>第 ${curStage} 关 / 共 ${totalStages} 关</strong> · 【${curWord.unit || 'Unit 1'}】`;
+        progressText.textContent = `${curWord.unit || 'Unit 1'}（${targetCastle}）`;
       }
     }
 
@@ -227,12 +218,12 @@ class UIManager {
     const startBtnTitle = document.getElementById('home-start-btn-title') || document.querySelector('.start-main-text');
     if (startBtnTitle) {
       if (isLimitReached) {
-        startBtnTitle.textContent = `🏯 今日休整`;
+        startBtnTitle.textContent = `今日休整`;
         if (startBtn) startBtn.classList.add('finished');
       } else {
         startBtnTitle.textContent = (isTodayDone && window.progressManager && window.progressManager.state.dailyLimitUnlocked)
-          ? `🎴 出征 · 第 ${curStage} 关 (特许)`
-          : `🎴 出征 · 第 ${curStage} 关`;
+          ? `出征 · 第 ${curStage} 关（特许）`
+          : `出征 · 第 ${curStage} 关`;
         if (startBtn) startBtn.classList.remove('finished');
       }
     }
@@ -276,35 +267,9 @@ class UIManager {
    * 动态刷新主屏导航木牌的渐进式锁定/封条状态
    */
   updateHomeNavLocks() {
-    if (!window.progressManager) return;
-    const features = ['lexicon', 'chapters', 'cards', 'town', 'clues', 'estate', 'speech', 'officer', 'hyojo', 'trade', 'theater', 'overworld', 'parent'];
-
-    features.forEach(key => {
-      const btn = document.getElementById(`btn-nav-${key}`);
-      if (!btn) return;
-
-      const isUnlocked = window.progressManager.isFeatureUnlocked(key);
-      const cfg = window.progressManager.getFeatureUnlockConfig(key);
-
-      // 检查是否已有封条
-      const existingSeal = btn.querySelector('.seal-talisman');
-
-      if (isUnlocked) {
-        btn.classList.remove('is-locked');
-        if (existingSeal) existingSeal.remove();
-      } else {
-        btn.classList.add('is-locked');
-        if (!existingSeal) {
-          const sealEl = document.createElement('div');
-          sealEl.className = 'seal-talisman';
-          sealEl.innerHTML = `
-            <span class="seal-stamp">封</span>
-            <span class="seal-text">${cfg.hint || '关卡解锁'}</span>
-          `;
-          btn.appendChild(sealEl);
-        }
-      }
-    });
+    // v43 大本营精简为 3 项直达入口（军略卡组 / 六十名城 / 清洲城下町），移除旧版封条墙
+    document.querySelectorAll('.sub-nav-item .seal-talisman').forEach(el => el.remove());
+    document.querySelectorAll('.sub-nav-item.is-locked').forEach(el => el.classList.remove('is-locked'));
   }
 
   /**
@@ -671,7 +636,7 @@ class UIManager {
           <div class="today-finished-words-box">
             <div class="today-finished-words-header">
               <span>📖 今日平定掌握之 3 词（点击发音跟读）：</span>
-              <span style="font-size:12px; color:#15803d; font-weight:700;">✅ 已达标</span>
+              <span style="font-size:13px; color:#15803d; font-weight:700;">✅ 已达标</span>
             </div>
             <div class="today-finished-words-grid">
               ${words.map(w => `
@@ -679,7 +644,7 @@ class UIManager {
                   <span style="font-size:18px;">${w.emoji || '📖'}</span>
                   <span class="word-en">${w.en}</span>
                   <span class="word-cn">${w.cn}</span>
-                  <span style="font-size:11px; color:#15803d;">🔊 朗读</span>
+                  <span style="font-size:13px; color:#15803d;">🔊 朗读</span>
                 </div>
               `).join('')}
             </div>
@@ -707,7 +672,7 @@ class UIManager {
           <div class="today-parent-override-box">
             <div>
               <div style="font-weight:700; color:#1e293b;">👨‍👩‍👧 家长特许进军</div>
-              <div style="font-size:12px; color:#64748b;">如孩子精力充沛或学校教学需要，家长可特许提前解锁下一关</div>
+              <div style="font-size:13px; color:#64748b;">如孩子精力充沛或学校教学需要，家长可特许提前解锁下一关</div>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="window.ui.unlockDailyLimitFromModal()">
               🔓 特许进军
@@ -1301,7 +1266,7 @@ class UIManager {
         <div class="victory-body-grid">
           <!-- 左侧：战功封赏 -->
           <div class="victory-col-info">
-            <div class="nobunaga-crest">🎉 战役平定 VICTORY</div>
+            <div class="nobunaga-crest">🎉 战役大捷</div>
             <h2 class="victory-title">${isReplay ? '演武胜捷！' : `第 ${stageNum} 关 胜捷！`}</h2>
             <div class="victory-stage-tag">🚩 第 ${stageNum} 关 · 【${curWord.unit || 'Unit 1'}】</div>
             
@@ -1602,39 +1567,35 @@ class UIManager {
    */
   initTheme() {
     const saved = localStorage.getItem('taikou_theme');
-    if (saved === 'light') {
-      this.applyTheme('light');
-    } else if (saved === 'dark') {
+    if (saved === 'dark') {
       this.applyTheme('dark');
     } else {
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        this.applyTheme('light');
-      } else {
-        this.applyTheme('dark');
-      }
+      this.applyTheme('light');
     }
   }
 
   toggleTheme() {
-    const isLight = document.body.classList.contains('theme-light');
+    const isLight = !document.body.classList.contains('theme-dark');
     const newTheme = isLight ? 'dark' : 'light';
     this.applyTheme(newTheme);
-    this.showToast(newTheme === 'light' ? '📜 已切换为【素雅和纸 · 晨光】浅色主题' : '🏯 已切换为【玄漆金箔 · 墨夜】深色主题', '🌓');
+    this.showToast(newTheme === 'light' ? '已切换为和纸朱印（亮色）' : '已切换为玄漆朱砂（暗色）', '🌓');
   }
 
   applyTheme(theme) {
     const btn = document.getElementById('btn-theme-toggle');
     const hudBtn = document.getElementById('btn-hud-theme');
-    if (theme === 'light') {
-      document.body.classList.add('theme-light');
-      localStorage.setItem('taikou_theme', 'light');
-      if (btn) btn.innerHTML = '☀️ 和纸';
-      if (hudBtn) hudBtn.innerHTML = '☀️';
-    } else {
+    if (theme === 'dark') {
       document.body.classList.remove('theme-light');
+      document.body.classList.add('theme-dark');
       localStorage.setItem('taikou_theme', 'dark');
-      if (btn) btn.innerHTML = '🌙 玄漆';
-      if (hudBtn) hudBtn.innerHTML = '🌙';
+      if (btn) btn.textContent = '和纸';
+      if (hudBtn) hudBtn.textContent = '☀️';
+    } else {
+      document.body.classList.add('theme-light');
+      document.body.classList.remove('theme-dark');
+      localStorage.setItem('taikou_theme', 'light');
+      if (btn) btn.textContent = '夜色';
+      if (hudBtn) hudBtn.textContent = '🌙';
     }
   }
 
@@ -2035,9 +1996,11 @@ class UIManager {
    * 轻量浮层 Toast 提示
    */
   showToast(text, icon = '💡') {
+    document.querySelectorAll('.game-toast').forEach(el => el.remove());
+    const safeIcon = (typeof icon === 'number') ? '💡' : icon;
     const toast = document.createElement('div');
     toast.className = 'game-toast';
-    toast.innerHTML = `<span style="font-size:18px;">${icon}</span> <span>${text}</span>`;
+    toast.innerHTML = `<span style="font-size:18px;">${safeIcon}</span> <span>${text}</span>`;
     document.body.appendChild(toast);
     setTimeout(() => {
       toast.classList.add('toast-out');
@@ -2272,7 +2235,7 @@ class UIManager {
     const choicesHtml = choices.map((c, i) => `
       <button class="bargain-choice-btn" onclick="window.ui.verifyBargainAnswer('${c.en.replace(/'/g, "\\'")}')">
         <span><strong style="color:#d97706;margin-right:8px;">${['A', 'B', 'C'][i]}.</strong> ${c.emoji || '📖'} ${c.cn}</span>
-        <span style="font-size:12px;color:#94a3b8;font-weight:600;">[点击对决]</span>
+        <span style="font-size:13px;color:#94a3b8;font-weight:600;">[点击对决]</span>
       </button>
     `).join('');
 
@@ -2802,7 +2765,7 @@ class UIManager {
         <span class="trade-box-icon">${c.emoji || '📦'}</span>
         <span class="trade-box-info">
           <strong style="color:#f59e0b;font-size:15px;">${c.cn}</strong>
-          <span style="font-size:12px;color:#94a3b8;">(${c.en})</span>
+          <span style="font-size:13px;color:#94a3b8;">(${c.en})</span>
         </span>
       </button>
     `).join('');
@@ -2916,7 +2879,7 @@ class UIManager {
         <span class="chest-choice-icon">${c.emoji || '🎁'}</span>
         <span class="chest-choice-text">
           <strong style="font-size:15px;color:#0f172a;">${c.cn}</strong>
-          <span style="font-size:12px;color:#0369a1;margin-left:4px;">[ ${c.en} ]</span>
+          <span style="font-size:13px;color:#0369a1;margin-left:4px;">[ ${c.en} ]</span>
         </span>
       </button>
     `).join('');
@@ -3019,7 +2982,7 @@ class UIManager {
         <span class="spirit-choice-icon">${c.emoji || '🍃'}</span>
         <span class="spirit-choice-text">
           <strong style="font-size:15px;color:#0f172a;">${c.cn}</strong>
-          <span style="font-size:12px;color:#0369a1;margin-left:4px;">[ ${c.en} ]</span>
+          <span style="font-size:13px;color:#0369a1;margin-left:4px;">[ ${c.en} ]</span>
         </span>
       </button>
     `).join('');
@@ -3169,7 +3132,7 @@ class UIManager {
         <span class="chest-choice-icon">${c.emoji || '🎁'}</span>
         <span class="chest-choice-text">
           <strong style="font-size:15px;color:#0f172a;">${c.cn}</strong>
-          <span style="font-size:12px;color:#0284c7;margin-left:4px;">[ ${c.en} ]</span>
+          <span style="font-size:13px;color:#0284c7;margin-left:4px;">[ ${c.en} ]</span>
         </span>
       </button>
     `).join('');
@@ -3251,7 +3214,7 @@ class UIManager {
       <div class="parchment-clue-card" style="background: #fefce8; border: 2px dashed #ca8a04; border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(202,138,4,0.15);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span style="font-size:16px; font-weight:800; color:#854d0e;">📜 航海藏宝图信件 · 【${spot.name}】</span>
-          <span style="font-size:12px; background:#fef08a; padding:3px 8px; border-radius:8px; color:#a16207;">🧭 正在寻觅</span>
+          <span style="font-size:13px; background:#fef08a; padding:3px 8px; border-radius:8px; color:#a16207;">🧭 正在寻觅</span>
         </div>
 
         <div style="background:#ffffff; border-radius:12px; padding:16px; margin-bottom:14px; border:1px solid #fef08a;">
@@ -3507,16 +3470,16 @@ class UIManager {
           </div>
           <div class="companion-info-col">
             <div class="companion-header-line">
-              <span class="companion-title-name">${comp.name} <small style="font-size:12px;color:#78350f;">(${comp.nickname})</small></span>
+              <span class="companion-title-name">${comp.name} <small style="font-size:13px;color:#78350f;">(${comp.nickname})</small></span>
               <span class="companion-role-badge">${comp.role}</span>
             </div>
             <div class="companion-desc-text">${comp.desc}</div>
-            <div style="font-size:12px; color:#b45309; font-weight:700; margin-bottom:6px;">✨ ${comp.bonusText}</div>
+            <div style="font-size:13px; color:#b45309; font-weight:700; margin-bottom:6px;">✨ ${comp.bonusText}</div>
             ${wishHtml}
             <div class="companion-actions-row">
               ${comp.isUnlocked ? `
                 ${isCurrentActive
-                  ? `<span style="font-size:12px; color:#15803d; font-weight:800; padding:3px 8px; background:#dcfce7; border-radius:6px; border:1px solid #86efac;">🚩 随行先锋中</span>`
+                  ? `<span style="font-size:13px; color:#15803d; font-weight:800; padding:3px 8px; background:#dcfce7; border-radius:6px; border:1px solid #86efac;">🚩 随行先锋中</span>`
                   : `<button class="btn btn-sm btn-primary" onclick="window.ui.setEstateActiveCompanion('${comp.id}')">随行出征 🚩</button>`
                 }
                 ${comp.id === 'nene' ? `
@@ -3526,7 +3489,7 @@ class UIManager {
                 `}
                 <button class="btn btn-sm btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${comp.voiceEn}')" title="名将英文录音">🔊</button>
               ` : `
-                <span style="font-size:12px; color:#64748b; font-weight:700; background:#f1f5f9; padding:4px 8px; border-radius:6px;">🔒 功勋达 ${comp.reqMerit} 点出仕</span>
+                <span style="font-size:13px; color:#64748b; font-weight:700; background:#f1f5f9; padding:4px 8px; border-radius:6px;">🔒 功勋达 ${comp.reqMerit} 点出仕</span>
               `}
             </div>
           </div>
@@ -3616,8 +3579,8 @@ class UIManager {
           <!-- 视图 3：战国名将家臣团总览与随行调遣 -->
           <div class="estate-companions-container" style="padding: 4px;">
             <div style="background:rgba(16,185,129,0.12); border:1.5px solid #10b981; border-radius:10px; padding:6px 10px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-              <span style="font-size:12px; font-weight:800; color:#065f46;">🍵 带上宁宁饭团与领地进贡，与随行家臣入席茶道！</span>
-              <button class="btn btn-sm btn-primary" onclick="window.ui.closeEstateModal(); window.teaMinigame.open();" style="font-size:11px; padding:3px 8px; white-space:nowrap;">
+              <span style="font-size:13px; font-weight:800; color:#065f46;">🍵 带上宁宁饭团与领地进贡，与随行家臣入席茶道！</span>
+              <button class="btn btn-sm btn-primary" onclick="window.ui.closeEstateModal(); window.teaMinigame.open();" style="font-size:13px; padding:4px 10px; white-space:nowrap;">
                 前往茶室品茗 ➡️
               </button>
             </div>
@@ -3803,7 +3766,7 @@ class UIManager {
           <div class="episode-card-bottom">
             <div class="episode-rewards">⭐ +${s.rewardMerit} 武勋 · 🪙 +${s.rewardGold} 贯</div>
             <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'}"
-              onclick="window.ui.openTheaterModal('${s.id}')" style="font-weight:800; font-size:12px; padding:5px 12px;">
+              onclick="window.ui.openTheaterModal('${s.id}')" style="font-weight:800; font-size:13px; padding:5px 12px;">
               ${isDone ? '🔄 再次重温' : '⚔️ 战役出征'}
             </button>
           </div>
@@ -3833,7 +3796,7 @@ class UIManager {
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid #e2e8f0; margin-top:8px;">
-          <div style="font-size:12px; color:#64748b;">
+          <div style="font-size:13px; color:#64748b;">
             💡 战国历史战役：以语言洞察局势，以言灵破解死局！
           </div>
           <button class="btn btn-secondary" onclick="window.ui.closeTheaterModal()" style="font-weight:700; font-size:13px;">
@@ -3858,13 +3821,13 @@ class UIManager {
       content.innerHTML = `
         <div class="theater-card" style="text-align:center; padding:18px 12px;">
           <div style="font-size:38px; margin-bottom:6px;">🏆</div>
-          <div style="font-size:11.5px; font-weight:800; color:#b45309; margin-bottom:4px;">${story.bannerIcon || '⚔️'} 第 ${story.episodeNum || 1} 回目大功成</div>
+          <div style="font-size:13px; font-weight:800; color:#b45309; margin-bottom:4px;">${story.bannerIcon || '⚔️'} 第 ${story.episodeNum || 1} 回目大功成</div>
           <h3 style="font-size:20px; color:#b91c1c; font-weight:900; margin-bottom:10px;">${story.title} · 圆满大捷！</h3>
           
           <div style="display:flex; gap:12px; align-items:center; background:#fffbeb; border:1px solid #fef3c7; border-radius:14px; padding:12px; margin-bottom:14px; text-align:left;">
             <img src="${step.portrait || 'assets/portraits/tokichiro.jpg'}" style="width:52px; height:52px; border-radius:12px; border:2px solid #b45309; object-fit:cover; flex-shrink:0;">
             <div style="min-width:0;">
-              <div style="font-size:13px; font-weight:800; color:#0f172a;">${step.speaker} · <span style="color:#64748b; font-weight:600; font-size:11.5px;">${step.role}</span></div>
+              <div style="font-size:13px; font-weight:800; color:#0f172a;">${step.speaker} · <span style="color:#64748b; font-weight:600; font-size:13px;">${step.role}</span></div>
               <div style="font-size:13.5px; color:#334155; line-height:1.45; margin-top:4px;">${step.text}</div>
             </div>
           </div>
@@ -3914,7 +3877,7 @@ class UIManager {
             ${optsHtml}
           </div>
           <div class="theater-quiz-footer">
-            <div style="font-size:12px; color:#64748b;">
+            <div style="font-size:13px; color:#64748b;">
               💡 纯正发音指引，轻触选项直接破局
             </div>
             <button class="btn btn-sm btn-secondary" onclick="if(window.audioEngine) window.audioEngine.speak('${step.targetWord}')">
@@ -3945,7 +3908,7 @@ class UIManager {
           </button>
         </div>
 
-        <div class="theater-subtitle" style="font-size:12px; color:#64748b; margin-bottom:8px; line-height:1.4;">
+        <div class="theater-subtitle" style="font-size:13px; color:#64748b; margin-bottom:8px; line-height:1.4;">
           ${story.subtitle}
         </div>
 
@@ -4085,7 +4048,7 @@ class UIManager {
       <div class="lexicon-scrolls-wrap" style="max-height:75vh; overflow-y:auto;">
         <div style="background:linear-gradient(135deg,#78350f,#451a03); color:#fef3c7; border-radius:16px; padding:16px 20px; margin-bottom:16px; border:2px solid #ca8a04;">
           <div style="font-size:18px; font-weight:900;">📜 太阁万国洋物大绘卷 · 言灵军阵令旗</div>
-          <div style="font-size:12px; opacity:0.85; margin-top:4px;">
+          <div style="font-size:13px; opacity:0.85; margin-top:4px;">
             每一个参透的西洋词汇，皆凝结为大名绘卷神物！集齐单元令旗，插在藤吉郎身后引领先锋！
           </div>
         </div>
@@ -4164,7 +4127,7 @@ class UIManager {
         </div>
 
         <div style="display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="window.ui.simulateVoiceMatch(100)" style="font-size:12px; background:#f0fdf4; color:#15803d; border-color:#86efac; font-weight:700;">
+          <button class="btn btn-secondary btn-sm" onclick="window.ui.simulateVoiceMatch(100)" style="font-size:13px; background:#f0fdf4; color:#15803d; border-color:#86efac; font-weight:700;">
             🎯 模拟满分跟读测试
           </button>
           <button class="btn btn-secondary btn-sm" onclick="window.ui.closeVoiceChantModal()">

@@ -6,46 +6,33 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v42';
+const CACHE_NAME = 'taikou-english-v45';
 
 const PRECACHE_ASSETS = [
   './',
   'index.html',
   'manifest.json',
-  'css/style.css',
-  'css/modal.css',
+  'css/v44-rush.css',
+  'assets/ui/sengoku_crest_3d.webp',
+  'assets/environment/scenic_adventure_bg.jpg',
+  'assets/environment/tenshu_castle.png',
+  'assets/environment/sakura_tree.png',
+  'assets/environment/torii_gate.png',
+  'assets/environment/stone_lantern.png',
+  'assets/characters/tokichiro.png',
+  'assets/characters/goblin.png',
+  'assets/characters/ninja.png',
+  'assets/characters/general.png',
+  'assets/portraits/tokichiro.jpg',
+  'assets/portraits/nobunaga.jpg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/apple-touch-icon.png',
   'js/words-data.js',
-  'js/phonics.js',
-  'js/progress.js',
   'js/speech.js',
-  'js/skill-cards.js',
-  'js/quest-system.js',
-  'js/officer-system.js',
-  'js/nanban-trade.js',
-  'js/minigame-dojo.js',
-  'js/minigame-temple.js',
-  'js/hero.js',
-  'js/game-characters.js',
-  'js/treasure-hunt.js',
-  'js/tokichiro-estate.js',
-  'js/taikou-theater.js',
-  'js/lexicon-scrolls.js',
-  'js/game-map.js',
-  'js/minigame-tea.js',
-  'js/minigame-medicine.js',
-  'js/taikou-town.js',
-  'js/overworld.js',
-  'js/game-engine.js',
-  'js/scenic-world.js',
-  'js/siege-battle.js',
-  'js/card-battle.js',
-  'js/auto-save.js',
-  'js/honor-scroll.js',
-  'js/ui.js',
-  'js/app.js'
+  'js/curriculum-data.js',
+  'js/rush-store.js',
+  'js/rush-engine.js'
 ];
 
 // 安装阶段：预缓存核心静态资源

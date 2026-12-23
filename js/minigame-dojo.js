@@ -149,7 +149,7 @@ class DojoArcheryMinigame {
       if (window.audioEngine) window.audioEngine.playSlashSuccess();
       
       const speech = document.getElementById('dojo-speech-text');
-      if (speech) speech.innerHTML = `🎯 <strong>正中红心！</strong> 师范赞许：“好箭法！音节咬合精纯！”`;
+      if (speech) speech.innerHTML = `🎯 <strong>正中红心！</strong> 师范赞许：“好箭法！音节契合精纯！”`;
 
       this.score += 1;
       this.currentStep += 1;

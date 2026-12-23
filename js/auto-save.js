@@ -412,16 +412,12 @@ class AutoSaveManager {
       if (!btn && actionsContainer) {
         btn = document.createElement('button');
         btn.id = 'btn-home-resume-battle';
-        btn.className = 'btn-home-start btn-resume-battle-urgent';
-        btn.style.cssText = 'background: linear-gradient(135deg, #f59e0b, #b45309) !important; border: 1.5px solid #fef08a !important; margin-bottom: 6px; box-shadow: 0 0 16px rgba(245, 158, 11, 0.6) !important; animation: urgentResumePulse 1.2s infinite;';
+        btn.className = 'btn-resume-campaign num';
         btn.onclick = () => window.autoSaveManager.resumeBattleCheckpoint();
         actionsContainer.prepend(btn);
       }
       if (btn) {
-        btn.innerHTML = `
-          <span class="start-icon">⚡</span>
-          <span class="start-main-text">⚡ 恢复战斗 · 第 ${cp.stageNum} 关 (木下 vs ${cp.enemy.name})</span>
-        `;
+        btn.textContent = `⚡ 恢复战局 · 第 ${cp.stageNum} 关`;
         btn.classList.remove('hidden');
       }
     } else if (btn) {

@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>太阁英语立志传 · 2.5D 和风疾行斩怪原型</title>
+  <style>
+    :root {
+      --washi-1: #FAF9F6;
+      --washi-2: #F6F4EF;
+      --washi-3: #FFFFFF;
+      --washi-4: #EFECE4;
+      --washi-5: #E5E0D5;
+      --washi-6: #DDD6C7;
+      --washi-7: #CFC6B4;
+      --washi-10: #57534E;
+      --washi-11: #292524;
+      --washi-12: #1C1917;
+
+      --accent-soft: #FDF2F0;
+      --accent-border: #EABFB8;
+      --accent-main: #C83E2B;
+      --accent-hover: #A93221;
+
+      --type-def: #2B5B84;
+      --type-skl: #1F7A5A;
+      --type-up: #B47218;
+
+      --ease-damping: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-en: "Fredoka", "Quicksand", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--washi-2);
+      color: var(--washi-12);
+      font-family: var(--font-cn);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 主容器：全屏弹性竖向排布 */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--washi-2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 顶栏 HUD */
+    .top-hud {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(6px, env(safe-area-inset-top, 6px)) 12px 6px;
+      background: rgba(250, 249, 246, 0.96);
+      border-bottom: 1px solid var(--washi-6);
+      z-index: 20;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hud-crest {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .hud-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hud-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--washi-12);
+      white-space: nowrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--washi-4);
+      color: var(--washi-11);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .hud-pill.is-hp {
+      background: var(--accent-soft);
+      color: var(--accent-main);
+    }
+
+    .hud-pill.is-combo {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .hud-pill.is-progress {
+      background: #ECFDF5;
+      color: #166534;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-btn {
+      border: 1px solid var(--washi-6);
+      background: var(--washi-3);
+      color: var(--washi-11);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 9px;
+      min-height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s var(--ease-damping), background 0.15s;
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+      background: var(--washi-4);
+    }
+
+    /* 2.5D 绘卷奔跑舞台 */
+    .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
+      background: #DCE8E2;
+      border-bottom: 3px solid var(--type-up);
+    }
+
+    #rush-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 舞台右上浮层：天守大将护盾提示 / 连斩角标 */
+    .stage-boss-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(28, 25, 23, 0.88);
+      color: #FAF9F6;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .shield-pips {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .shield-pip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--type-def);
+      color: #FFFFFF;
+      font-size: 13px;
+      transition: transform 0.2s var(--ease-damping), opacity 0.2s;
+    }
+
+    .shield-pip.is-broken {
+      opacity: 0.22;
+      transform: scale(0.8);
+    }
+
+    /* 进度条 */
+    .wave-progress-track {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 8px;
+      height: 7px;
+      background: rgba(28, 25, 23, 0.32);
+      border-radius: 999px;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .wave-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #E89E3C, var(--accent-main));
+      border-radius: 999px;
+      transition: width 0.28s var(--ease-damping);
+    }
+
+    /* 底部答题指令台：默认横屏宽栏布局 (左词卡 + 右 2x2 选项) */
+    .command-dock {
+      flex-shrink: 0;
+      background: var(--washi-2);
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom, 10px));
+      display: grid;
+      grid-template-columns: minmax(195px, 28%) 1fr;
+      gap: 10px;
+      align-items: stretch;
+      z-index: 15;
+    }
+
+    /* 词卡 */
+    .word-panel {
+      background: var(--washi-3);
+      border: 1.5px solid var(--washi-6);
+      border-left: 4px solid var(--accent-main);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+      transition: transform 0.16s var(--ease-damping), border-color 0.16s;
+      min-height: 104px;
+    }
+
+    .word-panel:active {
+      transform: translateY(1px);
+      background: var(--washi-1);
+    }
+
+    .word-panel.is-retry {
+      border-left-color: #B47218;
+      background: #FFFDF7;
+    }
+
+    .word-tag {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-main);
+    }
+
+    .word-audio-badge {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--washi-10);
+      background: var(--washi-4);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .word-en {
+      font-family: var(--font-en);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--washi-12);
+      line-height: 1.15;
+      margin-top: 12px;
+      word-break: break-word;
+      text-align: center;
+    }
+
+    .word-ipa {
+      font-size: 14px;
+      color: var(--washi-10);
+      font-weight: 600;
+    }
+
+    .word-timer-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--washi-4);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .word-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--type-skl);
+      border-radius: 999px;
+      transition: width 0.08s linear, background 0.15s;
+    }
+
+    .word-timer-fill.is-warn {
+      background: var(--type-up);
+    }
+
+    .word-timer-fill.is-danger {
+      background: var(--accent-main);
+    }
+
+    /* 2x2 选项网格 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(48px, 1fr));
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: var(--washi-3);
+      border: 1.5px solid var(--washi-6);
+      border-radius: 14px;
+      padding: 8px 12px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--washi-12);
+      font-family: var(--font-cn);
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(28, 25, 23, 0.05);
+      transition: transform 0.14s var(--ease-damping), background 0.14s, border-color 0.14s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--washi-7);
+      background: var(--washi-1);
+    }
+
+    .option-btn:active {
+      transform: translateY(1px);
+    }
+
+    .option-btn.is-correct {
+      background: #ECFDF5;
+      border-color: var(--type-skl);
+      color: #14532D;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent-main);
+      color: #7F1D1D;
+    }
+
+    .option-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--washi-4);
+      color: var(--washi-11);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 遮罩弹窗：开场 / 热身词卡 / 结算 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--washi-2);
+      border: 1px solid var(--washi-6);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-head img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .modal-sub {
+      font-size: 14px;
+      color: var(--washi-10);
+      font-weight: 600;
+    }
+
+    .feature-strip {
+      background: var(--washi-3);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--washi-11);
+      border: 1px solid var(--washi-5);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 48px;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s var(--ease-damping), background 0.16s;
+    }
+
+    .btn-primary {
+      background: var(--accent-main);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 5px 14px rgba(200, 62, 43, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--washi-3);
+      color: var(--washi-12);
+      border: 1.5px solid var(--washi-6);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+      background: var(--washi-4);
+    }
+
+    /* 热身学习卡片 */
+    .warmup-box {
+      background: var(--washi-3);
+      border: 1.5px solid var(--washi-6);
+      border-left: 5px solid var(--type-skl);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .warmup-en {
+      font-family: var(--font-en);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    .warmup-ipa {
+      font-size: 15px;
+      color: var(--washi-10);
+      font-weight: 600;
+    }
+
+    .warmup-cn {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-main);
+    }
+
+    .warmup-sent {
+      margin-top: 4px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--washi-4);
+      font-size: 15px;
+      color: var(--washi-11);
+      cursor: pointer;
+    }
+
+    /* 结算统计 */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: var(--washi-3);
+      border: 1px solid var(--washi-6);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-main);
+    }
+
+    .stat-lbl {
+      font-size: 13px;
+      color: var(--washi-10);
+      font-weight: 700;
+    }
+
+    .missed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .missed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--washi-3);
+      border-left: 4px solid var(--accent-main);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .missed-word {
+      font-family: var(--font-en);
+      font-weight: 800;
+      color: var(--washi-12);
+    }
+
+    /* 竖屏适配 (iPhone 390x844 / 手机竖拿) */
+    @media (orientation: portrait), (max-width: 680px) {
+      .top-hud {
+        gap: 4px;
+        padding: max(6px, env(safe-area-inset-top, 6px)) 8px 6px;
+      }
+
+      .hud-crest {
+        width: 24px;
+        height: 24px;
+      }
+
+      .hud-brand,
+      .hud-title-group,
+      .hud-center,
+      .hud-right {
+        gap: 4px;
+        flex-shrink: 0;
+      }
+
+      .hud-title {
+        display: none;
+      }
+
+      .hud-pill {
+        padding: 3px 7px;
+        font-size: 13px;
+      }
+
+      .hud-btn {
+        padding: 4px 7px;
+        font-size: 13px;
+      }
+
+      .command-dock {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 10px 12px max(14px, env(safe-area-inset-bottom, 14px));
+      }
+
+      .word-panel {
+        min-height: 92px;
+        padding: 8px 12px;
+      }
+
+      .word-en {
+        font-size: 28px;
+      }
+
+      .options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(56px, 1fr));
+        gap: 8px;
+      }
+
+      .option-btn {
+        font-size: 16px;
+        padding: 10px 10px;
+      }
+
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 横屏矮视口微调 (844x390 手机横屏) */
+    @media (max-height: 460px) and (orientation: landscape) {
+      .top-hud {
+        padding: 4px 10px;
+      }
+      .command-dock {
+        padding: 6px 10px 8px;
+      }
+      .word-panel {
+        min-height: 92px;
+        padding: 6px 10px;
+      }
+      .word-en {
+        font-size: 24px;
+      }
+      .options-grid {
+        grid-template-rows: repeat(2, minmax(46px, 1fr));
+        gap: 6px;
+      }
+      .option-btn {
+        min-height: 46px;
+        font-size: 16px;
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-hud">
+      <div class="hud-brand">
+        <img src="../assets/ui/sengoku_crest_3d.webp" class="hud-crest" alt="织田朱印">
+        <div class="hud-title-group">
+          <span class="hud-title">和风疾行斩怪</span>
+          <span class="hud-pill is-hp num" id="hud-hp">❤️ 5/5</span>
+        </div>
+      </div>
+      <div class="hud-center">
+        <span class="hud-pill is-combo num" id="hud-combo">连斩 x0</span>
+        <span class="hud-pill is-progress num" id="hud-progress">第 1 / 6 敌</span>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-speed" onclick="cycleSpeed()" title="切换朗读语速">1.0x 原速</button>
+        <button class="hud-btn" onclick="openWarmupModal()" title="查看词卡热身">热身</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="rush-canvas"></canvas>
+      <div class="stage-boss-bar hidden" id="boss-bar">
+        <span>天守大将护盾</span>
+        <div class="shield-pips" id="boss-shield-pips"></div>
+      </div>
+      <div class="wave-progress-track">
+        <div class="wave-progress-fill" id="wave-progress-fill"></div>
+      </div>
+    </main>
+
+    <section class="command-dock" id="command-dock">
+      <div class="word-panel" id="word-panel" onclick="speakCurrentWord()" title="点击重读发音">
+        <span class="word-tag" id="word-tag">人教 U1</span>
+        <span class="word-audio-badge">🔊 点读</span>
+        <div class="word-en" id="word-en">meet</div>
+        <div class="word-ipa" id="word-ipa">/miːt/</div>
+        <div class="word-timer-bar">
+          <div class="word-timer-fill" id="word-timer-fill"></div>
+        </div>
+      </div>
+      <div class="options-grid" id="options-grid">
+        <button class="option-btn" data-idx="0"><span class="option-key">1</span><span class="option-label">遇见</span></button>
+        <button class="option-btn" data-idx="1"><span class="option-key">2</span><span class="option-label">朋友</span></button>
+        <button class="option-btn" data-idx="2"><span class="option-key">3</span><span class="option-label">苹果</span></button>
+        <button class="option-btn" data-idx="3"><span class="option-key">4</span><span class="option-label">教室</span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 开场选择弹层 -->
+  <div class="overlay" id="overlay-start">
+    <div class="modal-card">
+      <div class="modal-head">
+        <img src="../assets/ui/sengoku_crest_3d.webp" alt="织田朱印">
+        <div>
+          <h1 class="modal-title">太阁英语 · 疾行斩怪原型</h1>
+          <div class="modal-sub">人教版三年级上册 Unit 1 · 2.5D 横版绘卷</div>
+        </div>
+      </div>
+      <div class="feature-strip">
+        <span>🏃 自动奔跑迎敌</span>
+        <span>⚔️ 认词即出剑气</span>
+        <span>🔄 错词退回队尾</span>
+        <span>🛡️ 天守大将三层盾</span>
+      </div>
+      <div class="modal-sub">触屏点击四选一，或使用键盘数字键 1 到 4 快速斩敌。</div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="openWarmupModal()">先热身再开斩</button>
+        <button class="btn-primary" onclick="startInstant()">直接奔跑斩怪</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 热身词卡弹层 -->
+  <div class="overlay hidden" id="overlay-warmup">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">军机点卯 · 热身词卡</h2>
+          <div class="modal-sub num" id="warmup-counter">第 1 / 6 词</div>
+        </div>
+      </div>
+      <div class="warmup-box">
+        <div class="warmup-en" id="warmup-en">meet</div>
+        <div class="warmup-ipa" id="warmup-ipa">/miːt/</div>
+        <div class="warmup-cn" id="warmup-cn">遇见</div>
+        <div class="warmup-sent" id="warmup-sent" onclick="speakWarmupSentence()">🔊 Nice to meet you!</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="speakWarmupWord()">重听发音</button>
+        <button class="btn-primary" id="btn-warmup-next" onclick="nextWarmupCard()">下一词</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结算弹层 -->
+  <div class="overlay hidden" id="overlay-summary">
+    <div class="modal-card">
+      <div class="modal-head">
+        <img src="../assets/ui/sengoku_crest_3d.webp" alt="织田朱印">
+        <div>
+          <h2 class="modal-title" id="summary-title">战役大捷 · 那古野城</h2>
+          <div class="modal-sub" id="summary-sub">本关词库已全部斩破</div>
+        </div>
+      </div>
+      <div class="summary-stats num">
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-score">0</div>
+          <div class="stat-lbl">总得分</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-max-combo">0</div>
+          <div class="stat-lbl">最高连斩</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-hp">5/5</div>
+          <div class="stat-lbl">剩余体力</div>
+        </div>
+      </div>
+      <div id="missed-section">
+        <div class="modal-sub" style="margin-bottom:6px;">本局错词回顾（点击可听例句）</div>
+        <div class="missed-list" id="missed-list"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="openWarmupModal()">重新热身</button>
+        <button class="btn-primary" onclick="startInstant()">再战一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORD_BANK = [
+      { en: 'meet', ipa: '/miːt/', cn: '遇见', emoji: '🤝', sent: 'Nice to meet you!' },
+      { en: 'friend', ipa: '/frend/', cn: '朋友', emoji: '🧑‍🤝‍🧑', sent: 'She is my good friend.' },
+      { en: 'nice', ipa: '/naɪs/', cn: '高兴的', emoji: '😊', sent: 'Have a nice day!' },
+      { en: 'classroom', ipa: '/ˈklɑːsruːm/', cn: '教室', emoji: '🏫', sent: 'We are in the classroom.' },
+      { en: 'apple', ipa: '/ˈæpl/', cn: '苹果', emoji: '🍎', sent: 'I have a red apple.' },
+      { en: 'banana', ipa: '/bəˈnɑːnə/', cn: '香蕉', emoji: '🍌', sent: 'The banana is sweet.' },
+      { en: 'school', ipa: '/skuːl/', cn: '学校', emoji: '🎒', sent: 'Let us go to school.' },
+      { en: 'morning', ipa: '/ˈmɔːrnɪŋ/', cn: '早晨；上午', emoji: '🌅', sent: 'Good morning, class!' },
+      { en: 'good', ipa: '/ɡʊd/', cn: '好的', emoji: '👍', sent: 'Good job, hero!' },
+      { en: 'cat', ipa: '/kæt/', cn: '猫', emoji: '🐱', sent: 'Look at the cute cat.' },
+      { en: 'dog', ipa: '/dɔːɡ/', cn: '狗', emoji: '🐶', sent: 'My dog runs fast.' },
+      { en: 'fish', ipa: '/fɪʃ/', cn: '鱼；鱼肉', emoji: '🐟', sent: 'I like fresh fish.' }
+    ];
+
+    const SPEEDS = [
+      { rate: 0.75, label: '0.75x 慢速', shortLabel: '0.75x' },
+      { rate: 1.0, label: '1.0x 原速', shortLabel: '1.0x' },
+      { rate: 1.2, label: '1.2x 快速', shortLabel: '1.2x' }
+    ];
+
+    function shuffle(arr) {
+      const out = arr.slice();
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = out[i];
+        out[i] = out[j];
+        out[j] = t;
+      }
+      return out;
+    }
+
+    // 预加载全部美术资产
+    const assetPaths = {
+      bg: '../assets/environment/scenic_adventure_bg.jpg',
+      tenshu: '../assets/environment/tenshu_castle.png',
+      sakura: '../assets/environment/sakura_tree.png',
+      torii: '../assets/environment/torii_gate.png',
+      lantern: '../assets/environment/stone_lantern.png',
+      hero: '../assets/characters/tokichiro.png',
+      goblin: '../assets/characters/goblin.png',
+      ninja: '../assets/characters/ninja.png',
+      general: '../assets/characters/general.png'
+    };
+    const assets = {};
+    Object.entries(assetPaths).forEach(([k, src]) => {
+      const img = new Image();
+      img.src = src;
+      assets[k] = img;
+    });
+
+    // 轻量 Web Audio 音效合成
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {}
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+    function playTone(type, f1, f2, dur, vol) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(f2, audioCtx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    function sfxSlash(combo) {
+      ensureAudio();
+      const base = 360 + Math.min(combo, 6) * 55;
+      playTone('sawtooth', base * 1.4, base * 0.45, 0.14, 0.1);
+      playTone('triangle', base, base * 1.9, 0.12, 0.08);
+    }
+    function sfxShieldBreak() {
+      ensureAudio();
+      playTone('square', 780, 180, 0.22, 0.1);
+      playTone('sine', 1020, 420, 0.18, 0.08);
+    }
+    function sfxHit() {
+      ensureAudio();
+      playTone('sawtooth', 180, 68, 0.2, 0.12);
+    }
+    function sfxVictory() {
+      ensureAudio();
+      [523, 659, 784, 1046].forEach((f, idx) => {
+        setTimeout(() => playTone('triangle', f, f * 1.03, 0.22, 0.09), idx * 95);
+      });
+    }
+
+    let speedIdx = 1;
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = SPEEDS[speedIdx].rate;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function updateSpeedLabel() {
+      const sp = SPEEDS[speedIdx];
+      document.getElementById('btn-speed').textContent = window.innerWidth <= 480 ? sp.shortLabel : sp.label;
+    }
+    function cycleSpeed() {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      updateSpeedLabel();
+      if (state.mode === 'warmup') {
+        speakWarmupWord();
+      } else if (state.currentWord) {
+        speakText(state.currentWord.en);
+      }
+    }
+
+    // 游戏状态
+    const WAVE_SIZE = 6;
+    const BOSS_SHIELDS_MAX = 3;
+    const QUESTION_TIME = 10.0;
+
+    const state = {
+      mode: 'start', // start | warmup | running | boss | summary
+      hp: 5,
+      maxHp: 5,
+      combo: 0,
+      maxCombo: 0,
+      score: 0,
+      waveWords: [],
+      queue: [],
+      clearedCount: 0,
+      missedSet: new Set(),
+      missedList: [],
+      bossShields: BOSS_SHIELDS_MAX,
+      bossMaxShields: BOSS_SHIELDS_MAX,
+      currentWord: null,
+      options: [],
+      locked: false,
+      timer: QUESTION_TIME,
+      warmupIdx: 0,
+      scrollX: 0,
+      heroDash: 0,
+      heroHurt: 0,
+      bossLunge: 0,
+      bossHurt: 0,
+      hitStop: 0,
+      shake: 0,
+      projectiles: [],
+      particles: [],
+      callouts: [],
+      flyingEnemies: [],
+      petals: []
+    };
+
+    for (let i = 0; i < 24; i++) {
+      state.petals.push({
+        x: Math.random() * 1200,
+        y: Math.random() * 500,
+        r: 3 + Math.random() * 4,
+        vx: -25 - Math.random() * 35,
+        vy: 16 + Math.random() * 24,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 2.4
+      });
+    }
+
+    const canvas = document.getElementById('rush-canvas');
+    const ctx = canvas.getContext('2d');
+    let viewW = 844;
+    let viewH = 260;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      viewW = Math.max(300, rect.width);
+      viewH = Math.max(140, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateSpeedLabel();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function pickWave() {
+      state.waveWords = shuffle(WORD_BANK).slice(0, WAVE_SIZE);
+      state.queue = state.waveWords.map((w, idx) => ({
+        word: w,
+        sprite: idx % 2 === 0 ? 'goblin' : 'ninja',
+        isRetry: false,
+        offsetX: 0
+      }));
+      state.clearedCount = 0;
+      state.missedSet = new Set();
+      state.missedList = [];
+      state.bossShields = BOSS_SHIELDS_MAX;
+    }
+
+    function buildOptions(targetWord) {
+      const distractors = shuffle(WORD_BANK.filter(w => w.en !== targetWord.en)).slice(0, 3);
+      return shuffle([targetWord, ...distractors]);
+    }
+
+    function loadNextQuestion() {
+      state.locked = false;
+      state.timer = QUESTION_TIME;
+      let target = null;
+      let isRetry = false;
+
+      if (state.mode === 'running') {
+        if (state.queue.length === 0) {
+          enterBoss();
+          return;
+        }
+        target = state.queue[0].word;
+        isRetry = state.queue[0].isRetry;
+      } else if (state.mode === 'boss') {
+        const pool = state.missedList.length > 0 ? [...state.missedList, ...state.waveWords] : state.waveWords;
+        target = pool[Math.floor(Math.random() * pool.length)];
+        isRetry = state.missedSet.has(target.en);
+      }
+      if (!target) return;
+
+      state.currentWord = target;
+      state.options = buildOptions(target);
+
+      const panel = document.getElementById('word-panel');
+      panel.classList.toggle('is-retry', isRetry);
+      document.getElementById('word-tag').textContent = state.mode === 'boss' ? '破盾斩' : (isRetry ? '错词重战' : '人教 U1');
+      document.getElementById('word-en').textContent = target.en;
+      document.getElementById('word-ipa').textContent = target.ipa;
+
+      const btns = document.querySelectorAll('#options-grid .option-btn');
+      btns.forEach((btn, idx) => {
+        btn.classList.remove('is-correct', 'is-wrong');
+        btn.disabled = false;
+        const w = state.options[idx];
+        btn.querySelector('.option-label').textContent = w ? `${w.emoji} ${w.cn}` : '';
+      });
+      updateHud();
+      if (state.mode === 'running' || state.mode === 'boss') {
+        speakText(target.en);
+      }
+    }
+
+    function updateHud() {
+      document.getElementById('hud-hp').textContent = `❤️ ${state.hp}/${state.maxHp}`;
+      document.getElementById('hud-combo').textContent = `连斩 x${state.combo}`;
+      if (state.mode === 'boss') {
+        const shown = '天守大将';
+        document.getElementById('hud-progress').textContent = shown;
+      } else {
+        const shown = Math.min(WAVE_SIZE, state.clearedCount + 1);
+        document.getElementById('hud-progress').textContent = window.innerWidth <= 480 ? `${shown}/${WAVE_SIZE}` : `第 ${shown} / ${WAVE_SIZE} 敌`;
+      }
+      const pct = state.mode === 'boss'
+        ? Math.round(((WAVE_SIZE + (BOSS_SHIELDS_MAX - state.bossShields)) / (WAVE_SIZE + BOSS_SHIELDS_MAX)) * 100)
+        : Math.round((state.clearedCount / (WAVE_SIZE + BOSS_SHIELDS_MAX)) * 100);
+      document.getElementById('wave-progress-fill').style.width = `${pct}%`;
+
+      const bossBar = document.getElementById('boss-bar');
+      bossBar.classList.toggle('hidden', state.mode !== 'boss');
+      if (state.mode === 'boss') {
+        const pips = document.getElementById('boss-shield-pips');
+        pips.innerHTML = '';
+        for (let i = 0; i < BOSS_SHIELDS_MAX; i++) {
+          const span = document.createElement('span');
+          span.className = 'shield-pip' + (i >= state.bossShields ? ' is-broken' : '');
+          span.textContent = '盾';
+          pips.appendChild(span);
+        }
+      }
+    }
+
+    function hideAllOverlays() {
+      document.getElementById('overlay-start').classList.add('hidden');
+      document.getElementById('overlay-warmup').classList.add('hidden');
+      document.getElementById('overlay-summary').classList.add('hidden');
+    }
+
+    function startInstant() {
+      ensureAudio();
+      hideAllOverlays();
+      state.mode = 'running';
+      state.hp = state.maxHp;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.score = 0;
+      state.projectiles = [];
+      state.particles = [];
+      state.callouts = [];
+      state.flyingEnemies = [];
+      pickWave();
+      resizeCanvas();
+      loadNextQuestion();
+    }
+
+    function openWarmupModal() {
+      ensureAudio();
+      hideAllOverlays();
+      if (state.waveWords.length === 0) pickWave();
+      state.mode = 'warmup';
+      state.warmupIdx = 0;
+      document.getElementById('overlay-warmup').classList.remove('hidden');
+      renderWarmupCard();
+    }
+
+    function renderWarmupCard() {
+      const w = state.waveWords[state.warmupIdx] || WORD_BANK[0];
+      document.getElementById('warmup-counter').textContent = `第 ${state.warmupIdx + 1} / ${state.waveWords.length} 词`;
+      document.getElementById('warmup-en').textContent = w.en;
+      document.getElementById('warmup-ipa').textContent = w.ipa;
+      document.getElementById('warmup-cn').textContent = `${w.emoji} ${w.cn}`;
+      document.getElementById('warmup-sent').textContent = `🔊 ${w.sent}`;
+      document.getElementById('btn-warmup-next').textContent = state.warmupIdx >= state.waveWords.length - 1 ? '开始奔跑斩怪' : '下一词';
+      speakText(w.en);
+    }
+
+    function speakWarmupWord() {
+      const w = state.waveWords[state.warmupIdx];
+      if (w) speakText(w.en);
+    }
+
+    function speakWarmupSentence() {
+      const w = state.waveWords[state.warmupIdx];
+      if (w) speakText(w.sent);
+    }
+
+    function nextWarmupCard() {
+      if (state.warmupIdx >= state.waveWords.length - 1) {
+        hideAllOverlays();
+        state.mode = 'running';
+        state.hp = state.maxHp;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.score = 0;
+        loadNextQuestion();
+      } else {
+        state.warmupIdx++;
+        renderWarmupCard();
+      }
+    }
+
+    function speakCurrentWord() {
+      if (state.currentWord) speakText(state.currentWord.en);
+    }
+
+    function enterBoss() {
+      state.mode = 'boss';
+      state.bossShields = BOSS_SHIELDS_MAX;
+      state.callouts.push({
+        text: '天守大将登场！',
+        x: viewW * 0.48,
+        y: viewH * 0.45,
+        life: 1.2,
+        maxLife: 1.2,
+        color: '#C83E2B',
+        size: 30
+      });
+      loadNextQuestion();
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 90 + Math.random() * 240;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          r: 4 + Math.random() * 6,
+          color,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function getSlashText(combo) {
+      if (combo >= 5) return '烈火断阵！';
+      if (combo >= 3) return '疾风连破！';
+      if (combo === 2) return '居合斩！';
+      return '一闪！';
+    }
+
+    function getHeroPos() {
+      return { x: viewW * 0.19, y: viewH * 0.80 };
+    }
+
+    function getEnemyAnchor() {
+      return { x: viewW * 0.58, y: viewH * 0.80 };
+    }
+
+    function selectOption(idx) {
+      if (state.locked || (state.mode !== 'running' && state.mode !== 'boss')) return;
+      const chosen = state.options[idx];
+      if (!chosen || !state.currentWord) return;
+      state.locked = true;
+
+      const btns = document.querySelectorAll('#options-grid .option-btn');
+      const isCorrect = chosen.en === state.currentWord.en;
+
+      if (isCorrect) {
+        btns[idx].classList.add('is-correct');
+        state.combo++;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        const speedBonus = Math.round((state.timer / QUESTION_TIME) * 50);
+        state.score += 100 + speedBonus + state.combo * 20;
+        state.heroDash = 1.0;
+
+        const hero = getHeroPos();
+        const target = getEnemyAnchor();
+        const targetX = state.mode === 'boss' ? viewW * 0.72 : target.x;
+
+        // 发射剑气弹道
+        state.projectiles.push({
+          x: hero.x + 28,
+          y: hero.y - 42,
+          sx: hero.x + 28,
+          sy: hero.y - 42,
+          tx: targetX,
+          ty: target.y - 48,
+          t: 0,
+          dur: 0.18,
+          combo: state.combo
+        });
+
+        const callText = state.mode === 'boss' ? '破盾斩！' : getSlashText(state.combo);
+        state.callouts.push({
+          text: callText,
+          x: targetX - 10,
+          y: target.y - 98,
+          life: 0.95,
+          maxLife: 0.95,
+          color: state.combo >= 3 ? '#B47218' : '#C83E2B',
+          size: state.combo >= 3 ? 34 : 29
+        });
+
+        if (state.mode === 'boss') {
+          sfxShieldBreak();
+          state.bossShields = Math.max(0, state.bossShields - 1);
+          state.bossHurt = 0.8;
+          state.hitStop = 0.06;
+          state.shake = 9;
+          spawnBurst(targetX, target.y - 52, '#2B5B84', 22);
+          spawnBurst(targetX, target.y - 52, '#F59E0B', 14);
+          updateHud();
+          setTimeout(() => {
+            if (state.bossShields <= 0) {
+              finishRun(true);
+            } else {
+              loadNextQuestion();
+            }
+          }, 520);
+        } else {
+          sfxSlash(state.combo);
+          state.hitStop = 0.06;
+          state.shake = 7;
+          spawnBurst(targetX, target.y - 44, '#C83E2B', 16);
+          spawnBurst(targetX, target.y - 44, '#F59E0B', 12);
+          const defeated = state.queue.shift();
+          if (defeated) {
+            state.flyingEnemies.push({
+              sprite: defeated.sprite,
+              x: targetX,
+              y: target.y,
+              vx: 380 + Math.random() * 140,
+              vy: -310,
+              rot: 0,
+              vr: 9.5,
+              life: 0.85
+            });
+            state.clearedCount++;
+          }
+          updateHud();
+          setTimeout(loadNextQuestion, 420);
+        }
+      } else {
+        handleWrong(idx);
+      }
+    }
+
+    function handleWrong(clickedIdx) {
+      sfxHit();
+      state.combo = 0;
+      state.hp = Math.max(0, state.hp - 1);
+      state.heroHurt = 0.85;
+      state.shake = 10;
+
+      const btns = document.querySelectorAll('#options-grid .option-btn');
+      if (clickedIdx >= 0 && btns[clickedIdx]) btns[clickedIdx].classList.add('is-wrong');
+      state.options.forEach((opt, i) => {
+        if (opt && state.currentWord && opt.en === state.currentWord.en) {
+          btns[i].classList.add('is-correct');
+        }
+      });
+
+      if (state.currentWord && !state.missedSet.has(state.currentWord.en)) {
+        state.missedSet.add(state.currentWord.en);
+        state.missedList.push(state.currentWord);
+      }
+
+      const hero = getHeroPos();
+      state.callouts.push({
+        text: '遭敌反击 -1',
+        x: hero.x + 22,
+        y: hero.y - 96,
+        life: 0.9,
+        maxLife: 0.9,
+        color: '#991B1B',
+        size: 24
+      });
+      spawnBurst(hero.x + 10, hero.y - 40, '#C83E2B', 12);
+
+      if (state.mode === 'running' && state.queue.length > 0) {
+        const front = state.queue.shift();
+        front.isRetry = true;
+        state.queue.push(front);
+      } else if (state.mode === 'boss') {
+        state.bossLunge = 0.8;
+      }
+
+      updateHud();
+      setTimeout(() => {
+        if (state.hp <= 0) {
+          finishRun(false);
+        } else {
+          loadNextQuestion();
+        }
+      }, 650);
+    }
+
+    function finishRun(isWin) {
+      state.mode = 'summary';
+      if (isWin) sfxVictory();
+      document.getElementById('summary-title').textContent = isWin ? '战役大捷 · 那古野城' : '暂避锋芒 · 休整再战';
+      document.getElementById('summary-sub').textContent = isWin ? '天守三层护盾已全部击破' : '点击错词听清发音后再出征';
+      document.getElementById('stat-score').textContent = state.score;
+      document.getElementById('stat-max-combo').textContent = state.maxCombo;
+      document.getElementById('stat-hp').textContent = `${state.hp}/${state.maxHp}`;
+
+      const listEl = document.getElementById('missed-list');
+      const secEl = document.getElementById('missed-section');
+      if (state.missedList.length === 0) {
+        secEl.classList.add('hidden');
+      } else {
+        secEl.classList.remove('hidden');
+        listEl.innerHTML = '';
+        state.missedList.forEach(w => {
+          const row = document.createElement('div');
+          row.className = 'missed-row';
+          row.innerHTML = `<span class="missed-word">${w.en} ${w.ipa}</span><span>${w.emoji} ${w.cn} 🔊</span>`;
+          row.onclick = () => speakText(`${w.en}. ${w.sent}`);
+          listEl.appendChild(row);
+        });
+      }
+      document.getElementById('overlay-summary').classList.remove('hidden');
+      updateHud();
+    }
+
+    // 绑定选项按钮与键盘 1~4
+    document.querySelectorAll('#options-grid .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectOption(Number(btn.dataset.idx)));
+    });
+    window.addEventListener('keydown', e => {
+      if (state.mode === 'running' || state.mode === 'boss') {
+        if (['1', '2', '3', '4'].includes(e.key)) {
+          selectOption(Number(e.key) - 1);
+        }
+      } else if (state.mode === 'warmup' && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextWarmupCard();
+      }
+    });
+
+    // 绘制 2.5D 和风视差舞台
+    function drawImageSafe(img, x, y, w, h, alpha = 1) {
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+    }
+
+    function renderScene(dt, now) {
+      const w = viewW;
+      const h = viewH;
+      const groundY = h * 0.80;
+
+      ctx.save();
+      if (state.shake > 0.2) {
+        const sx = (Math.random() - 0.5) * state.shake * 1.4;
+        const sy = (Math.random() - 0.5) * state.shake * 0.9;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. 远景城下町画卷视差 (奇偶镜像无缝拼接)
+      const bg = assets.bg;
+      if (bg && bg.complete && bg.naturalWidth > 0) {
+        const tileW = Math.max(w, h * (bg.naturalWidth / bg.naturalHeight));
+        const shift = state.scrollX * 0.22;
+        const firstIdx = Math.floor(shift / tileW);
+        const offset = shift - firstIdx * tileW;
+        for (let k = 0; k * tileW - offset < w + tileW; k++) {
+          const tileIdx = firstIdx + k;
+          const x = k * tileW - offset;
+          ctx.save();
+          if (tileIdx % 2 !== 0) {
+            ctx.translate(x + tileW, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(bg, 0, 0, tileW, h);
+          } else {
+            ctx.drawImage(bg, x, 0, tileW, h);
+          }
+          ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(246, 244, 239, 0.34)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#D9EAE4');
+        grad.addColorStop(1, '#EFECE4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. 远景天守阁轮廓
+      const castleH = Math.min(180, h * 0.72);
+      const castleW = castleH * 1.05;
+      const castleGap = Math.max(460, w * 0.78);
+      const cOff = (state.scrollX * 0.32) % castleGap;
+      for (let x = w - cOff; x > -castleW; x -= castleGap) {
+        drawImageSafe(assets.tenshu, x, groundY - castleH + 14, castleW, castleH, 0.44);
+      }
+
+      // 3. 中景鸟居、樱树、石灯笼循环
+      const propGap = 250;
+      const pOff = (state.scrollX * 0.65) % (propGap * 3);
+      for (let x = -propGap; x < w + propGap * 2; x += propGap) {
+        const drawX = x - pOff;
+        const idx = Math.abs(Math.round(x / propGap)) % 3;
+        if (idx === 0) {
+          const sh = Math.min(150, h * 0.58);
+          drawImageSafe(assets.sakura, drawX, groundY - sh + 12, sh * 0.95, sh, 0.78);
+        } else if (idx === 1) {
+          const th = Math.min(126, h * 0.48);
+          drawImageSafe(assets.torii, drawX, groundY - th + 6, th * 0.9, th, 0.68);
+        } else {
+          const lh = Math.min(72, h * 0.28);
+          drawImageSafe(assets.lantern, drawX + 30, groundY - lh + 4, lh * 0.6, lh, 0.8);
+        }
+      }
+
+      // 4. 2.5D 和风石板跑道与速度线
+      const roadGrad = ctx.createLinearGradient(0, groundY - 8, 0, h);
+      roadGrad.addColorStop(0, '#D4C5AA');
+      roadGrad.addColorStop(0.22, '#BFA984');
+      roadGrad.addColorStop(1, '#5D4C38');
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(0, groundY - 6, w, h - groundY + 6);
+
+      ctx.strokeStyle = 'rgba(255, 250, 240, 0.48)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY - 5);
+      ctx.lineTo(w, groundY - 5);
+      ctx.stroke();
+
+      const stoneGap = 76;
+      const sOff = (state.scrollX * 1.4) % stoneGap;
+      ctx.fillStyle = 'rgba(62, 50, 36, 0.26)';
+      for (let x = -sOff; x < w + stoneGap; x += stoneGap) {
+        ctx.beginPath();
+        ctx.ellipse(x + 26, groundY + (h - groundY) * 0.44, 22, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. 飘落樱花花瓣
+      ctx.fillStyle = 'rgba(244, 178, 194, 0.82)';
+      state.petals.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.x < -20) p.x = w + 20;
+        if (p.y > h + 20) {
+          p.y = -15;
+          p.x = Math.random() * (w + 160);
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 6. 主角藤吉郎奔跑动画
+      const heroBase = getHeroPos();
+      const dashOffset = Math.sin(state.heroDash * Math.PI) * 74;
+      const hurtOffset = Math.sin(state.heroHurt * Math.PI * 3) * 8;
+      const bob = Math.abs(Math.sin(now * 0.011)) * 9;
+      const heroSize = Math.min(108, h * 0.42);
+      const hx = heroBase.x + dashOffset - hurtOffset;
+      const hy = groundY - bob;
+
+      // 脚底阴影
+      ctx.fillStyle = 'rgba(28, 25, 23, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(hx, groundY + 4, heroSize * 0.32, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawImageSafe(assets.hero, hx - heroSize * 0.5, hy - heroSize + 8, heroSize, heroSize, state.heroHurt > 0.2 ? 0.72 : 1);
+
+      // 7. 迎面小怪队列 / 天守大将
+      const anchor = getEnemyAnchor();
+      if (state.mode === 'boss') {
+        const bossSize = Math.min(156, h * 0.6);
+        const bx = w * 0.72 - Math.sin(state.bossLunge * Math.PI) * 110 + (state.bossHurt > 0 ? Math.sin(now * 0.06) * 8 : 0);
+        const by = groundY - Math.abs(Math.sin(now * 0.005)) * 7;
+
+        // 护盾光环
+        if (state.bossShields > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(43, 91, 132, 0.78)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(bx, by - bossSize * 0.45, bossSize * 0.48, bossSize * 0.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(43, 91, 132, 0.14)';
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(28, 25, 23, 0.4)';
+        ctx.beginPath();
+        ctx.ellipse(bx, groundY + 5, bossSize * 0.36, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawImageSafe(assets.general, bx - bossSize * 0.5, by - bossSize + 10, bossSize, bossSize);
+      } else {
+        const spacing = Math.min(115, w * 0.16);
+        const visible = state.queue.slice(0, 4);
+        for (let i = visible.length - 1; i >= 0; i--) {
+          const item = visible[i];
+          const eSize = i === 0 ? Math.min(104, h * 0.4) : Math.min(82, h * 0.31);
+          const ex = anchor.x + i * spacing;
+          const eBob = Math.abs(Math.sin(now * 0.009 + i * 1.4)) * 7;
+          ctx.fillStyle = 'rgba(28, 25, 23, 0.32)';
+          ctx.beginPath();
+          ctx.ellipse(ex, groundY + 4, eSize * 0.32, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawImageSafe(assets[item.sprite], ex - eSize * 0.5, groundY - eBob - eSize + 8, eSize, eSize, i === 0 ? 1 : 0.86);
+
+          // 队首小怪头顶标签
+          if (i === 0 && state.currentWord) {
+            ctx.save();
+            ctx.font = '800 14px "PingFang SC", sans-serif';
+            const label = item.isRetry ? `重战 · ${state.currentWord.en}` : state.currentWord.en;
+            const tw = ctx.measureText(label).width + 18;
+            const lx = ex - tw / 2;
+            const ly = groundY - eBob - eSize - 22;
+            ctx.fillStyle = item.isRetry ? '#B47218' : 'rgba(28, 25, 23, 0.86)';
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, tw, 24, 999);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, ex, ly + 12);
+            ctx.restore();
+          }
+        }
+      }
+
+      // 8. 击飞旋转退场的妖怪
+      state.flyingEnemies.forEach(fe => {
+        ctx.save();
+        ctx.translate(fe.x, fe.y - 40);
+        ctx.rotate(fe.rot);
+        ctx.globalAlpha = Math.max(0, fe.life);
+        drawImageSafe(assets[fe.sprite], -42, -42, 84, 84);
+        ctx.restore();
+      });
+
+      // 9. 剑气光弧弹道
+      state.projectiles.forEach(pr => {
+        const p = Math.min(1, pr.t / pr.dur);
+        const px = pr.sx + (pr.tx - pr.sx) * p;
+        const py = pr.sy + (pr.ty - pr.sy) * p - Math.sin(p * Math.PI) * 24;
+        ctx.save();
+        const grad = ctx.createLinearGradient(pr.sx, pr.sy, px, py);
+        grad.addColorStop(0, 'rgba(200, 62, 43, 0)');
+        grad.addColorStop(1, pr.combo >= 3 ? '#F59E0B' : '#C83E2B');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 10 + Math.min(pr.combo, 4) * 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pr.sx, pr.sy);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // 剑气弧月光刃
+        ctx.translate(px, py);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = pr.combo >= 3 ? '#F59E0B' : '#C83E2B';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 + Math.min(pr.combo, 3) * 3, -0.9, 0.9);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 10. 爆裂粒子
+      state.particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 11. 书法招式大字
+      state.callouts.forEach(co => {
+        const a = Math.min(1, co.life / (co.maxLife * 0.45));
+        const scale = 1 + (1 - Math.min(1, co.life / co.maxLife)) * 0.14;
+        ctx.save();
+        ctx.translate(co.x, co.y);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = a;
+        ctx.font = `900 ${co.size}px "PingFang SC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.strokeText(co.text, 0, 0);
+        ctx.fillStyle = co.color;
+        ctx.fillText(co.text, 0, 0);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.hitStop > 0) {
+        state.hitStop -= rawDt;
+      } else {
+        const dt = rawDt;
+        const speed = (state.mode === 'running' || state.mode === 'boss') ? 165 : 95;
+        state.scrollX += speed * dt;
+
+        state.heroDash = Math.max(0, state.heroDash - dt * 3.8);
+        state.heroHurt = Math.max(0, state.heroHurt - dt * 2.4);
+        state.bossLunge = Math.max(0, state.bossLunge - dt * 2.6);
+        state.bossHurt = Math.max(0, state.bossHurt - dt * 2.6);
+        state.shake = Math.max(0, state.shake - dt * 28);
+
+        state.projectiles.forEach(p => { p.t += dt; });
+        state.projectiles = state.projectiles.filter(p => p.t < p.dur);
+
+        state.particles.forEach(p => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 460 * dt;
+          p.life -= dt;
+        });
+        state.particles = state.particles.filter(p => p.life > 0);
+
+        state.callouts.forEach(c => {
+          c.y -= 28 * dt;
+          c.life -= dt;
+        });
+        state.callouts = state.callouts.filter(c => c.life > 0);
+
+        state.flyingEnemies.forEach(fe => {
+          fe.x += fe.vx * dt;
+          fe.y += fe.vy * dt;
+          fe.vy += 880 * dt;
+          fe.rot += fe.vr * dt;
+          fe.life -= dt * 1.15;
+        });
+        state.flyingEnemies = state.flyingEnemies.filter(fe => fe.life > 0);
+
+        if ((state.mode === 'running' || state.mode === 'boss') && !state.locked) {
+          state.timer = Math.max(0, state.timer - dt);
+          const pct = (state.timer / QUESTION_TIME) * 100;
+          const bar = document.getElementById('word-timer-fill');
+          bar.style.width = `${pct}%`;
+          bar.classList.toggle('is-warn', pct < 50 && pct >= 25);
+          bar.classList.toggle('is-danger', pct < 25);
+          if (state.timer <= 0) {
+            state.locked = true;
+            handleWrong(-1);
+          }
+        }
+      }
+
+      renderScene(rawDt, ts);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // 暴露轻量调试/验收句柄
+    window.__rushDemo = {
+      startInstant,
+      openWarmupModal,
+      answerCorrect() {
+        const idx = state.options.findIndex(o => o && state.currentWord && o.en === state.currentWord.en);
+        if (idx >= 0) selectOption(idx);
+      },
+      answerWrong() {
+        const idx = state.options.findIndex(o => o && state.currentWord && o.en !== state.currentWord.en);
+        if (idx >= 0) selectOption(idx);
+      },
+      jumpToBoss() {
+        if (state.mode !== 'running' && state.mode !== 'boss') startInstant();
+        state.queue = [];
+        state.clearedCount = WAVE_SIZE;
+        enterBoss();
+      },
+      openSummary() {
+        finishRun(true);
+      }
+    };
+  </script>
+</body>
+</html>

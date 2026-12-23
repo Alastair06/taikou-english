@@ -151,7 +151,7 @@ class OfficerSystem {
             ${wrongWords.map(w => `
               <div class="wrong-chip" onclick="window.audioEngine.speak('${w}')">
                 <span><strong>${w}</strong></span>
-                <span style="font-size:12px;color:#ef4444;">(错${mastery[w].wrong}次)</span>
+                <span style="font-size:13px;color:#ef4444;">(错${mastery[w].wrong}次)</span>
                 <span>🔊</span>
               </div>
             `).join('')}
@@ -168,7 +168,7 @@ class OfficerSystem {
         <div class="koei-portrait-wrap officer-portrait-box">
           <img src="assets/portraits/hidenaga.jpg" class="koei-portrait-img" alt="木下秀长">
           <div class="koei-portrait-name">木下小一郎（秀长）</div>
-          <div class="o-bond" style="margin-top:8px;font-size:12px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
+          <div class="o-bond" style="margin-top:8px;font-size:13px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
         </div>
         <div class="officer-dialogue-box">
           <div class="o-quote">“兄长！治军治国犹如砌筑石垣，每一个单词皆不可遗漏偏差。愚弟每日在此为兄长把关！”</div>
@@ -255,7 +255,7 @@ class OfficerSystem {
         <div class="koei-portrait-wrap officer-portrait-box">
           <img src="assets/portraits/toshiie.jpg" class="koei-portrait-img" alt="前田利家">
           <div class="koei-portrait-name">前田利家（枪之又左）</div>
-          <div class="o-bond" style="margin-top:8px;font-size:12px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
+          <div class="o-bond" style="margin-top:8px;font-size:13px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
         </div>
         <div class="officer-dialogue-box">
           <div class="o-quote">“哈哈哈！藤吉郎！你我生死之交，你的事就是我利家的事！出征战役只要带上我，若遇拼写卡壳，我利家必挺枪为你破开敌阵！”</div>
@@ -294,7 +294,7 @@ class OfficerSystem {
         <div class="koei-portrait-wrap officer-portrait-box">
           <img src="assets/portraits/rikyu.jpg" class="koei-portrait-img" alt="千利休">
           <div class="koei-portrait-name">千利休（茶圣）</div>
-          <div class="o-bond" style="margin-top:8px;font-size:12px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
+          <div class="o-bond" style="margin-top:8px;font-size:13px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
         </div>
         <div class="officer-dialogue-box">
           <div class="o-quote">“心无杂念，万物皆空。英语之音律，正如水沸茶烟，唯有静心聆听，方能体悟其原本真意。”</div>
@@ -319,7 +319,7 @@ class OfficerSystem {
         <div class="koei-portrait-wrap officer-portrait-box">
           <img src="assets/portraits/hanbei.jpg" class="koei-portrait-img" alt="竹中半兵卫">
           <div class="koei-portrait-name">竹中半兵卫（美浓智将）</div>
-          <div class="o-bond" style="margin-top:8px;font-size:12px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
+          <div class="o-bond" style="margin-top:8px;font-size:13px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
           <div style="margin-top:8px;">
             <button class="btn btn-secondary btn-sm" onclick="window.officerSystem.giftTea('hanbei')">敬献茶汤 (+1心)</button>
           </div>
@@ -347,7 +347,7 @@ class OfficerSystem {
         <div class="koei-portrait-wrap officer-portrait-box">
           <img src="assets/portraits/sokyu.jpg" class="koei-portrait-img" alt="今井宗久">
           <div class="koei-portrait-name">今井宗久（界港豪商）</div>
-          <div class="o-bond" style="margin-top:8px;font-size:12px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
+          <div class="o-bond" style="margin-top:8px;font-size:13px;color:#d4a359;text-align:center;">羁绊：${heartsStr}</div>
           <div style="margin-top:8px;">
             <button class="btn btn-secondary btn-sm" onclick="window.officerSystem.giftTea('sokyu')">敬献茶汤 (+1心)</button>
           </div>

@@ -276,6 +276,14 @@ class SiegeBattleEngine {
    * 设置当前攻城阶段 (1: 军机密报排查敌谍, 2: 阵前号令大筒破门, 3: 本丸天守决战斩将)
    */
   setupPhase(phaseNum) {
+    const battleScene = document.getElementById('scene-siege-battle');
+    if (battleScene) {
+      battleScene.classList.remove('is-card-battle');
+      const arena = document.getElementById('siege-arena');
+      if (arena && window.cardBattle?._origArenaHtml && !document.getElementById('siege-enemy-hp-fill')) {
+        arena.innerHTML = window.cardBattle._origArenaHtml;
+      }
+    }
     this.currentPhase = phaseNum;
     this.currentWordObj = this.stageWords[phaseNum - 1] || this.stageWords[0];
     this.cleanTarget = (this.currentWordObj.en || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -1302,7 +1310,12 @@ class SiegeBattleEngine {
     // 隐藏战斗视口
     const battleScene = document.getElementById('scene-siege-battle');
     if (battleScene) {
+      battleScene.classList.remove('is-card-battle');
       battleScene.classList.add('hidden');
+      const arena = document.getElementById('siege-arena');
+      if (arena && window.cardBattle?._origArenaHtml && !document.getElementById('siege-enemy-hp-fill')) {
+        arena.innerHTML = window.cardBattle._origArenaHtml;
+      }
     }
 
     // 触发感状胜利大弹窗
@@ -1333,7 +1346,12 @@ class SiegeBattleEngine {
     }
     const battleScene = document.getElementById('scene-siege-battle');
     if (battleScene) {
+      battleScene.classList.remove('is-card-battle');
       battleScene.classList.add('hidden');
+      const arena = document.getElementById('siege-arena');
+      if (arena && window.cardBattle?._origArenaHtml && !document.getElementById('siege-enemy-hp-fill')) {
+        arena.innerHTML = window.cardBattle._origArenaHtml;
+      }
     }
     if (window.ui) {
       window.ui.showHomeScreen();

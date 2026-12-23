@@ -1,0 +1,1412 @@
+/* ==========================================================================
+   太阁英语立志传 v43 · 和纸朱印画廊风 / 玄漆朱砂精工风 视觉系统
+   严格对齐 docs/design.md 与 redline_linter.py 门禁基准 (>= 13px)
+   ========================================================================== */
+
+:root {
+  --washi-1: #FAF9F6;
+  --washi-2: #F6F4EF;
+  --washi-3: #FFFFFF;
+  --washi-4: #EFECE4;
+  --washi-5: #E5E0D5;
+  --washi-6: #DDD6C7;
+  --washi-7: #CFC6B4;
+  --washi-8: #B8AD99;
+  --washi-9: #78716C;
+  --washi-10: #57534E;
+  --washi-11: #292524;
+  --washi-12: #1C1917;
+
+  --accent-soft: #FDF2F0;
+  --accent-border: #EABFB8;
+  --accent-main: #C83E2B;
+  --accent-hover: #A93221;
+
+  --type-atk: #C83E2B;
+  --type-def: #2B5B84;
+  --type-skl: #1F7A5A;
+  --type-up: #B47218;
+
+  --ease-damping: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-en: "Fredoka", "Quicksand", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body.theme-dark {
+  --washi-1: #1F1B18;
+  --washi-2: #171412;
+  --washi-3: #24201D;
+  --washi-4: #2F2925;
+  --washi-5: #3D352F;
+  --washi-6: #4A4038;
+  --washi-7: #5E5248;
+  --washi-8: #786A5E;
+  --washi-9: #9C9187;
+  --washi-10: #C2B8AE;
+  --washi-11: #E8E1D9;
+  --washi-12: #FAF8F5;
+  --accent-soft: rgba(200, 62, 43, 0.16);
+  --accent-border: rgba(200, 62, 43, 0.45);
+}
+
+body {
+  font-family: var(--font-cn);
+  background: var(--washi-2) !important;
+  color: var(--washi-12);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.num,
+.hp-bar-text,
+.hero-metrics,
+.energy-pill,
+.card-cost,
+.card-val,
+.summary-strip {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   防白屏预载壳 (Washi Gallery Preloader)
+   ========================================================================== */
+.taikou-preloader {
+  background: var(--washi-2) !important;
+  color: var(--washi-12) !important;
+}
+
+.preloader-crest-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 6px 14px rgba(200, 62, 43, 0.22));
+  animation: crestPulse 1.8s var(--ease-damping) infinite alternate;
+}
+
+.preloader-title {
+  color: var(--washi-12) !important;
+  text-shadow: none !important;
+}
+
+.preloader-sub {
+  font-size: 14px !important;
+  color: var(--washi-10) !important;
+}
+
+.preloader-bar-wrap {
+  background: var(--washi-5) !important;
+}
+
+.preloader-bar-fill {
+  background: var(--accent-main) !important;
+}
+
+/* ==========================================================================
+   画面一：战国大本营首页 (留白 >= 35%，1 视觉主角 + 1 核心交互区)
+   ========================================================================== */
+.home-screen:not(.hidden),
+body.theme-light .home-screen:not(.hidden) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--washi-2) !important;
+  padding: max(18px, env(safe-area-inset-top, 18px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+}
+
+.home-screen.hidden,
+body.theme-light .home-screen.hidden {
+  display: none !important;
+}
+
+.home-screen::before,
+body.theme-light .home-screen::before {
+  display: none !important;
+}
+
+.home-content,
+body.theme-light .home-content {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  max-width: 480px !important;
+  width: 100% !important;
+  min-height: min(760px, calc(100dvh - 42px));
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+}
+
+.home-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.crest-3d {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(200, 62, 43, 0.25));
+}
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--washi-12);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.topbar-tools {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tool-btn {
+  background: var(--washi-3);
+  border: 1px solid var(--washi-6);
+  color: var(--washi-11);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 11px;
+  min-height: 36px;
+  border-radius: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-damping), background 0.2s;
+}
+
+.tool-btn:active {
+  transform: translateY(1px);
+  background: var(--washi-4);
+}
+
+/* 唯一视觉主角：藤吉郎军机名牌卡 (单层白纸卡、零嵌套) */
+.hero-gallery-card,
+.home-screen .home-hero-card,
+body.theme-light .home-hero-card {
+  background: var(--washi-3) !important;
+  border: 1px solid var(--washi-6) !important;
+  border-radius: 24px !important;
+  padding: 22px 20px !important;
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.hero-top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-screen .hero-avatar {
+  width: 68px !important;
+  height: 68px !important;
+  border-radius: 18px !important;
+  object-fit: cover;
+  border: 2px solid var(--washi-5);
+  flex-shrink: 0;
+}
+
+.hero-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.home-screen .hero-name,
+body.theme-light .home-hero-name {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: var(--washi-12) !important;
+}
+
+.rank-tag {
+  background: var(--washi-4);
+  color: var(--washi-11);
+  font-size: 13px !important;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hero-metrics {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--washi-11);
+}
+
+.metric-hp {
+  color: var(--accent-main);
+  font-weight: 800;
+}
+
+.mission-strip {
+  padding-top: 14px;
+  border-top: 1px solid var(--washi-5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mission-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--washi-10);
+  font-weight: 600;
+}
+
+.mission-target {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--washi-12);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--washi-4);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-main);
+  border-radius: 999px;
+  transition: width 0.35s var(--ease-damping);
+}
+
+/* 唯一核心交互区：1 枚朱砂主按钮 + 1 行 3 项精简入口 */
+.home-action-zone,
+.home-screen .home-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+  flex: 0 0 auto !important;
+}
+
+.btn-primary-campaign,
+.home-screen .btn-home-start {
+  width: 100% !important;
+  min-height: 58px !important;
+  height: auto !important;
+  padding: 14px 18px !important;
+  background: var(--accent-main) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 18px !important;
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  box-shadow: 0 6px 18px rgba(200, 62, 43, 0.28) !important;
+  transition: transform 0.2s var(--ease-damping), background 0.2s;
+}
+
+.btn-primary-campaign:active,
+.home-screen .btn-home-start:active {
+  transform: translateY(1px);
+  background: var(--accent-hover) !important;
+}
+
+.home-screen .btn-home-start .start-main-text {
+  font-size: 18px !important;
+  color: #FFFFFF !important;
+}
+
+.btn-resume-campaign {
+  width: 100% !important;
+  min-height: 50px !important;
+  padding: 12px 16px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent-main) !important;
+  border: 1.5px solid var(--accent-main) !important;
+  border-radius: 16px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+  transition: transform 0.2s var(--ease-damping), background 0.2s;
+}
+
+.btn-resume-campaign:active {
+  transform: translateY(1px);
+}
+
+.home-sub-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.sub-nav-item {
+  background: var(--washi-3);
+  border: 1px solid var(--washi-6);
+  border-radius: 16px;
+  padding: 14px 8px;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-damping), background 0.2s;
+}
+
+.sub-nav-item:active {
+  transform: translateY(1px);
+  background: var(--washi-4);
+}
+
+.sub-nav-icon {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.sub-nav-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--washi-12);
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .home-screen {
+    padding: max(16px, env(safe-area-inset-top, 16px)) 18px max(22px, env(safe-area-inset-bottom, 22px)) !important;
+  }
+  .home-content {
+    min-height: calc(100dvh - max(38px, env(safe-area-inset-top, 16px) + env(safe-area-inset-bottom, 22px)));
+  }
+}
+
+/* ==========================================================================
+   画面二：卡牌决斗舞台 (和纸顶部 + 城下町实景决斗场 + 玄漆手牌指令台)
+   ========================================================================== */
+#scene-siege-battle.is-card-battle {
+  background: #1C1917 !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-hud {
+  height: auto !important;
+  min-height: 54px !important;
+  padding: 8px 12px !important;
+  background: rgba(250, 249, 246, 0.97) !important;
+  border-bottom: 1px solid var(--washi-6) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  gap: 8px !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-hud-left {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-castle-names {
+  min-width: 0;
+  overflow: hidden;
+}
+
+body.theme-dark #scene-siege-battle.is-card-battle .siege-hud {
+  background: rgba(31, 27, 24, 0.96) !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-hud-center,
+#scene-siege-battle.is-card-battle #siege-combo-pill,
+#scene-siege-battle.is-card-battle #btn-siege-fullscreen,
+#scene-siege-battle.is-card-battle #btn-toggle-card-mode,
+#scene-siege-battle.is-card-battle .siege-castle-icon {
+  display: none !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-castle-title {
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  color: var(--washi-12) !important;
+  max-width: none !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-stage-sub {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--washi-10) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+#scene-siege-battle.is-card-battle .siege-hud-right {
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-hud-right .btn {
+  background: var(--washi-3) !important;
+  border: 1px solid var(--washi-6) !important;
+  color: var(--washi-11) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 6px 10px !important;
+  min-height: 36px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-arena {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  padding: 12px 14px 10px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  background:
+    linear-gradient(180deg, rgba(246, 244, 239, 0.72) 0%, rgba(239, 236, 228, 0.55) 58%, rgba(41, 37, 36, 0.88) 100%),
+    url('../assets/environment/scenic_adventure_bg.jpg') center/cover no-repeat !important;
+  border-bottom: 3px solid var(--type-up) !important;
+  box-shadow: none !important;
+}
+
+#scene-siege-battle.is-card-battle .siege-castle-backdrop {
+  display: none !important;
+}
+
+.arena-bg-sakura {
+  position: absolute;
+  left: -28px;
+  bottom: 18px;
+  width: 170px;
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arena-bg-tenshu {
+  position: absolute;
+  right: -18px;
+  bottom: 24px;
+  width: 210px;
+  opacity: 0.42;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(28, 25, 23, 0.25));
+  z-index: 0;
+}
+
+.arena-ground-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  background: linear-gradient(180deg, rgba(41, 37, 36, 0) 0%, rgba(28, 25, 23, 0.65) 45%, rgba(28, 25, 23, 0.92) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.combatants-hud-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 3;
+}
+
+#scene-siege-battle.is-card-battle #siege-side-hero,
+#scene-siege-battle.is-card-battle #siege-side-enemy {
+  width: 48.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  z-index: 3;
+}
+
+.unit-panel {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 10px 12px;
+  width: 100%;
+  box-shadow: 0 4px 14px rgba(28, 25, 23, 0.14);
+  border-top: 3px solid var(--type-def);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unit-panel.is-enemy-hud {
+  border-top-color: var(--accent-main);
+}
+
+.unit-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.unit-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1C1917;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unit-role-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: #57534E;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hp-bar-wrap {
+  width: 100%;
+  height: 20px;
+  background: #EFECE4;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hp-bar-fill {
+  height: 100%;
+  background: #1F7A5A;
+  border-radius: 999px;
+  transition: width 0.3s var(--ease-damping);
+}
+
+.hp-bar-fill.is-enemy {
+  background: #C83E2B;
+}
+
+.hp-bar-text,
+#scene-siege-battle.is-card-battle .card-hp-label {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+.unit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #292524;
+}
+
+.unit-tag-pill {
+  background: #EFECE4;
+  color: #292524;
+  padding: 2px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.unit-tag-pill.is-shield {
+  background: #E8F0F8;
+  color: #1E4468;
+}
+
+.unit-tag-pill.is-intent {
+  background: #FDF2F0;
+  color: #A93221;
+}
+
+#scene-siege-battle.is-card-battle .status-pill {
+  font-size: 13px !important;
+  padding: 2px 7px !important;
+  border-radius: 8px !important;
+}
+
+/* 英文优先敌意气泡 */
+#scene-siege-battle.is-card-battle .siege-vs-center {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto !important;
+  width: 100%;
+  margin: 4px 0;
+}
+
+.intent-bubble {
+  align-self: center;
+  background: rgba(255, 255, 255, 0.96);
+  border-left: 4px solid var(--accent-main);
+  border-radius: 14px;
+  padding: 9px 14px;
+  box-shadow: 0 6px 18px rgba(28, 25, 23, 0.16);
+  max-width: 94%;
+  text-align: center;
+  cursor: pointer;
+}
+
+.intent-en {
+  font-family: var(--font-en);
+  font-size: 16px;
+  font-weight: 700;
+  color: #1C1917;
+  line-height: 1.3;
+}
+
+.intent-hint {
+  font-size: 13px;
+  color: #57534E;
+  margin-top: 3px;
+}
+
+.intent-cn {
+  display: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-main);
+  margin-top: 4px;
+}
+
+.intent-cn.is-revealed {
+  display: block;
+}
+
+/* 武将校场正面交锋站位区 */
+.duel-fighters-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 14px 4px;
+  position: relative;
+  z-index: 2;
+}
+
+.fighter-stand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+#scene-siege-battle.is-card-battle .fighter-avatar-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fighter-sprite {
+  width: clamp(84px, 22vw, 112px);
+  height: clamp(84px, 22vw, 112px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+.fighter-shadow {
+  width: 78px;
+  height: 14px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 72%);
+  margin-top: -6px;
+}
+
+.duel-clash-emblem {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.clash-crest-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid var(--accent-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 14px rgba(200, 62, 43, 0.3);
+}
+
+.clash-turn-pill {
+  background: rgba(28, 25, 23, 0.88);
+  color: #F6F4EF;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 自动存档胶囊：居中悬浮于牌桌上方，永不遮挡顶栏 */
+.auto-save-pill {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 248px !important;
+  left: 50% !important;
+  transform: translate(-50%, 6px) !important;
+  background: rgba(28, 25, 23, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #F6F4EF !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 5px 14px !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  z-index: 9999 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32) !important;
+  white-space: nowrap !important;
+}
+
+.auto-save-pill.is-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+/* 底部手牌指令台 (单行不折行 + 和纸卡牌卡面) */
+#scene-siege-battle.is-card-battle .siege-command-deck {
+  background: #1C1917 !important;
+  border-top: none !important;
+  padding: 12px 12px max(14px, env(safe-area-inset-bottom, 14px)) !important;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+#scene-siege-battle.is-card-battle .card-deck-container {
+  padding: 0 !important;
+  gap: 14px !important;
+}
+
+#scene-siege-battle.is-card-battle .card-control-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  width: 100% !important;
+}
+
+#scene-siege-battle.is-card-battle .energy-orb-container {
+  background: var(--accent-main) !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 5px 9px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+}
+
+#scene-siege-battle.is-card-battle .energy-orb-container .energy-crest,
+#scene-siege-battle.is-card-battle .energy-orb-container .energy-val,
+#scene-siege-battle.is-card-battle .energy-orb-container .energy-max {
+  font-size: 14px !important;
+  color: #FFFFFF !important;
+  text-shadow: none !important;
+}
+
+#scene-siege-battle.is-card-battle .deck-counts-strip {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+
+#scene-siege-battle.is-card-battle .deck-counts-strip::-webkit-scrollbar {
+  display: none;
+}
+
+#scene-siege-battle.is-card-battle .deck-count-pill {
+  background: transparent !important;
+  border: none !important;
+  color: #EFECE4 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 0 2px !important;
+  flex-shrink: 0;
+}
+
+#scene-siege-battle.is-card-battle .btn-voice-boost,
+#scene-siege-battle.is-card-battle .btn-battle-quick-item {
+  background: #292524 !important;
+  border: 1px solid #57534E !important;
+  color: #F6F4EF !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  padding: 5px 6px !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+}
+
+#scene-siege-battle.is-card-battle .end-turn-btn-wrapper {
+  flex-shrink: 0 !important;
+}
+
+#scene-siege-battle.is-card-battle .btn-voice-boost.is-armed {
+  background: var(--accent-main) !important;
+  border-color: #FFFFFF !important;
+}
+
+#scene-siege-battle.is-card-battle .btn-end-turn {
+  background: #FFFFFF !important;
+  color: #1C1917 !important;
+  border: none !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  padding: 7px 10px !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+#scene-siege-battle.is-card-battle .btn-end-turn.pulse-urgent {
+  background: var(--accent-main) !important;
+  color: #FFFFFF !important;
+}
+
+#scene-siege-battle.is-card-battle .end-turn-tip-bubble {
+  font-size: 13px !important;
+  background: var(--accent-main) !important;
+  color: #FFFFFF !important;
+  top: -32px !important;
+}
+
+#scene-siege-battle.is-card-battle .card-hand-deck {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 14px 2px 2px !important;
+  overflow: visible !important;
+  align-items: stretch !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card.hand-card-item {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 122px !important;
+  background: #FFFFFF !important;
+  border: none !important;
+  border-top: 4px solid var(--type-atk) !important;
+  border-radius: 14px !important;
+  padding: 22px 5px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 3px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card.hand-card-item.is-defense {
+  border-top-color: var(--type-def) !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card.hand-card-item.is-skill {
+  border-top-color: var(--type-skl) !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card.hand-card-item.is-special {
+  border-top-color: var(--type-up) !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card.hand-card-item.is-upgraded {
+  box-shadow: 0 0 0 2px var(--type-up), 0 6px 16px rgba(180, 114, 24, 0.35) !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card .card-cost-badge {
+  position: absolute !important;
+  top: 4px !important;
+  left: 6px !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #1C1917 !important;
+}
+
+#scene-siege-battle.is-card-battle .card-counter-sparkle-badge {
+  position: absolute !important;
+  top: -13px !important;
+  left: 42% !important;
+  transform: translateX(-50%) !important;
+  background: var(--accent-main) !important;
+  color: #FFFFFF !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  padding: 1px 6px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+  z-index: 3;
+}
+
+#scene-siege-battle.is-card-battle .card-upgraded-tag {
+  position: absolute !important;
+  top: 4px !important;
+  right: 24px !important;
+  left: auto !important;
+  transform: none !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: var(--type-up) !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+#scene-siege-battle.is-card-battle .card-peek-btn {
+  top: 4px !important;
+  right: 4px !important;
+  width: 18px !important;
+  height: 18px !important;
+  font-size: 13px !important;
+  line-height: 16px !important;
+  background: #EFECE4 !important;
+  border: 1px solid #CFC6B4 !important;
+  color: #292524 !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card .card-crest-icon {
+  font-size: 22px !important;
+  margin-top: 0 !important;
+  filter: none !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card .card-title-en {
+  font-family: var(--font-en);
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1C1917 !important;
+  text-shadow: none !important;
+  line-height: 1.15 !important;
+  word-break: break-word;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card .card-title-cn {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #57534E !important;
+}
+
+#scene-siege-battle.is-card-battle .tactical-card .card-badge-val {
+  margin-top: 2px;
+  background: #EFECE4 !important;
+  color: #1C1917 !important;
+  border: none !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  padding: 2px 4px !important;
+  border-radius: 6px !important;
+  width: 100%;
+  white-space: nowrap;
+}
+
+/* 回合横幅与战吼弹窗：纯正中文与和纸高对比度 */
+.turn-change-banner,
+.tactical-counter-banner,
+.phrase-combo-banner {
+  background: rgba(28, 25, 23, 0.94) !important;
+  color: #FAF9F6 !important;
+  border: 2px solid var(--accent-main) !important;
+  font-size: 16px !important;
+}
+
+.enemy-skill-card-pop {
+  background: #FFFFFF !important;
+  color: #1C1917 !important;
+  border: 2px solid var(--accent-main) !important;
+  box-shadow: 0 14px 32px rgba(28, 25, 23, 0.35) !important;
+}
+
+/* ==========================================================================
+   画面三：战后整军与选卡弹窗 (全宽结构化行卡，无左右裁切)
+   ========================================================================== */
+.card-draft-modal-backdrop {
+  background: rgba(28, 25, 23, 0.65) !important;
+}
+
+.card-draft-modal-box {
+  background: var(--washi-2) !important;
+  border: 1px solid var(--washi-6) !important;
+  border-radius: 24px !important;
+  padding: 20px 16px !important;
+  max-width: 540px !important;
+  max-height: 90dvh;
+  overflow-y: auto;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3) !important;
+  color: var(--washi-12) !important;
+}
+
+.draft-title {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: var(--washi-12) !important;
+  margin-bottom: 10px !important;
+}
+
+.victory-summary-strip {
+  background: var(--washi-3);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--washi-11);
+  box-shadow: 0 1px 4px rgba(28, 25, 23, 0.06);
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.victory-tab-nav {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  background: var(--washi-4) !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  gap: 4px !important;
+  margin-bottom: 14px !important;
+}
+
+.btn-vtab {
+  border: none !important;
+  background: transparent !important;
+  color: var(--washi-10) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  padding: 8px 4px !important;
+  border-radius: 8px !important;
+  cursor: pointer;
+}
+
+.btn-vtab.is-active {
+  background: var(--washi-3) !important;
+  color: var(--accent-main) !important;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.08) !important;
+}
+
+.card-draft-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+.draft-row-card {
+  background: var(--washi-3);
+  border-radius: 16px;
+  border-left: 4px solid var(--type-def);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+  cursor: pointer;
+  width: 100%;
+}
+
+.draft-row-card.is-attack {
+  border-left-color: var(--type-atk);
+}
+
+.draft-row-card.is-skill {
+  border-left-color: var(--type-skl);
+}
+
+.draft-row-card.is-special {
+  border-left-color: var(--type-up);
+}
+
+.draft-row-icon {
+  font-size: 19px;
+  line-height: 1;
+  width: 48px;
+  height: 48px;
+  background: var(--washi-4);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.draft-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.draft-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.draft-row-en {
+  font-family: var(--font-en);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--washi-12);
+}
+
+.draft-row-phonetic {
+  font-size: 14px;
+  color: var(--washi-10);
+}
+
+.draft-row-tag {
+  background: var(--accent-soft);
+  color: var(--accent-main);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.draft-row-desc {
+  font-size: 14px;
+  color: var(--washi-10);
+  margin-top: 3px;
+}
+
+.btn-draft-pick {
+  background: var(--accent-main) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  width: auto !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.btn-draft-skip {
+  background: transparent !important;
+  border: 1px solid var(--washi-7) !important;
+  color: var(--washi-10) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  padding: 8px 20px !important;
+  border-radius: 10px !important;
+}
+
+.vtab-rest-card {
+  background: var(--washi-3) !important;
+  color: var(--washi-12) !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+  border: 1px solid var(--washi-6) !important;
+}
+
+.vtab-rest-card h3 {
+  color: var(--washi-12) !important;
+  font-size: 18px !important;
+}
+
+.vtab-rest-card p {
+  color: var(--washi-10) !important;
+  font-size: 14px !important;
+}
+
+.benefit-tag {
+  font-size: 14px !important;
+  background: var(--washi-4) !important;
+  color: var(--washi-11) !important;
+  border: none !important;
+}
+
+.btn-rest-confirm {
+  background: var(--type-skl) !important;
+  color: #FFFFFF !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  border-radius: 12px !important;
+  padding: 12px 18px !important;
+}
+
+/* 行军路线图 & 军略卡组弹窗适配和纸画廊风 */
+.spire-node {
+  background: var(--washi-3) !important;
+  border: 1px solid var(--washi-6) !important;
+  color: var(--washi-12) !important;
+}
+
+.spire-node.is-current {
+  border-color: var(--accent-main) !important;
+  background: var(--accent-soft) !important;
+  box-shadow: 0 4px 12px rgba(200, 62, 43, 0.14) !important;
+}
+
+.spire-node-title {
+  font-size: 15px !important;
+  color: var(--washi-12) !important;
+}
+
+.spire-node-sub {
+  font-size: 13px !important;
+  color: var(--washi-10) !important;
+}
+
+.spire-done-tag {
+  font-size: 13px !important;
+}
+
+.route-word-pill {
+  background: var(--washi-3) !important;
+  border: 1px solid var(--washi-6) !important;
+  color: var(--washi-12) !important;
+  font-size: 13px !important;
+}
+
+.card-deck-viewer-box {
+  background: var(--washi-2) !important;
+  border: 1px solid var(--washi-6) !important;
+  color: var(--washi-12) !important;
+}
+
+.viewer-title-row h3 {
+  font-size: 18px !important;
+  color: var(--washi-12) !important;
+}
+
+.viewer-tip {
+  font-size: 14px !important;
+  color: var(--washi-10) !important;
+}
+
+.card-deck-viewer-box .tactical-card.viewer-card-item {
+  width: 100% !important;
+  min-height: 170px !important;
+  height: auto !important;
+  background: var(--washi-3) !important;
+  border: 1px solid var(--washi-6) !important;
+  border-top: 4px solid var(--type-atk) !important;
+  color: var(--washi-12) !important;
+  padding: 22px 8px 10px !important;
+}
+
+.card-deck-viewer-box .tactical-card.viewer-card-item.is-defense {
+  border-top-color: var(--type-def) !important;
+}
+
+.card-deck-viewer-box .tactical-card.viewer-card-item.is-skill {
+  border-top-color: var(--type-skl) !important;
+}
+
+.card-deck-viewer-box .tactical-card.viewer-card-item.is-special {
+  border-top-color: var(--type-up) !important;
+}
+
+.card-deck-viewer-box .card-title-en {
+  font-size: 15px !important;
+  color: var(--washi-12) !important;
+  text-shadow: none !important;
+}
+
+.card-deck-viewer-box .card-title-cn,
+.card-deck-viewer-box .card-desc-pill,
+.card-deck-viewer-box .card-phonetic-badge {
+  font-size: 13px !important;
+  color: var(--washi-10) !important;
+  background: var(--washi-4) !important;
+}
+
+.card-deck-viewer-box .card-cost-badge {
+  top: 4px !important;
+  left: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--washi-12) !important;
+  font-size: 13px !important;
+}
+
+.card-deck-viewer-box .btn-card-purge,
+.card-deck-viewer-box .btn-card-upgrade {
+  font-size: 13px !important;
+}

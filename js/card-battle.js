@@ -2662,7 +2662,7 @@ class CardBattleEngine {
       const banner = document.createElement('div');
       banner.className = 'tactical-counter-banner animate-pop-in';
       banner.innerHTML = `
-        <div class="counter-badge-icon">⚡ PERFECT COUNTER</div>
+        <div class="counter-badge-icon">⚡ 言灵克制</div>
         <div class="counter-badge-title">妙策破敌！</div>
         <div class="counter-badge-desc">${msg}</div>
       `;
@@ -2693,7 +2693,7 @@ class CardBattleEngine {
       const banner = document.createElement('div');
       banner.className = 'phrase-combo-banner animate-pop-in';
       banner.innerHTML = `
-        <div class="phrase-combo-tag">🎴 COMBO!</div>
+        <div class="phrase-combo-tag">🎴 连词成句</div>
         <div class="phrase-combo-en">"${combo.phraseEn}"</div>
         <div class="phrase-combo-cn">${combo.phraseCn} · ${combo.desc}</div>
       `;
@@ -3174,11 +3174,11 @@ class CardBattleEngine {
     banner.className = `turn-change-banner is-${type}`;
     if (type === 'enemy') {
       banner.innerHTML = `
-        <div class="banner-main-title">⚔️ 敌方回合 · ENEMY TURN</div>
+        <div class="banner-main-title">⚔️ 敌方回合</div>
       `;
     } else {
       banner.innerHTML = `
-        <div class="banner-main-title">🎴 我方回合 · YOUR TURN</div>
+        <div class="banner-main-title">🎴 我方回合</div>
       `;
     }
     arena.appendChild(banner);
@@ -3213,7 +3213,7 @@ class CardBattleEngine {
     }
 
     pop.innerHTML = `
-      <div class="enemy-card-top-tag">${skill.type === 'attack' ? '⚔️ ATTACK' : (skill.type === 'defend' ? '🛡️ DEFEND' : '✨ BUFF')}</div>
+      <div class="enemy-card-top-tag">${skill.type === 'attack' ? '⚔️ 攻势' : (skill.type === 'defend' ? '🛡️ 守备' : '✨ 蓄势')}</div>
       <div class="enemy-card-icon">${skill.icon}</div>
       <div class="enemy-card-title-en">${skill.nameEn}</div>
       ${skill.phonetic ? `<div class="enemy-card-phonetic">${skill.phonetic}</div>` : ''}
@@ -3295,11 +3295,16 @@ class CardBattleEngine {
     const heroFill = document.querySelector('.card-hp-fill.is-hero');
     if (heroFill) heroFill.style.width = `${heroHpPct}%`;
     const heroHpLabel = document.querySelector('#siege-side-hero .card-hp-label');
-    if (heroHpLabel) heroHpLabel.textContent = `❤️ ${this.heroHp}/${this.heroMaxHp}`;
+    if (heroHpLabel) heroHpLabel.textContent = `${this.heroHp} / ${this.heroMaxHp}`;
 
     // 主角状态药丸栏
     const heroStatusRow = document.getElementById('hero-status-row');
     if (heroStatusRow) heroStatusRow.innerHTML = this.renderHeroStatusRow();
+    const heroShieldTag = document.getElementById('hero-shield-tag');
+    if (heroShieldTag) {
+      heroShieldTag.textContent = `🛡️ ${this.heroBlock}`;
+      heroShieldTag.style.display = this.heroBlock > 0 ? 'inline-block' : 'none';
+    }
 
     // 主角护甲光晕
     const heroAvatar = document.getElementById('siege-hero-avatar');
@@ -3321,7 +3326,7 @@ class CardBattleEngine {
     const enemyFill = document.querySelector('.card-hp-fill.is-enemy');
     if (enemyFill) enemyFill.style.width = `${enemyHpPct}%`;
     const enemyHpLabel = document.querySelector('#siege-side-enemy .card-hp-label');
-    if (enemyHpLabel) enemyHpLabel.textContent = `❤️ ${this.enemy.hp}/${this.enemy.maxHp}`;
+    if (enemyHpLabel) enemyHpLabel.textContent = `${this.enemy.hp} / ${this.enemy.maxHp}`;
 
     // 敌人状态药丸栏
     const enemyStatusRow = document.getElementById('enemy-status-row');
@@ -3641,38 +3646,36 @@ class CardBattleEngine {
       <div class="card-draft-modal-box">
         <div class="card-draft-header">
           <h2 class="draft-title">🎉 战役大捷 · 整军休整</h2>
-          <div class="victory-hero-status-strip">
-            <span class="victory-hp-pill">❤️ 体力 ${this.heroHp}/${this.heroMaxHp} (+${rewards.healAmt || 0} 随军医)</span>
-            <span class="victory-merit-pill">🎖️ 武勋 +${rewards.merit || 0}</span>
-            <span class="victory-gold-pill">💰 金币 +${rewards.gold || 0}</span>
-            ${rewards.milestoneBonus ? '<span class="benefit-tag">✨ 斩将赐药: 生命上限+5</span>' : ''}
+          <div class="victory-summary-strip num">
+            体力 ${this.heroHp}/${this.heroMaxHp} (+${rewards.healAmt || 0}) · 武勋 +${rewards.merit || 0} · 金贯 +${rewards.gold || 0}${rewards.milestoneBonus ? ' · 上限+5' : ''}
           </div>
           <div class="victory-tab-nav">
-            <button class="btn-vtab is-active" id="tab-btn-draft" onclick="window.cardBattle.switchVictoryTab('draft')">🎁 挑选新卡</button>
-            <button class="btn-vtab" id="tab-btn-upgrade" onclick="window.cardBattle.switchVictoryTab('upgrade')">🔨 研武锻卡 (${upgradeableIds.length})</button>
-            <button class="btn-vtab" id="tab-btn-rest" onclick="window.cardBattle.switchVictoryTab('rest')">🍵 煎茶休整</button>
+            <button class="btn-vtab is-active" id="tab-btn-draft" onclick="window.cardBattle.switchVictoryTab('draft')">挑选新卡</button>
+            <button class="btn-vtab" id="tab-btn-upgrade" onclick="window.cardBattle.switchVictoryTab('upgrade')">研武锻卡 (${upgradeableIds.length})</button>
+            <button class="btn-vtab" id="tab-btn-rest" onclick="window.cardBattle.switchVictoryTab('rest')">煎茶休整</button>
           </div>
         </div>
 
-        <!-- 选项卡 1: 选卡 -->
+        <!-- 选项卡 1: 选卡 (全宽结构化行卡) -->
         <div class="vtab-pane" id="pane-draft">
           <div class="card-draft-grid">
             ${selected3.map(cid => {
               const c = this.getCard(cid);
               if (!c) return '';
               const speakTxt = this.getCardSpeakText(c).replace(/'/g, "\\'");
+              const costText = `${c.isXCost ? 'X' : c.cost}⚡`;
               return `
-                <div class="tactical-card draft-card-item is-${c.type}" onclick="window.audioEngine?.speak('${speakTxt}')">
-                  <div class="card-cost-badge">${c.isXCost ? 'X' : c.cost} ⚡</div>
-                  ${c.isTextbook ? '<div class="card-origin-pill">课本词</div>' : ''}
-                  <div class="card-crest-icon">${c.icon}</div>
-                  <div class="card-title-en">${c.en}</div>
-                  ${c.phonetic ? `<div class="card-phonetic-badge">${c.phonetic}</div>` : ''}
-                  <div class="card-title-cn">${c.cn}</div>
-                  <div class="card-badge-val">${this.getCardBadgeVal(c)}</div>
-                  <button class="btn btn-primary btn-draft-pick" onclick="event.stopPropagation(); window.cardBattle.pickDraftCard('${cid}')">
-                    📥 选择入队
-                  </button>
+                <div class="draft-row-card is-${c.type}" onclick="window.audioEngine?.speak('${speakTxt}')">
+                  <div class="draft-row-icon">${c.icon}</div>
+                  <div class="draft-row-body">
+                    <div class="draft-row-top">
+                      <span class="draft-row-en">${c.en}</span>
+                      <span class="draft-row-phonetic">${c.phonetic ? `${c.phonetic} · ` : ''}${c.cn}</span>
+                      ${c.isTextbook ? '<span class="draft-row-tag">课本词</span>' : ''}
+                    </div>
+                    <div class="draft-row-desc num">${costText} · ${c.desc || this.getCardBadgeVal(c)}</div>
+                  </div>
+                  <button class="btn btn-primary btn-draft-pick" onclick="event.stopPropagation(); window.cardBattle.pickDraftCard('${cid}')">入队</button>
                 </div>
               `;
             }).join('')}
@@ -3684,25 +3687,27 @@ class CardBattleEngine {
           ${upgradeableIds.length === 0 ? `
             <div class="vtab-rest-card">
               <div class="rest-icon">✨</div>
-              <h3>所有军略卡牌均已达巅峰！</h3>
-              <p>当前卡组内所有卡牌均已完成进阶强化（+），战力冠绝战国！</p>
+              <h3>所有军略卡牌均已达高阶！</h3>
+              <p>当前卡组内所有卡牌均已完成进阶强化（+）。</p>
             </div>
           ` : `
-            <div class="vtab-upgrade-grid">
-              ${upgradeableIds.map(cid => {
+            <div class="card-draft-grid">
+              ${upgradeableIds.slice(0, 6).map(cid => {
                 const c = this.getCard(cid);
                 const up = this.getCard(cid + '+');
                 if (!c || !up) return '';
                 return `
-                  <div class="tactical-card viewer-card-item is-${c.type}" style="transform: scale(0.95); margin: 0 auto;">
-                    <div class="card-cost-badge">${up.isXCost ? 'X' : up.cost} ⚡</div>
-                    <div class="card-crest-icon">${up.icon}</div>
-                    <div class="card-title-en" style="color: #fef08a;">${up.en}</div>
-                    <div class="card-title-cn">${up.cn}</div>
-                    <div class="card-desc-pill" style="font-size: 10px;">${up.desc}</div>
-                    <button class="btn-card-upgrade" style="width: 100%; margin-top: 4px;" onclick="window.cardBattle.pickUpgradeCard('${cid}')">
-                      🔨 强化为 ${up.en}
-                    </button>
+                  <div class="draft-row-card is-${c.type}">
+                    <div class="draft-row-icon">${up.icon}</div>
+                    <div class="draft-row-body">
+                      <div class="draft-row-top">
+                        <span class="draft-row-en">${up.en}</span>
+                        <span class="draft-row-phonetic">${up.cn}</span>
+                        <span class="draft-row-tag">强化+</span>
+                      </div>
+                      <div class="draft-row-desc num">${up.isXCost ? 'X' : up.cost}⚡ · ${up.desc}</div>
+                    </div>
+                    <button class="btn btn-primary btn-draft-pick" onclick="window.cardBattle.pickUpgradeCard('${cid}')">锻卡</button>
                   </div>
                 `;
               }).join('')}
@@ -3715,20 +3720,20 @@ class CardBattleEngine {
           <div class="vtab-rest-card">
             <div class="rest-icon">🍵</div>
             <h3>千利休茶室 · 一期一会</h3>
-            <p>在寂静茶室内品味抹茶，强筋健骨，恢复伤势并拓宽生命上限。</p>
+            <p>在寂静茶室内品味抹茶，恢复伤势并拓宽生命上限。</p>
             <div class="rest-benefits-row">
               <div class="benefit-tag">💚 伤势愈合：恢复 +15 点体力</div>
-              <div class="benefit-tag">💖 武魄升华：永久提升生命上限 +3 Max HP</div>
+              <div class="benefit-tag">💖 永久提升生命上限 +3</div>
             </div>
             <button class="btn-rest-confirm" onclick="window.cardBattle.claimRestReward()">
-              🍵 饮茶休整 (永久增加HP上限)
+              🍵 饮茶休整 (生命上限 +3)
             </button>
           </div>
         </div>
 
         <div class="card-draft-footer">
           <button class="btn btn-secondary btn-draft-skip" onclick="window.cardBattle.skipVictoryRewards()">
-            继续行军 ✕
+            跳过整军
           </button>
         </div>
       </div>
@@ -3858,7 +3863,7 @@ class CardBattleEngine {
                 <div class="card-cost-badge">${c.isXCost ? 'X' : c.cost} ⚡</div>
                 <div class="card-stack-badge">x${count}</div>
                 ${c.isTextbook ? '<div class="card-origin-pill">课本词</div>' : (c.isCompanion ? '<div class="card-origin-pill is-comp">家臣</div>' : '')}
-                ${isUpgraded ? '<div class="card-upgraded-tag" style="position:absolute; top:2px; right:36px;">✨MAX</div>' : ''}
+                ${isUpgraded ? '<div class="card-upgraded-tag" style="position:absolute; top:2px; right:36px;">✨+</div>' : ''}
                 <div class="card-crest-icon">${c.icon}</div>
                 <div class="card-title-en">${c.en}</div>
                 ${c.phonetic ? `<div class="card-phonetic-badge">${c.phonetic}</div>` : ''}
@@ -4008,7 +4013,7 @@ class CardBattleEngine {
           <div class="spire-node is-boss ${step >= 2 ? 'is-current' : 'is-locked'}">
             <div class="spire-node-icon">🏯</div>
             <div class="spire-node-info">
-              <div class="spire-node-title">③ 本丸天守 BOSS 决战</div>
+              <div class="spire-node-title">③ 本丸天守决战</div>
               <div class="spire-node-sub">斩将落城 · 推进官位与主线</div>
             </div>
             ${step >= 2 ? `
@@ -4079,65 +4084,27 @@ class CardBattleEngine {
     const scene = document.getElementById('scene-siege-battle');
     if (!scene) return;
     scene.classList.remove('hidden');
+    scene.classList.add('is-card-battle');
+
+    const arena = document.getElementById('siege-arena');
+    if (arena && !this._origArenaHtml && arena.querySelector('#siege-enemy-hp-fill')) {
+      this._origArenaHtml = arena.innerHTML;
+    }
 
     // 1. 顶部 HUD 状态栏 (同步刷新城池名、关卡号与节点)
     const castleTitleEl = document.getElementById('siege-castle-title');
     const stageSubEl = document.getElementById('siege-stage-sub');
     const castleInfo = window.siegeBattle?.getCastleInfo ? window.siegeBattle.getCastleInfo(this.stageNum) : null;
-    const nodeLabel = this.nodeType === 'normal' ? '先锋' : (this.nodeType === 'elite' ? '精英' : '天守');
+    const nodeLabel = this.nodeType === 'normal' ? '先锋战' : (this.nodeType === 'elite' ? '精英战' : '天守决战');
     if (castleTitleEl) castleTitleEl.textContent = castleInfo ? castleInfo.name : `第 ${this.stageNum} 关`;
-    if (stageSubEl) stageSubEl.textContent = `第 ${this.stageNum} 关 · ${nodeLabel}战 · 回合 ${this.turn}`;
+    if (stageSubEl) stageSubEl.textContent = `第 ${this.stageNum} 关 · ${nodeLabel} · 回合 ${this.turn}`;
 
-    const hudNode = document.getElementById('siege-step-nodes');
-    if (hudNode) {
-      hudNode.innerHTML = `
-        <div class="card-battle-hud-pill">
-          <span class="hud-crest">🎴</span>
-          <span class="hud-stage-name">第 ${this.stageNum} 关 [${nodeLabel}] · 回合 ${this.turn}</span>
-        </div>
-      `;
-    }
-
-    // 2. 战场舞台 (Hero vs Enemy)
+    // 2. 战场舞台 (和纸顶部双将浮卡 + 城下町实景对峙 + 英文意图气泡)
     const heroHpPct = Math.max(0, Math.min(100, (this.heroHp / this.heroMaxHp) * 100));
     const enemyHpPct = Math.max(0, Math.min(100, (this.enemy.hp / this.enemy.maxHp) * 100));
     const activeRelics = this.getActiveBattleRelics();
+    const companionName = this.activeCompanion ? `${this.activeCompanion.name.slice(0, 2)}助战` : '秀长助战';
 
-    // 我方大将主角卡牌状态栏
-    const heroSide = document.getElementById('siege-side-hero');
-    if (heroSide) {
-      heroSide.innerHTML = `
-        <div class="hero-unit-box card-hero-box">
-          <div class="hero-avatar-wrap" id="siege-hero-avatar">
-            <img src="assets/characters/tokichiro.png" class="hero-battle-sprite" id="siege-hero-img" alt="木下藤吉郎">
-            ${this.heroBlock > 0 ? `<div class="hero-shield-aura">🛡️ ${this.heroBlock}</div>` : ''}
-          </div>
-          <div class="hero-meta-card">
-            <div class="hero-battle-name">木下藤吉郎</div>
-            <div class="card-stat-bar-group">
-              <div class="card-hp-bar">
-                <div class="card-hp-fill is-hero" style="width: ${heroHpPct}%;"></div>
-                <span class="card-hp-label">❤️ ${this.heroHp}/${this.heroMaxHp}</span>
-              </div>
-            </div>
-            <div class="battle-status-row hero-status-row" id="hero-status-row">
-              ${this.renderHeroStatusRow()}
-            </div>
-            ${activeRelics.length > 0 ? `
-              <div class="battle-relics-strip" title="已装备名刀、具足与战国信物增益">
-                ${activeRelics.slice(0, 5).map(r => `<span class="battle-relic-badge" title="${r.name}">${r.icon}</span>`).join('')}
-              </div>
-            ` : ''}
-            <div class="companion-battle-tag-strip" title="随行家臣助战">
-              <span class="comp-tag-avatar">${this.activeCompanion ? (this.activeCompanion.icon || '🧑‍🤝‍🧑') : '📜'}</span>
-              <span class="comp-tag-name">${this.activeCompanion ? this.activeCompanion.name : '木下秀长'}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // 中间区域：英文优先意图气泡 (默认先看懂/听懂英文，点击揭示中文译文)
     const intent = (this.enemy && this.enemy.intent) || {
       icon: '⚔️',
       text: '准备行动',
@@ -4146,43 +4113,94 @@ class CardBattleEngine {
       speechCn: '接招！',
       counterHint: '根据英语词义选择克制战术！'
     };
-
-    const vsCenter = document.querySelector('.siege-vs-center');
-    if (vsCenter) {
-      vsCenter.innerHTML = `
-        <div class="card-battle-turn-indicator">
-          <div class="turn-badge">第 ${this.turn} 回合</div>
-          <div class="enemy-tactical-bubble" onclick="window.cardBattle.toggleEnemyIntentBubble()" title="点击播报英文并切换中文提示">
-            <div class="bubble-speech-en">🔊 "${intent.speechEn}" <span class="bubble-hint-chip">💡</span></div>
-            <div class="bubble-speech-cn ${this.revealEnemyCn ? 'is-revealed' : ''}" id="enemy-bubble-cn-text">${intent.speechCn}</div>
-          </div>
-        </div>
-        <div class="siege-impact-vfx hidden" id="siege-impact-vfx"></div>
-      `;
+    const skill = this.enemy.currentSkill || (typeof ENEMY_SKILL_DATABASE !== 'undefined' ? ENEMY_SKILL_DATABASE[intent.skillId] : null);
+    let intentShortText = intent.text || '备战';
+    if (skill) {
+      if (skill.type === 'attack') {
+        let estDmg = skill.baseVal + (this.enemy.strength || 0);
+        if (this.enemy.weak > 0) estDmg = Math.floor(estDmg * 0.75);
+        if (this.heroVulnerable > 0) estDmg = Math.floor(estDmg * 1.5);
+        intentShortText = skill.hits > 1 ? `意图 ${estDmg}×${skill.hits}` : `意图 ${estDmg}`;
+      } else if (skill.type === 'defend') {
+        intentShortText = `守备 +${skill.baseVal}`;
+      } else {
+        intentShortText = '蓄势待发';
+      }
     }
 
-    // 敌方大将状态栏
-    const enemySide = document.getElementById('siege-side-enemy');
-    if (enemySide) {
-      enemySide.innerHTML = `
-        <div class="enemy-unit-box card-enemy-box">
-          <div class="enemy-meta-card">
-            <div class="enemy-battle-title">${this.enemy.title}</div>
-            <div class="enemy-battle-name" id="siege-enemy-name">${this.enemy.name}</div>
-            <div class="card-stat-bar-group">
-              <div class="card-hp-bar">
-                <div class="card-hp-fill is-enemy" style="width: ${enemyHpPct}%;"></div>
-                <span class="card-hp-label">❤️ ${this.enemy.hp}/${this.enemy.maxHp}</span>
+    if (arena) {
+      arena.innerHTML = `
+        <img src="assets/environment/sakura_tree.png" class="arena-bg-sakura" alt="樱树">
+        <img src="assets/environment/tenshu_castle.png" class="arena-bg-tenshu" alt="战国天守">
+        <div class="arena-ground-floor"></div>
+
+        <div class="combatants-hud-row">
+          <div id="siege-side-hero">
+            <div class="unit-panel">
+              <div class="unit-name-row">
+                <span class="unit-name">木下藤吉郎</span>
+                <span class="unit-role-tag">织田军</span>
               </div>
-              ${this.enemy.block > 0 ? `<div class="enemy-block-pill">🛡️ 护甲: ${this.enemy.block}</div>` : ''}
-            </div>
-            <div class="battle-status-row enemy-status-row" id="enemy-status-row">
-              ${this.renderEnemyStatusRow()}
+              <div class="hp-bar-wrap">
+                <div class="hp-bar-fill card-hp-fill is-hero" style="width: ${heroHpPct}%;"></div>
+                <div class="hp-bar-text card-hp-label num">${this.heroHp} / ${this.heroMaxHp}</div>
+              </div>
+              <div class="unit-tags num">
+                <span class="unit-tag-pill is-shield" id="hero-shield-tag" style="${this.heroBlock > 0 ? '' : 'display:none;'}">🛡️ ${this.heroBlock}</span>
+                <span class="unit-tag-pill">${companionName}</span>
+                ${activeRelics.slice(0, 2).map(r => `<span class="unit-tag-pill" title="${r.name}">${r.icon}</span>`).join('')}
+              </div>
+              <div class="battle-status-row hero-status-row" id="hero-status-row">${this.renderHeroStatusRow()}</div>
             </div>
           </div>
-          <div class="enemy-avatar-wrap" id="siege-enemy-avatar">
-            <img src="${this.enemy.avatar}" class="enemy-battle-sprite" id="siege-enemy-img" alt="敌将">
-            <div class="enemy-intent-crown">${intent.icon}</div>
+
+          <div id="siege-side-enemy">
+            <div class="unit-panel is-enemy-hud">
+              <div class="unit-name-row">
+                <span class="unit-name" id="siege-enemy-name">${this.enemy.name}</span>
+                <span class="unit-role-tag">${this.enemy.title || '守备'}</span>
+              </div>
+              <div class="hp-bar-wrap card-stat-bar-group">
+                <div class="hp-bar-fill card-hp-fill is-enemy" style="width: ${enemyHpPct}%;"></div>
+                <div class="hp-bar-text card-hp-label num">${this.enemy.hp} / ${this.enemy.maxHp}</div>
+              </div>
+              <div class="unit-tags num" id="enemy-unit-tags">
+                <span class="unit-tag-pill is-intent">${intent.icon} ${intentShortText}</span>
+                ${this.enemy.block > 0 ? `<span class="unit-tag-pill enemy-block-pill">🛡️ ${this.enemy.block}</span>` : ''}
+              </div>
+              <div class="battle-status-row enemy-status-row" id="enemy-status-row">${this.renderEnemyStatusRow()}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="siege-vs-center">
+          <div class="intent-bubble" onclick="window.cardBattle.toggleEnemyIntentBubble()" title="点击播报英文并查看中文提示">
+            <div class="intent-en">🔊 "${intent.speechEn}"</div>
+            <div class="intent-hint">点击气泡可听发音并查看中文提示</div>
+            <div class="intent-cn ${this.revealEnemyCn ? 'is-revealed' : ''}" id="enemy-bubble-cn-text">${intent.speechCn}</div>
+          </div>
+          <div class="siege-impact-vfx hidden" id="siege-impact-vfx"></div>
+        </div>
+
+        <div class="duel-fighters-stage">
+          <div class="fighter-stand">
+            <div class="fighter-avatar-wrap" id="siege-hero-avatar">
+              <img src="assets/characters/tokichiro.png" class="fighter-sprite hero-battle-sprite" id="siege-hero-img" alt="木下藤吉郎">
+              ${this.heroBlock > 0 ? `<div class="hero-shield-aura">🛡️ ${this.heroBlock}</div>` : ''}
+            </div>
+            <div class="fighter-shadow"></div>
+          </div>
+
+          <div class="duel-clash-emblem">
+            <div class="clash-crest-badge">⚔️</div>
+            <span class="clash-turn-pill num">第 ${this.turn} 回合</span>
+          </div>
+
+          <div class="fighter-stand">
+            <div class="fighter-avatar-wrap" id="siege-enemy-avatar">
+              <img src="${this.enemy.avatar}" class="fighter-sprite is-enemy enemy-battle-sprite" id="siege-enemy-img" alt="${this.enemy.name}">
+            </div>
+            <div class="fighter-shadow"></div>
           </div>
         </div>
       `;
@@ -4206,7 +4224,7 @@ class CardBattleEngine {
       deckEl.innerHTML = `
         <div class="card-deck-container">
           <!-- 气力槽、牌堆统计、战术道具与结束回合 -->
-          <div class="card-control-header">
+          <div class="card-control-header num">
             <div class="energy-orb-container ${this.heroEnergy === 0 ? 'is-empty' : ''}" id="card-energy-orb">
               <span class="energy-crest">⚡</span>
               <span class="energy-val">${this.heroEnergy}</span>
@@ -4214,8 +4232,8 @@ class CardBattleEngine {
             </div>
 
             <div class="deck-counts-strip">
-              <span class="deck-count-pill" title="抽牌堆">🎴 ${this.drawPile.length}</span>
-              <span class="deck-count-pill" title="弃牌堆">🗑️ ${this.discardPile.length}</span>
+              <span class="deck-count-pill" title="抽牌堆">牌${this.drawPile.length}</span>
+              <span class="deck-count-pill" title="弃牌堆">弃${this.discardPile.length}</span>
               <button class="btn-voice-boost ${this.voiceBoostActive ? 'is-armed' : ''}" onclick="window.cardBattle.triggerVoiceBoost()" title="可选口语咏唱暴击 (+35%威力)">
                 ${this.voiceBoostActive ? '🔥暴击' : '🎙️咏唱'}
               </button>
@@ -4229,14 +4247,14 @@ class CardBattleEngine {
                       onclick="window.cardBattle.endTurn()"
                       ${this.isEnemyActing ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''}>
                 ${shouldUrgeEndTurn ? '<span class="end-turn-tip-bubble">⚡ 结束出牌</span>' : ''}
-                <span>结束回合 ➡️</span>
+                <span>结束回合</span>
               </button>
             </div>
           </div>
 
-          <!-- 展开的手牌 (极简清爽牌面 + 完整金卡升级样式 + 兼容 baseId 克制检测) -->
+          <!-- 展开的手牌 -->
           <div class="card-hand-deck" id="card-hand-deck" style="${this.isEnemyActing ? 'pointer-events:none; opacity:0.6;' : ''}">
-            ${this.hand.map((cid, idx) => {
+            ${this.hand.slice(0, 4).map((cid, idx) => {
               const c = this.getCard(cid);
               if (!c) return '';
               const baseId = this.getCardBaseId(c);
@@ -4249,18 +4267,47 @@ class CardBattleEngine {
                 <div class="tactical-card hand-card-item is-${c.type} ${isUpgraded ? 'is-upgraded' : ''} ${canPlay ? 'can-play' : 'no-energy'} ${isCounter ? 'is-counter-ready' : ''}" 
                      onclick="window.cardBattle.playCard(${idx})"
                      title="${c.desc}">
-                  <div class="card-cost-badge">${c.isXCost ? 'X' : c.cost} ⚡</div>
-                  ${isUpgraded ? '<div class="card-upgraded-tag" style="position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:3;">✨+</div>' : ''}
+                  <div class="card-cost-badge num">${c.isXCost ? 'X' : c.cost}⚡</div>
+                  ${isUpgraded ? '<div class="card-upgraded-tag">✨+</div>' : ''}
                   ${isCounter ? `<div class="card-counter-sparkle-badge">⚡ 克制</div>` : ''}
                   <div class="card-crest-icon">${c.icon}</div>
                   <div class="card-title-en">${c.en}</div>
                   <div class="card-title-cn">${c.cn}</div>
-                  <div class="card-badge-val">${this.getCardBadgeVal(c)}</div>
+                  <div class="card-badge-val num">${this.getCardBadgeVal(c)}</div>
                   <button class="card-peek-btn" onclick="event.stopPropagation(); window.audioEngine?.speak('${speakTxt}'); window.ui?.showToast('📖 ${c.en} ${c.phonetic || ''} · ${c.cn} (${c.phonics || ''})', '🔈');" title="听发音与词义">ⓘ</button>
                 </div>
               `;
             }).join('')}
           </div>
+          ${this.hand.length > 4 ? `
+            <div class="card-hand-deck" style="padding-top:4px;">
+              ${this.hand.slice(4).map((cid, offset) => {
+                const idx = offset + 4;
+                const c = this.getCard(cid);
+                if (!c) return '';
+                const baseId = this.getCardBaseId(c);
+                const isUpgraded = !!(c.isUpgraded || cid.endsWith('+'));
+                const canPlay = !this.isEnemyActing && (c.isXCost ? this.heroEnergy > 0 : this.heroEnergy >= c.cost);
+                const isCounter = this.enemy.intent && Array.isArray(this.enemy.intent.counterWords) && (this.enemy.intent.counterWords.includes(baseId) || this.enemy.intent.counterWords.includes(cid));
+                const speakTxt = this.getCardSpeakText(c).replace(/'/g, "\\'");
+
+                return `
+                  <div class="tactical-card hand-card-item is-${c.type} ${isUpgraded ? 'is-upgraded' : ''} ${canPlay ? 'can-play' : 'no-energy'} ${isCounter ? 'is-counter-ready' : ''}" 
+                       onclick="window.cardBattle.playCard(${idx})"
+                       title="${c.desc}">
+                    <div class="card-cost-badge num">${c.isXCost ? 'X' : c.cost}⚡</div>
+                    ${isUpgraded ? '<div class="card-upgraded-tag">✨+</div>' : ''}
+                    ${isCounter ? `<div class="card-counter-sparkle-badge">⚡ 克制</div>` : ''}
+                    <div class="card-crest-icon">${c.icon}</div>
+                    <div class="card-title-en">${c.en}</div>
+                    <div class="card-title-cn">${c.cn}</div>
+                    <div class="card-badge-val num">${this.getCardBadgeVal(c)}</div>
+                    <button class="card-peek-btn" onclick="event.stopPropagation(); window.audioEngine?.speak('${speakTxt}'); window.ui?.showToast('📖 ${c.en} ${c.phonetic || ''} · ${c.cn} (${c.phonics || ''})', '🔈');" title="听发音与词义">ⓘ</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
         </div>
       `;
     }

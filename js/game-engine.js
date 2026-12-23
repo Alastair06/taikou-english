@@ -1439,7 +1439,7 @@ class GameEngine {
     const el = document.getElementById('hud-target-info');
     const kbEl = document.getElementById('encounter-keyboard');
     if (el) {
-      el.innerHTML = `<span>🗝️ <strong>${gate.name}</strong> 紧闭！</span> <button class="btn btn-sm btn-primary" style="margin-left:8px;padding:3px 12px;font-size:12px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:12px;cursor:pointer;color:#fff;font-weight:bold;" onclick="window.ui.openGatePassphraseModal('${gate.id}')">🔐 暗号开门 (+20贯)</button>`;
+      el.innerHTML = `<span>🗝️ <strong>${gate.name}</strong> 紧闭！</span> <button class="btn btn-sm btn-primary" style="margin-left:8px;padding:3px 12px;font-size:13px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:12px;cursor:pointer;color:#fff;font-weight:bold;" onclick="window.ui.openGatePassphraseModal('${gate.id}')">🔐 暗号开门 (+20贯)</button>`;
     }
     if (kbEl) {
       kbEl.classList.add('hidden');

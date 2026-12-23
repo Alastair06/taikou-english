@@ -5,1244 +5,310 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>太阁英语立志传</title>
 
-  <!-- PWA Web App 清单与跨端离线配置 -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2b1810">
-
-  <!-- iPad / iOS 全屏体验与主屏幕图标 -->
+  <meta name="theme-color" content="#F6F4EF">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="太阁英语">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
 
-  <!-- 儿童自然拼读与圆润无障碍字体 (异步非阻塞加载，杜绝弱网/离线白屏) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
-  </noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <!-- 样式表 -->
-  <link rel="stylesheet" href="css/style.css?v=42">
-  <link rel="stylesheet" href="css/modal.css?v=42">
+  <link rel="stylesheet" href="css/v44-rush.css?v=45">
 
-  <!-- 全局防白屏与崩溃自救看门狗 (Crash Watchdog & Rescue) -->
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
     window.addEventListener('error', function(e) {
-      console.error('[Taikou Watchdog] 捕获运行时错误:', e.message, e.filename, e.lineno);
-      window.__TAIKOU_CRASH__.errors.push({ msg: e.message, file: e.filename, line: e.lineno, time: Date.now() });
-      try { if (window.autoSaveManager) window.autoSaveManager.saveAll({ isEmergency: true }); } catch(_) {}
+      window.__TAIKOU_CRASH__.errors.push({ msg: e.message, file: e.filename, line: e.lineno });
     });
-    window.addEventListener('unhandledrejection', function(e) {
-      console.warn('[Taikou Watchdog] 捕获未处理 Promise 异常:', e.reason);
-    });
-
-    // 防白屏自救超时器 (若 3.5 秒仍未正常进入游戏，激活应急恢复通道)
-    window.__watchdogTimer = setTimeout(function() {
-      const preloader = document.getElementById('taikou-preloader');
-      if (preloader && !preloader.classList.contains('is-faded')) {
-        console.warn('[Taikou Watchdog] 探测到渲染停滞，激活军情自救通道！');
-        const status = document.getElementById('preloader-status');
-        if (status) status.innerHTML = '🛡️ 军机就绪 · 点击直接进入游戏 (存档完好)';
-        const rescueBox = document.getElementById('preloader-rescue-box');
-        if (rescueBox) rescueBox.classList.remove('hidden');
-      }
-    }, 3500);
-
-    // 解除遮罩通用函数
     window.dismissPreloader = function() {
-      if (window.__watchdogTimer) {
-        clearTimeout(window.__watchdogTimer);
-        window.__watchdogTimer = null;
+      if (window.__preloadTimer) {
+        clearTimeout(window.__preloadTimer);
+        window.__preloadTimer = null;
       }
-      const preloader = document.getElementById('taikou-preloader');
-      if (preloader) {
-        preloader.classList.add('is-faded');
-        setTimeout(function() { preloader.remove(); }, 600);
-      }
-    };
-
-    // 强制恢复进入大本营
-    window.emergencyEnterHome = function() {
-      window.dismissPreloader();
-      try {
-        if (window.ui) window.ui.showHomeScreen();
-      } catch(e) {
-        const home = document.getElementById('home-screen');
-        if (home) home.classList.remove('hidden');
+      const el = document.getElementById('taikou-preloader');
+      if (el) {
+        el.classList.add('is-faded');
+        setTimeout(function() { el.remove(); }, 400);
       }
     };
+    window.__preloadTimer = setTimeout(function() {
+      const btn = document.getElementById('preloader-rescue-btn');
+      const sub = document.getElementById('preloader-sub');
+      if (btn) btn.classList.remove('hidden');
+      if (sub) sub.textContent = '军机就绪，可直接点击进入';
+    }, 3000);
   </script>
 </head>
-<body style="background: #1c1612;">
-  <!-- 防白屏初始装载与灾备自救屏 (Crash-Proof Loading & Rescue Shell) -->
+<body>
+  <!-- 防白屏启动壳 -->
   <div id="taikou-preloader" class="taikou-preloader">
-    <div class="preloader-crest">🏯</div>
+    <img src="assets/ui/sengoku_crest_3d.webp" class="preloader-crest" alt="织田朱印">
     <div class="preloader-title">太阁英语立志传</div>
-    <div class="preloader-sub" id="preloader-status">正在装载战国军机绘卷...</div>
-    <div class="preloader-bar-wrap"><div class="preloader-bar-fill"></div></div>
-    <div class="preloader-rescue-box hidden" id="preloader-rescue-box">
-      <button class="btn-rescue-action" onclick="window.emergencyEnterHome()">🏠 一键进入战国大本营</button>
-      <button class="btn-rescue-action" style="background: linear-gradient(135deg, #10b981, #047857); color:#fff;" onclick="if (window.autoSaveManager?.hasBattleCheckpoint()) { window.dismissPreloader(); window.autoSaveManager.resumeBattleCheckpoint(); } else { window.emergencyEnterHome(); }">⚔️ 恢复上次战斗</button>
-    </div>
-  </div>
-  <!-- 游戏主视口：HTML5 Canvas 60FPS 大世界 (已由晴和漫游绘卷替代，保留底层兼容) -->
-  <div id="game-viewport" class="hidden">
-    <canvas id="game-canvas"></canvas>
-    
-    <!-- 环境调查与解谜交互悬浮提示 (方向2) -->
-    <div id="interact-bubble" class="interact-bubble hidden" onclick="window.gameEngine.triggerNearbyInteraction()">
-      <span class="interact-bubble-key">E</span>
-      <span class="interact-bubble-icon" id="interact-bubble-icon">🔍</span>
-      <span class="interact-bubble-text" id="interact-bubble-text">调查古碑</span>
-    </div>
-
-    <!-- 和风大名主政仪表盘 (HUD) -->
-    <header class="game-hud">
-      <div class="hud-left">
-        <div class="hud-rank" title="大名品阶官位">🔰 <span id="hud-rank-text">足轻组头</span></div>
-        <div class="hud-hearts" id="hud-hearts">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-        </div>
-      </div>
-
-      <div class="hud-center" id="hud-target-info">
-        <span>🎮 键盘 <strong>WASD</strong> 移动探索</span>
-      </div>
-
-      <div class="hud-right">
-        <button class="btn btn-secondary btn-sm" id="btn-hud-achievements" onclick="window.ui.openAchievementsModal()" style="font-weight:700;">🏆 殿堂</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-theme" onclick="window.ui.toggleTheme()" style="font-weight:700;" title="切换素雅和纸 / 玄漆金箔主题">🌓</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-estate" onclick="window.ui.openEstateModal()" style="font-weight:700;">🏡 宅邸</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-clues" onclick="window.ui.openTreasureClueModal()" style="font-weight:700;">🗺️ 寻宝</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-lexicon" onclick="window.ui.openLexiconModal()" style="font-weight:700;">📜 绘卷</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-theater" onclick="window.ui.openTheaterModal()" style="font-weight:700;">⚔️ 战役</button>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-fullscreen" onclick="window.ui.toggleFullscreen()" style="font-weight:700;" title="切换全屏">⛶ 全屏</button>
-        <div class="hud-gold" title="军资金 · 战国金小判"><img src="assets/ui/coin_koban.png" class="koban-icon" alt="贯"> <span id="hud-gold-text">100 贯</span></div>
-        <button class="btn btn-secondary btn-sm" id="btn-hud-home" onclick="window.ui.showHomeScreen()">🏠 返回大本营</button>
-      </div>
-    </header>
-
-    <!-- 开场地牢阵地横幅与本关攻克目标词汇 -->
-    <div id="stage-intro-banner" class="hidden"></div>
-
-    <!-- 局内战国助学法宝道具栏 (供随时使用助学道具与战宠互动) -->
-    <div class="item-dock" id="item-dock">
-      <button class="dock-item-btn" id="btn-item-riceball" title="听音饭团：慢速拆解发音并回血" onclick="window.gameEngine.useQuickItem('item-riceball')">
-        <span class="dock-item-icon"><img src="assets/ui/item_riceball.png" class="dock-item-img" alt="饭团"></span>
-        <span class="dock-item-name">听音饭团</span>
-        <span class="dock-item-badge" id="badge-item-riceball">3</span>
-      </button>
-      <button class="dock-item-btn" id="btn-item-scroll" title="洞察卷轴：点拨发音心法并高亮字母" onclick="window.gameEngine.useQuickItem('item-scroll')">
-        <span class="dock-item-icon"><img src="assets/ui/item_scroll.png" class="dock-item-img" alt="卷轴"></span>
-        <span class="dock-item-name">洞察卷轴</span>
-        <span class="dock-item-badge" id="badge-item-scroll">2</span>
-      </button>
-      <button class="dock-item-btn" id="btn-item-bomb" title="音节破雷：直接轰碎首个音节护盾" onclick="window.gameEngine.useQuickItem('item-bomb')">
-        <span class="dock-item-icon"><img src="assets/ui/item_bomb.png" class="dock-item-img" alt="破雷"></span>
-        <span class="dock-item-name">音节破雷</span>
-        <span class="dock-item-badge" id="badge-item-bomb">1</span>
-      </button>
-      <button class="dock-item-btn" id="btn-nobunaga-mission" title="信长密牒：天下布武密旨" onclick="window.ui.openNobunagaMissionModal()" style="border-color:#e11d48;">
-        <span class="dock-item-icon">📜</span>
-        <span class="dock-item-name">信长密牒</span>
-        <span class="dock-item-badge" style="background:#e11d48;" id="badge-mission-alert">密</span>
-      </button>
-    </div>
-
-    <!-- 触控备用十字按键 (供 iPad 触屏操作) -->
-    <div class="touch-dpad" id="touch-dpad">
-      <button class="dpad-btn dpad-up" data-dir="w">▲</button>
-      <div class="dpad-mid-row">
-        <button class="dpad-btn dpad-left" data-dir="a">◀</button>
-        <div class="dpad-center-core">🕹️</div>
-        <button class="dpad-btn dpad-right" data-dir="d">▶</button>
-      </div>
-      <button class="dpad-btn dpad-down" data-dir="s">▼</button>
-    </div>
-
-    <!-- 拼词触控候选字母键盘 (供 iPad 点击拼写) -->
-    <div class="encounter-keyboard hidden" id="encounter-keyboard"></div>
+    <div class="preloader-sub" id="preloader-sub">正在装载和风绘卷...</div>
+    <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+    <button id="preloader-rescue-btn" class="preloader-rescue-btn hidden" onclick="window.dismissPreloader()">进入大本营</button>
   </div>
 
-  <!-- 核心主线：攻城战役合战大舞台 (Castle Siege Campaign Screen) -->
-  <div id="scene-siege-battle" class="scene-siege-battle hidden">
-    <!-- 攻城合战顶栏 HUD -->
-    <header class="siege-hud">
-      <div class="siege-hud-left">
-        <div class="siege-castle-badge">
-          <span class="siege-castle-icon">🏯</span>
-          <div class="siege-castle-names">
-            <span class="siege-castle-title" id="siege-castle-title">尾张 · 那古野城</span>
-            <span class="siege-stage-sub" id="siege-stage-sub">第 1 关 · 主命攻拔</span>
-          </div>
+  <!-- 画面一：大本营首页 -->
+  <section id="screen-home" class="screen-home">
+    <div class="home-shell">
+      <header class="home-topbar">
+        <div class="brand-mark">
+          <img src="assets/ui/sengoku_crest_3d.webp" class="brand-crest" alt="织田朱印">
+          <h1 class="brand-title">太阁英语立志传</h1>
         </div>
-      </div>
-
-      <div class="siege-hud-center">
-        <!-- 攻城三段推进步进条 -->
-        <div class="siege-phase-steps">
-          <div class="siege-step-node active" id="siege-step-1">
-            <span class="step-num">1</span>
-            <span class="step-text">破除鹿砦</span>
-          </div>
-          <div class="siege-step-arrow">➔</div>
-          <div class="siege-step-node" id="siege-step-2">
-            <span class="step-num">2</span>
-            <span class="step-text">轰破城门</span>
-          </div>
-          <div class="siege-step-arrow">➔</div>
-          <div class="siege-step-node" id="siege-step-3">
-            <span class="step-num">3</span>
-            <span class="step-text">本丸斩将</span>
-          </div>
+        <div class="topbar-tools">
+          <button class="tool-btn" onclick="window.rushApp.testAudio()">试音</button>
+          <button class="tool-btn" id="btn-home-theme" onclick="window.rushApp.toggleTheme()">夜色</button>
+          <button class="tool-btn" onclick="window.rushApp.openParentModal('progress')">家长</button>
         </div>
-      </div>
+      </header>
 
-      <div class="siege-hud-right">
-        <button class="btn btn-secondary btn-sm" id="btn-siege-voice" onclick="if (window.cardBattle?.isActive) { window.cardBattle.speakEnemyIntent(); } else { window.siegeBattle.speakCurrentWord(); }" title="发音">🔊 发音</button>
-        <button class="btn btn-secondary btn-sm" id="btn-siege-fullscreen" onclick="window.ui.toggleFullscreen()" title="全屏">⛶</button>
-        <div class="siege-combo-pill" id="siege-combo-pill">⚔️ 连击 x<span id="siege-combo-val">0</span></div>
-        <button class="btn btn-secondary btn-sm" onclick="window.siegeBattle.retreat()" title="撤退回大本营">✕ 撤军</button>
-      </div>
-    </header>
-
-    <!-- 攻城合战对决大舞台 (Siege Arena) -->
-    <div class="siege-arena" id="siege-arena">
-      <!-- 远景城池石垣与天守壁画 -->
-      <div class="siege-castle-backdrop" id="siege-castle-backdrop">
-        <div class="siege-bg-sky"></div>
-        <div class="siege-bg-tenshu" id="siege-bg-tenshu"></div>
-        <div class="siege-bg-wall"></div>
-      </div>
-
-      <!-- 左侧：我方大将 · 木下藤吉郎 与 织田军本阵 -->
-      <div class="siege-side-hero" id="siege-side-hero">
-        <div class="hero-banner-flag">
-          <span class="flag-crest">🌸</span>
-          <span class="flag-text">织田</span>
-        </div>
-        <div class="hero-unit-box">
-          <div class="hero-avatar-wrap" id="siege-hero-avatar">
-            <img src="assets/characters/tokichiro.png" class="hero-battle-sprite" id="siege-hero-img" alt="木下藤吉郎">
-            <div class="hero-attack-slash hidden" id="siege-attack-slash"></div>
-          </div>
-          <div class="hero-meta-card">
-            <div class="hero-battle-name">木下藤吉郎</div>
-            <div class="hero-battle-rank" id="siege-hero-rank">🔰 足轻组头</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 中间：合战冲击与斩击特效区 -->
-      <div class="siege-vs-center">
-        <div class="siege-vs-crest">VS</div>
-        <div class="siege-phase-banner" id="siege-phase-banner">
-          <span class="phase-badge-pill" id="siege-phase-badge">阶段一</span>
-          <span class="phase-title-text" id="siege-phase-title">破除鹿砦拒马木栅</span>
-        </div>
-        <div class="siege-impact-vfx hidden" id="siege-impact-vfx"></div>
-      </div>
-
-      <!-- 右侧：守城防御阵地与敌将 -->
-      <div class="siege-side-enemy" id="siege-side-enemy">
-        <div class="enemy-unit-box">
-          <div class="enemy-meta-card">
-            <div class="enemy-battle-title" id="siege-enemy-title">拒马守备</div>
-            <div class="enemy-battle-name" id="siege-enemy-name">🥷 鹿砦守备斥候</div>
-            <!-- 城防/士气血条 -->
-            <div class="enemy-hp-bar-wrap">
-              <div class="enemy-hp-bar-fill" id="siege-enemy-hp-fill" style="width: 100%;"></div>
+      <main class="hero-card">
+        <div class="hero-top">
+          <img id="home-hero-avatar" src="assets/portraits/tokichiro.jpg" class="hero-avatar" alt="木下藤吉郎">
+          <div class="hero-info">
+            <div class="hero-name-row">
+              <span class="hero-name" id="home-hero-name">木下藤吉郎</span>
+              <span class="rank-badge" id="home-rank-badge">草鞋小厮</span>
+            </div>
+            <div class="hero-metrics num">
+              <span>金判 <strong id="home-gold-val">100</strong> 贯</span>
+              <span>武勋 <strong id="home-merit-val">0</strong></span>
+              <span>出勤 <strong id="home-streak-val">1</strong> 天</span>
             </div>
           </div>
-          <div class="enemy-avatar-wrap" id="siege-enemy-avatar">
-            <img src="assets/characters/goblin.png" class="enemy-battle-sprite" id="siege-enemy-img" alt="守城敌将">
-            <div class="enemy-hit-flash hidden" id="siege-enemy-flash"></div>
+        </div>
+        <div class="progress-box">
+          <div class="progress-head">
+            <span id="home-book-label">三年级上册</span>
+            <span class="num" id="home-word-pos">1 / 178 词</span>
+          </div>
+          <div class="progress-title" id="home-unit-title">Unit 1 · 结识新朋</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="home-progress-fill" style="width: 4%;"></div>
           </div>
         </div>
-      </div>
-    </div>
+      </main>
 
-    <!-- 攻城言灵破阵军令台 (Phonics & Command Deck) -->
-    <div class="siege-command-deck" id="siege-command-deck">
-      <!-- 破阵提示卡 -->
-      <div class="siege-word-card">
-        <div class="word-card-top">
-          <button class="word-sound-btn" onclick="window.siegeBattle.speakCurrentWord()">
-            <span class="sound-icon">🔊</span>
-            <span class="sound-word-cn" id="siege-word-cn">相见 / 结识</span>
-          </button>
-          <div class="word-phonics-hint" id="siege-phonics-hint">点击字母或按键盘破城！</div>
-        </div>
-
-        <!-- 字母拼词卡槽 (Spelling Slots) -->
-        <div class="siege-letter-slots" id="siege-letter-slots">
-          <!-- 动态注入字母槽位 -->
-        </div>
-      </div>
-
-      <!-- 移动端便携字母出招按键阵列 (On-screen Keypad) -->
-      <div class="siege-keypad-wrap" id="siege-keypad-wrap">
-        <div class="siege-keypad-candidates" id="siege-keypad-candidates"></div>
-        <div class="siege-keypad-actions">
-          <button class="siege-act-btn btn-hint" onclick="window.siegeBattle.useHint()" title="锦囊点拨">💡 洞察</button>
-          <button class="siege-act-btn btn-speak" onclick="window.siegeBattle.speakCurrentWord()" title="重播真人发音">🔊 听音</button>
-          <button class="siege-act-btn btn-del" onclick="window.siegeBattle.backspace()" title="退格删除">⌫ 删除</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 晴和盛景漫游大绘卷：吉卜力全景画卷探索视口 (彻底替代旧版打怪走格页面) -->
-  <div id="scene-scenic-world" class="scene-scenic-world hidden">
-    <!-- 飘落落樱花瓣容器 -->
-    <div class="scenic-petals-container" id="scenic-petals-container"></div>
-
-    <!-- 和风漫游主政仪表盘 (HUD) -->
-    <header class="scenic-hud">
-      <div class="scenic-hud-left">
-        <div class="scenic-hud-rank" title="大名品阶官位">🔰 <span id="scenic-hud-rank">足轻组头</span></div>
-        <div class="scenic-hud-stage-title" id="scenic-hud-stage-title">第 1 关 · Unit 1: 结识新朋友</div>
-      </div>
-
-      <div class="scenic-hud-center">
-        <div class="scenic-hud-quest-tracker">
-          <button class="scenic-quest-pill" id="scenic-quest-stele" onclick="window.scenicWorld.interact('stele')">
-            ⛩️ 古碑拓片 <span class="pill-dot">○ 待访</span>
-          </button>
-          <button class="scenic-quest-pill" id="scenic-quest-nanban" onclick="window.scenicWorld.interact('nanban')">
-            ⛵ 南蛮贸易 <span class="pill-dot">○ 待访</span>
-          </button>
-          <button class="scenic-quest-pill" id="scenic-quest-chest" onclick="window.scenicWorld.interact('chest')">
-            🎁 草甸宝箱 <span class="pill-dot">○ 待访</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="scenic-hud-right">
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.openEstateModal()" style="font-weight:700;">🏡 宅邸</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.openTreasureClueModal()" style="font-weight:700;">🗺️ 寻宝</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.openLexiconModal()" style="font-weight:700;">📜 绘卷</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.openTheaterModal()" style="font-weight:700;">⚔️ 战役</button>
-        <button class="btn btn-secondary btn-sm" id="btn-scenic-fullscreen" onclick="window.ui.toggleFullscreen()" style="font-weight:700;" title="切换全屏">⛶ 全屏</button>
-        <button class="btn btn-secondary btn-sm" onclick="if(window.honorScroll) window.honorScroll.showCertificateModal()" style="font-weight:700;" title="查看勋绩状">📜 勋绩</button>
-        <button class="btn btn-secondary btn-sm" onclick="if(window.honorScroll) window.honorScroll.triggerEyeRestForTesting()" style="font-weight:700;" title="歇息护眼">🍵 护眼</button>
-        <div class="scenic-hud-gold" title="军资金 · 战国金小判">
-          <img src="assets/ui/coin_koban.png" class="koban-icon" alt="贯">
-          <span id="scenic-hud-gold">100 贯</span>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.showHomeScreen()">🏠 返回大本营</button>
-      </div>
-    </header>
-
-    <!-- 全景画卷舞台：吉卜力画卷与全交互地标卡片 -->
-    <div class="scenic-stage-canvas">
-      <img src="assets/environment/scenic_adventure_bg.jpg" class="scenic-bg-img" alt="清洲立志晴和漫游绘卷">
-
-      <!-- 1. 清洲天守 · 织田信长 (山巅城堡) -->
-      <div class="scenic-landmark-node node-nobunaga" onclick="window.scenicWorld.interact('nobunaga')" title="清洲天守">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">🏯</div>
-          <div class="poi-text-box">
-            <span class="poi-title">清洲天守</span>
-          </div>
-          <span class="poi-status-tag tag-special" id="poi-badge-nobunaga">📜 领主密令</span>
-        </div>
-      </div>
-
-      <!-- 2. 西洋商馆 · 南蛮黑船 (右上海湾) -->
-      <div class="scenic-landmark-node node-nanban" onclick="window.scenicWorld.interact('nanban')" title="界港南蛮船">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">⛵</div>
-          <div class="poi-text-box">
-            <span class="poi-title">界港南蛮船</span>
-          </div>
-          <span class="poi-status-tag tag-pending" id="poi-badge-nanban">⛵ 舶来奇珍</span>
-        </div>
-      </div>
-
-      <!-- 3. 鸟居神碑 · 古代言灵 (中左侧樱花与鸟居) -->
-      <div class="scenic-landmark-node node-stele" onclick="window.scenicWorld.interact('stele')" title="鸟居古神碑">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">⛩️</div>
-          <div class="poi-text-box">
-            <span class="poi-title">鸟居古神碑</span>
-          </div>
-          <span class="poi-status-tag tag-pending" id="poi-badge-stele">🔍 言灵拓片</span>
-        </div>
-      </div>
-
-      <!-- 4. 藤吉郎小宅邸 (中左侧茶亭雅居) -->
-      <div class="scenic-landmark-node node-estate" onclick="window.scenicWorld.interact('estate')" title="藤吉郎宅邸">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">🏡</div>
-          <div class="poi-text-box">
-            <span class="poi-title">藤吉郎宅邸</span>
-          </div>
-          <span class="poi-status-tag tag-solved" id="poi-badge-estate">🏡 雅居 1 件</span>
-        </div>
-      </div>
-
-      <!-- 5. 草甸秘宝箱 (左下雏菊草甸) -->
-      <div class="scenic-landmark-node node-chest" onclick="window.scenicWorld.interact('chest')" title="草甸藏金箱">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">🎁</div>
-          <div class="poi-text-box">
-            <span class="poi-title">草甸藏金箱</span>
-          </div>
-          <span class="poi-status-tag tag-pending" id="poi-badge-chest">🗝️ 听音解密</span>
-        </div>
-      </div>
-
-      <!-- 6. 萌狸「信乐」 (右侧木桥河畔) -->
-      <div class="scenic-landmark-node node-spirit" onclick="window.scenicWorld.interact('spirit')" title="萌狸信乐">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">🍃</div>
-          <div class="poi-text-box">
-            <span class="poi-title">萌狸「信乐」</span>
-          </div>
-          <span class="poi-status-tag tag-pending" id="poi-badge-spirit">🐾 树洞灵兽</span>
-        </div>
-      </div>
-
-      <!-- 7. 羊皮纸藏宝图 (右下青石路与石灯笼) -->
-      <div class="scenic-landmark-node node-treasure" onclick="window.scenicWorld.interact('clues')" title="寻宝线索囊">
-        <div class="landmark-pulse-ring"></div>
-        <div class="landmark-pin-card">
-          <div class="poi-icon-box">🗺️</div>
-          <div class="poi-text-box">
-            <span class="poi-title">寻宝线索囊</span>
-          </div>
-          <span class="poi-status-tag tag-pending" id="poi-badge-treasure">🗺️ 羊皮纸卷</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 底部漫游指引与胜利封赏横幅 -->
-    <div class="scenic-footer-prompt" id="scenic-footer-prompt">
-      <span class="prompt-icon">🌸</span>
-      <span class="prompt-text"><strong>晴和漫游</strong>：轻触名胜地标开启听音探秘 [ 0 / 3 完成 ]</span>
-    </div>
-  </div>
-
-  <!-- 宏观大世界：日本列岛行军大地图 (Big World) -->
-  <div id="scene-overworld" class="scene-overworld hidden">
-    <header class="overworld-hud">
-      <div class="ow-hud-left">
-        <span class="ow-badge"><img src="assets/ui/seal_taikou.png" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;"> 战国日本列岛行军大地图</span>
-        <span class="ow-rank" id="ow-rank-text">足轻组头</span>
-      </div>
-      <div class="ow-hud-right">
-        <span class="ow-gold"><img src="assets/ui/coin_koban.png" class="koban-icon" alt="贯"> <strong id="ow-gold-text">100</strong> 贯</span>
-        <button class="btn btn-primary btn-sm" onclick="window.taikouTown.enterTown('kiyosu')">🏯 进清洲城</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.showHomeScreen()">🏠 返回大本营</button>
-      </div>
-    </header>
-
-    <div class="overworld-canvas-wrap">
-      <canvas id="overworld-canvas"></canvas>
-    </div>
-
-    <div id="overworld-prompt" class="overworld-prompt">
-      <span>🗺️ 在日本大地图漫游，用 <strong>WASD</strong> 或 <strong>点击城市</strong> 奔袭行军</span>
-    </div>
-  </div>
-
-  <!-- 微观小世界：城下町大街与特定场所建筑 (Small World) -->
-  <div id="scene-town" class="scene-town hidden">
-    <header class="town-hud">
-      <div class="town-hud-left">
-        <span class="town-badge" id="town-title-text">尾张 · 清洲城下町</span>
-        <span class="town-rank" id="town-rank-text">足轻组头</span>
-        <span class="town-hearts" id="town-hearts-text">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-          <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-        </span>
-      </div>
-      <div class="town-hud-right">
-        <span class="town-gold"><img src="assets/ui/coin_koban.png" class="koban-icon" alt="贯"> <strong id="town-gold-text">100</strong> 贯</span>
-        <button class="btn btn-primary btn-sm" onclick="window.overworld.show()">🗺️ 出城·大地图</button>
-        <button class="btn btn-danger btn-sm" onclick="window.taikouTown.marchToDungeon()">⚔️ 出征战役</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.ui.showHomeScreen()">🏠 返回大本营</button>
-      </div>
-    </header>
-
-    <div class="town-stage-wrap">
-      <!-- 城下町各建筑地标 -->
-      <div class="town-building-node b-keep" onclick="window.taikouTown.interactWithBuilding('keep')">
-        <img src="assets/town/building_keep.png" class="b-icon-img" alt="清洲天守阁">
-        <div class="b-label">清洲天守阁</div>
-      </div>
-
-      <div class="town-building-node b-tea" onclick="window.taikouTown.interactWithBuilding('tea')">
-        <img src="assets/town/building_tea.png" class="b-icon-img" alt="宗休茶室">
-        <div class="b-label">宗休茶室</div>
-      </div>
-
-      <div class="town-building-node b-med" onclick="window.taikouTown.interactWithBuilding('med')">
-        <img src="assets/town/building_med.png" class="b-icon-img" alt="南蛮药庐">
-        <div class="b-label">南蛮药庐</div>
-      </div>
-
-      <div class="town-building-node b-residence" onclick="window.taikouTown.interactWithBuilding('residence')">
-        <img src="assets/town/building_residence.png" class="b-icon-img" alt="武家大宅">
-        <div class="b-label">武家大宅</div>
-      </div>
-
-      <div class="town-building-node b-dojo" onclick="window.taikouTown.interactWithBuilding('dojo')">
-        <img src="assets/town/building_dojo.png" class="b-icon-img" alt="演武道场">
-        <div class="b-label">演武道场</div>
-      </div>
-
-      <div class="town-building-node b-shop" onclick="window.taikouTown.interactWithBuilding('shop')">
-        <img src="assets/town/building_shop.png" class="b-icon-img" alt="界港南蛮商馆">
-        <div class="b-label">界港南蛮商馆</div>
-      </div>
-
-      <div class="town-building-node b-gate" onclick="window.taikouTown.interactWithBuilding('gate')">
-        <img src="assets/town/building_gate.png" class="b-icon-img" alt="出阵大手门">
-        <div class="b-label">出阵大手门</div>
-      </div>
-
-      <!-- 藤吉郎人物精灵 -->
-      <div id="town-hero-figure" class="town-hero-figure">
-        <img src="assets/characters/tokichiro.png" class="town-hero-img" alt="藤吉郎">
-      </div>
-    </div>
-
-    <div id="town-action-prompt" class="town-action-prompt">
-      <span>🏮 漫步清洲城下町，走近建筑即可入内修行互动</span>
-    </div>
-  </div>
-
-  <!-- 游戏前端主页：战国大本营 (Game Home Screen) -->
-  <div id="home-screen" class="home-screen">
-    <!-- 飘落樱花动效容器 -->
-    <div class="sakura-container" id="home-sakura-container"></div>
-
-    <div class="home-content">
-      <!-- 游戏主标题 -->
-      <div class="home-header">
-        <div class="home-badge">🏯 战国大本营 <span style="opacity:0.8; font-size:11px; margin-left:6px; background:rgba(255,255,255,0.18); padding:1px 6px; border-radius:10px;">v42</span><span class="save-status-indicator" style="font-size:11px; margin-left:8px; opacity:0.85; color:#6ee7b7;">💾 自动存档中</span></div>
-        <h1 class="home-title">太阁英语立志传 <img src="assets/ui/seal_taikou.png" class="title-seal" alt="印"></h1>
-        <div class="home-header-tools">
-          <button class="btn-home-fullscreen btn-home-hall" id="btn-home-hall" onclick="window.ui.openAchievementsModal()" title="天下布武大名殿堂与传世信物博览">🏆 殿堂</button>
-          <button class="btn-home-fullscreen btn-theme-toggle" id="btn-theme-toggle" onclick="window.ui.toggleTheme()" title="切换素雅和纸 / 玄漆金箔主题">🌓 主题</button>
-          <button class="btn-home-fullscreen btn-home-pwa" id="btn-home-pwa" onclick="window.ui.triggerPWAInstall()" title="添加到手机/iPad主屏幕，像App一样全屏离线游玩">📱 安装App</button>
-          <button class="btn-home-fullscreen" onclick="window.audioEngine.testAudio()" title="测试并激活音频发音">🔊 试音</button>
-          <button class="btn-home-fullscreen" onclick="window.ui.toggleFullscreen()" title="切换全屏">⛶ 全屏</button>
-        </div>
-      </div>
-
-      <!-- 角色军机名牌档案卡 -->
-      <div class="home-hero-card">
-        <div class="home-hero-visual">
-          <div class="home-hero-avatar">
-            <img src="assets/portraits/tokichiro.jpg" alt="木下藤吉郎">
-          </div>
-        </div>
-        <div class="home-hero-details">
-          <div class="home-hero-name-row">
-            <span class="home-hero-name">木下藤吉郎</span>
-            <span class="home-hero-rank" id="home-rank-badge">🔰 足轻组头</span>
-          </div>
-          <div class="home-hero-stats-row">
-            <span class="home-stat-chip"><img src="assets/ui/coin_koban.png" class="koban-icon" alt="贯"> <strong id="home-gold-val">100</strong> 贯</span>
-            <span class="home-stat-chip" id="home-hearts-val">
-              <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-              <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-              <img src="assets/ui/magatama_green.png" class="magatama-bead" alt="命">
-            </span>
-            <span class="home-stat-chip">🕯️ 出勤 <strong id="home-streak-val">1</strong> 天</span>
-          </div>
-          <div class="home-hero-progress-chip" id="home-progress-text">
-            🚩 当前主命：第 1 关 · 【Unit 1: 结识新朋友】
-          </div>
-        </div>
-      </div>
-
-      <!-- 战役勋绩看板 (极简无冗余设计) -->
-      <div class="home-mission-card" id="home-mission-card">
-        <div class="mission-stat-grid">
-          <div class="mission-stat-cell">
-            <span class="stat-lbl">武勋</span>
-            <span class="stat-val" style="color:#b91c1c;" id="home-sub-merit">⭐ 45</span>
-          </div>
-          <div class="mission-stat-cell">
-            <span class="stat-lbl">词汇</span>
-            <span class="stat-val" style="color:#0284c7;" id="home-sub-vocab">📖 12</span>
-          </div>
-          <div class="mission-stat-cell">
-            <span class="stat-lbl">官位</span>
-            <span class="stat-val" style="color:#15803d;" id="home-sub-rank">🔰 足轻组头</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 核心行动主按钮 -->
-      <div class="home-actions">
-        <button class="btn-home-start" onclick="window.ui.startAdventure()">
-          <span class="start-icon">🎴</span>
-          <span class="start-main-text" id="home-start-btn-title">🎴 出征 · 第 1 关</span>
+      <section class="home-actions">
+        <button class="btn-cta-primary" onclick="window.rushApp.startLearn(false)">
+          出征学新词
         </button>
-
-        <button class="btn-home-card-battle" onclick="window.siegeBattle.startSiege((window.progressManager ? Math.floor(window.progressManager.getCurrentIndex() / 3) + 1 : 1))" title="演武复习">
-          <span class="start-icon">📜</span>
-          <span class="start-main-text">📜 演武复习</span>
+        <button class="btn-cta-secondary" onclick="window.rushApp.startReview()">
+          <span>温故斩旧怪</span>
+          <span class="due-badge num" id="home-due-badge">暂无到期</span>
         </button>
-
-        <!-- 次级功能卡片网格 (战国雕花木牌札) -->
-        <div class="home-nav-grid" id="home-nav-grid">
-          <button class="home-nav-btn" id="btn-nav-estate" data-feature="estate" onclick="window.ui.handleNavFeatureClick('estate', () => window.ui.openEstateModal())">
-            <span class="home-nav-icon">🏡</span>
-            <span class="home-nav-label">宅邸</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-clues" data-feature="clues" onclick="window.ui.handleNavFeatureClick('clues', () => window.ui.openTreasureClueModal())">
-            <span class="home-nav-icon">🗺️</span>
-            <span class="home-nav-label">寻宝</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-theater" data-feature="theater" onclick="window.ui.handleNavFeatureClick('theater', () => window.ui.openTheaterModal())">
-            <span class="home-nav-icon">⚔️</span>
-            <span class="home-nav-label">战役</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-lexicon" data-feature="lexicon" onclick="window.ui.handleNavFeatureClick('lexicon', () => window.ui.openLexiconModal())">
-            <span class="home-nav-icon">📜</span>
-            <span class="home-nav-label">图鉴</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-hyojo" data-feature="hyojo" onclick="window.ui.handleNavFeatureClick('hyojo', () => window.questSystem.openHyojoModal())">
-            <span class="home-nav-icon">🏯</span>
-            <span class="home-nav-label">评定</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-cards" data-feature="cards" onclick="window.cardBattle.openDeckViewerModal()" title="查看并倾听我的战术卡组">
-            <span class="home-nav-icon">🎴</span>
-            <span class="home-nav-label">卡组</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-overworld" data-feature="overworld" onclick="window.ui.handleNavFeatureClick('overworld', () => window.overworld.show())">
-            <span class="home-nav-icon">🗺️</span>
-            <span class="home-nav-label">舆图</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-town" data-feature="town" onclick="window.ui.handleNavFeatureClick('town', () => window.taikouTown.enterTown('kiyosu'))">
-            <span class="home-nav-icon">🏮</span>
-            <span class="home-nav-label">町市</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-officer" data-feature="officer" onclick="window.ui.handleNavFeatureClick('officer', () => window.officerSystem.openResidenceModal('hidenaga'))">
-            <span class="home-nav-icon">📜</span>
-            <span class="home-nav-label">武将</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-trade" data-feature="trade" onclick="window.ui.handleNavFeatureClick('trade', () => window.nanbanTrade.openTradeModal('kiyosu'))">
-            <span class="home-nav-icon">🚢</span>
-            <span class="home-nav-label">商行</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-chapters" data-feature="chapters" onclick="window.ui.handleNavFeatureClick('chapters', () => window.ui.openChaptersModal())">
-            <span class="home-nav-icon">🏯</span>
-            <span class="home-nav-label">关卡</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-honor" onclick="if(window.honorScroll) window.honorScroll.showCertificateModal()">
-            <span class="home-nav-icon">📜</span>
-            <span class="home-nav-label">感状</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-rest" onclick="if(window.honorScroll) window.honorScroll.triggerEyeRestForTesting()">
-            <span class="home-nav-icon">🍵</span>
-            <span class="home-nav-label">茶室</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-parent" data-feature="parent" onclick="window.ui.openParentProgressModal()">
-            <span class="parent-badge-pill">家长</span>
-            <span class="home-nav-icon">📌</span>
-            <span class="home-nav-label">学情</span>
-          </button>
-          <button class="home-nav-btn" id="btn-nav-speech" data-feature="speech" onclick="window.ui.handleNavFeatureClick('speech', () => window.ui.openSpeechEvalModal())">
-            <span class="home-nav-icon">🎙️</span>
-            <span class="home-nav-label">发音</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 1：家长专属教学进度对齐滑块与单元直达卡 -->
-  <div class="modal-overlay hidden" id="modal-parent-progress">
-    <div class="modal-container" style="max-width: 660px;">
-      <div class="modal-header">
-        <h3>📌 家长专属 · 学校教学进度对齐</h3>
-        <button class="modal-close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="progress-adjust-box">
-          <div style="font-size: 14px; color: var(--text-sub); line-height: 1.5;">
-            学校老师教到了哪个单元？点击下方单元卡或拖动滑块，一键将孩子的冒险新词对齐到学校进度：
-          </div>
-
-          <!-- 4大单元一键直达卡 -->
-          <div class="unit-quick-grid" id="unit-quick-cards">
-            <button class="unit-quick-btn active" data-start="0">
-              <span class="unit-q-tag">Unit 1</span>
-              <span class="unit-q-name">结识新朋</span>
-              <span class="unit-q-range">第 1~52 词</span>
-            </button>
-            <button class="unit-quick-btn" data-start="52">
-              <span class="unit-q-tag">Unit 2</span>
-              <span class="unit-q-name">游戏数字</span>
-              <span class="unit-q-range">第 53~100 词</span>
-            </button>
-            <button class="unit-quick-btn" data-start="100">
-              <span class="unit-q-tag">Unit 3</span>
-              <span class="unit-q-name">文具色彩</span>
-              <span class="unit-q-range">第 101~143 词</span>
-            </button>
-            <button class="unit-quick-btn" data-start="143">
-              <span class="unit-q-tag">Unit 4</span>
-              <span class="unit-q-name">亲族生业</span>
-              <span class="unit-q-range">第 144~178 词</span>
-            </button>
-          </div>
-
-          <!-- 滑块与微调控制 -->
-          <div class="slider-container">
-            <div class="stepper-row">
-              <button class="btn btn-sm btn-secondary" id="btn-step-prev-10">⏮ -10词</button>
-              <button class="btn btn-sm btn-secondary" id="btn-step-prev-1">◀ -1词</button>
-              <input type="range" class="progress-slider" id="slider-progress" min="0" max="177" value="0">
-              <button class="btn btn-sm btn-secondary" id="btn-step-next-1">+1词 ▶</button>
-              <button class="btn btn-sm btn-secondary" id="btn-step-next-10">+10词 ⏭</button>
-            </div>
-
-            <!-- 当前选中单词实时卡片 -->
-            <div class="slider-preview">
-              <div class="slider-count-tag" id="slider-count-info">第 1 词 / 全书共 178 词</div>
-              <div class="slider-word-text" id="slider-word-info">【Unit 1: 结识新朋友】: meet (遇见) 🤝</div>
+        <button class="general-entry-card" onclick="window.rushApp.openGeneralsModal()">
+          <div class="general-entry-left">
+            <img id="home-gen-thumb" src="assets/portraits/tokichiro.jpg" class="general-entry-thumb" alt="出战名将">
+            <div>
+              <div class="general-entry-title" id="home-gen-title">木下藤吉郎</div>
+              <div class="general-entry-sub" id="home-gen-sub">新阴流 · 太刀</div>
             </div>
           </div>
-
-          <button class="btn btn-primary" id="btn-save-progress" style="width:100%; padding:14px; font-size:16px;">💾 确认同步并对齐进度</button>
-
-          <!-- 每日主命限额与护眼防沉迷控制区 -->
-          <div class="parent-quota-box" id="parent-quota-box" style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1.5px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div style="flex: 1; min-width: 220px;">
-              <div style="font-weight: 800; color: #1e293b; font-size: 14px;">🛡️ 每日主命限额（每天 1 关 · 3 词 · 10 分钟）</div>
-              <div style="font-size: 13px; color: #64748b; margin-top: 2px;" id="parent-quota-desc">
-                严格防止认知过载。今日状态：<span id="parent-quota-status" style="font-weight:700; color:#15803d;">检测中...</span>
-              </div>
-            </div>
-            <button class="btn btn-secondary btn-sm" id="btn-toggle-daily-limit" onclick="window.ui.toggleParentDailyLimit()">
-              🔓 特许今日进军下一关
-            </button>
-          </div>
-
-          <!-- 家长存档保险箱 (导出/导入存档码，免疫 iPad 清理缓存) -->
-          <div class="parent-save-vault" style="margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1.5px solid #fcd34d;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <div>
-                <div style="font-weight: 800; color: #92400e; font-size: 14px;">🔐 存档保险箱（全 14 模块双备份 · 换设备/防清理）</div>
-                <div style="font-size: 12px; color: #b45309;">导出存档码保存或粘贴恢复，完整迁移词汇掌握、卡组强化、官位与金币</div>
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-secondary btn-sm" id="btn-export-save-code" onclick="window.ui.exportSaveVault()">📤 导出存档码</button>
-                <button class="btn btn-primary btn-sm" id="btn-import-save-code" onclick="window.ui.importSaveVault()">📥 导入恢复</button>
-              </div>
-            </div>
-            <textarea id="parent-save-code-input" rows="2" placeholder="点击“📤 导出存档码”生成备份，或在此粘贴 TAIKOU1:... 后点导入恢复" style="width:100%; font-size:12px; font-family:monospace; padding:6px 8px; border:1px solid #e2e8f0; border-radius:8px; resize:vertical; background:#ffffff; color:#0f172a;"></textarea>
-          </div>
-
-          <!-- 📖 新增：2024新版教材 178 词生词对照总表 -->
-          <div class="words-table-section" style="margin-top: 20px; border-top: 1px dashed var(--border-gold); padding-top: 16px;">
-            <div class="words-table-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
-              <h4 style="margin: 0; font-size: 15px; color: var(--gold-sengoku); font-weight: 800;">📖 课本照片 100% 对齐生词总表 (共 178 词)</h4>
-              <div class="unit-filter-tabs" id="parent-words-unit-tabs" style="display: flex; gap: 6px;">
-                <button class="tab-btn active" data-unit="all">全部 (178)</button>
-                <button class="tab-btn" data-unit="1">Unit 1 (52)</button>
-                <button class="tab-btn" data-unit="2">Unit 2 (48)</button>
-                <button class="tab-btn" data-unit="3">Unit 3 (43)</button>
-                <button class="tab-btn" data-unit="4">Unit 4 (35)</button>
-              </div>
-            </div>
-            <div class="words-list-scrollable" id="parent-words-list-container">
-              <!-- 动态渲染 178 个单词卡片 -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 5：战国天下布武 · 60大合战关卡与自由出征总览 -->
-  <div class="modal-overlay hidden" id="modal-chapters">
-    <div class="modal-container modal-stages-container" style="max-width: 820px; max-height: 90vh; display: flex; flex-direction: column;">
-      <div class="modal-header">
-        <h3><img src="assets/ui/seal_taikou.png" style="width:22px;height:22px;vertical-align:middle;margin-right:6px;"> 攻城关卡 · 出征一览</h3>
-        <button class="modal-close" onclick="document.getElementById('modal-chapters').classList.add('hidden')">✕</button>
-      </div>
-      <div class="modal-body" style="padding: 16px 20px; overflow-y: auto; flex: 1;">
-        <!-- 学校教学对齐当前状态与提示横幅 -->
-        <div class="stage-school-status-banner" id="stage-school-status-banner">
-          <div class="banner-main-line">
-            <span class="banner-tag">🏫 教学对齐进度</span>
-            <span id="banner-school-stage-info" style="font-size: 16px; font-weight: 800; color: #8c1f19;">当前挑战：第 1 关 · 【Unit 1: 结识新朋】</span>
-          </div>
-          <div class="banner-sub-tip">
-            💡 已通关关卡可随时出征温故，演武不影响当前教学进度。
-          </div>
-        </div>
-
-        <!-- 章节单元筛选 Tabs -->
-        <div class="stage-filter-tabs" id="stage-filter-tabs">
-          <button class="stage-tab-btn active" data-unit="all" onclick="window.ui.filterStages('all')">全天下一览 (1~60关)</button>
-          <button class="stage-tab-btn" data-unit="1" onclick="window.ui.filterStages('1')">第一章: 尾张 (1~18关)</button>
-          <button class="stage-tab-btn" data-unit="2" onclick="window.ui.filterStages('2')">第二章: 美浓 (19~34关)</button>
-          <button class="stage-tab-btn" data-unit="3" onclick="window.ui.filterStages('3')">第三章: 近江 (35~48关)</button>
-          <button class="stage-tab-btn" data-unit="4" onclick="window.ui.filterStages('4')">第四章: 界港 (49~60关)</button>
-        </div>
-
-        <!-- 60大关卡网格容器 -->
-        <div class="stages-grid-container" id="stages-grid-container"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 6：言灵演武 · 麦克风纯正美音发音评测殿 -->
-  <div class="modal-overlay hidden" id="modal-speech-eval">
-    <div class="modal-container" style="max-width: 560px;">
-      <div class="modal-header">
-        <h3><img src="assets/ui/seal_taikou.png" style="width:22px;height:22px;vertical-align:middle;margin-right:6px;"> 言灵演武 · 麦克风发音评测殿</h3>
-        <button class="modal-close" onclick="document.getElementById('modal-speech-eval').classList.add('hidden')">✕</button>
-      </div>
-      <div class="modal-body" id="speech-eval-modal-body" style="padding: 20px 24px; text-align: center;">
-        <!-- 动态注入发音评测内容 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 2：南蛮商馆 & 城下町锻冶屋 -->
-  <div class="modal-overlay hidden" id="modal-shop">
-    <div class="modal-container">
-      <div class="modal-header">
-        <h3>🏯 界港南蛮商馆 & 城下町锻冶屋</h3>
-        <button class="modal-close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div style="font-size: 15px; color: var(--gold-sengoku); font-weight: 900;">
-          当前所持军资：💰 <span id="shop-gold-display">100 贯</span>
-        </div>
-        <div class="shop-grid" id="shop-items-grid">
-          <!-- 动态生成商品卡片 -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 3：评定封赏胜利大捷 -->
-  <div class="modal-overlay hidden" id="modal-victory">
-    <div class="modal-container">
-      <button class="modal-close" onclick="window.ui.closeVictoryModal()">×</button>
-      <div class="modal-body">
-        <div class="victory-modal-content" id="victory-content">
-          <!-- 动态生成封赏令 -->
-        </div>
-        <div class="modal-footer-actions" id="victory-footer-actions">
-          <button class="btn btn-primary" id="btn-victory-claim" onclick="window.ui.claimVictoryReward()">
-            🎌 领受封赏
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 4：自然拼读拆解卷轴 -->
-  <div class="modal-overlay hidden" id="modal-teaching-scroll">
-    <div class="teaching-scroll-container">
-      <div class="teaching-scroll-header">
-        <div class="scroll-stamp">织田家秘传</div>
-        <h3 id="teach-word-title">📖 拼读拆解</h3>
-      </div>
-      <div class="teaching-scroll-body">
-        <div class="teach-word-badge" id="teach-word-en">MEET</div>
-        <div class="teach-phonics-row" id="teach-phonics-chunks">
-          <!-- 动态注入自然拼读音节卡片 -->
-        </div>
-        <div class="teach-meaning" id="teach-word-cn">🤝 遇见 / 相识</div>
-        <div class="teach-tip-box" id="teach-mnemonic">
-          💡 <strong>拼读点拨：</strong>双写元音字母组合 <strong>ee</strong> 读作长元音 <strong>/i:/</strong>
-        </div>
-        <div class="teach-audio-row">
-          <button class="btn btn-secondary" id="btn-teach-speak" onclick="if(window.gameEngine && window.gameEngine.teachingWord) window.audioEngine.speak(window.gameEngine.teachingWord.en)">
-            🔊 点击听原音跟读
-          </button>
-        </div>
-      </div>
-      <div class="modal-footer-actions">
-        <button class="btn btn-primary" id="btn-start-blind-spell" onclick="window.gameEngine.startBlindRetest()">
-          ⚡ 开始拼写
+          <span class="general-entry-right num" id="home-gen-count">切换名将 1/3</span>
         </button>
+      </section>
+    </div>
+  </section>
+
+  <!-- 画面二：2.5D 和风疾行斩怪舞台 -->
+  <section id="screen-battle" class="screen-battle hidden">
+    <header class="battle-hud">
+      <div class="hud-group">
+        <img src="assets/ui/sengoku_crest_3d.webp" class="hud-crest" alt="织田朱印">
+        <span class="hud-pill is-hp num" id="hud-hp">❤️ 5/5</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill is-combo num" id="hud-combo">连斩 x0</span>
+        <span class="hud-pill is-progress num" id="hud-progress">1/6</span>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn" id="btn-battle-speed" onclick="window.rushApp.cycleSpeed()">1.0x 原速</button>
+        <button class="hud-btn" onclick="window.rushApp.retreatToHome()">撤军</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="rush-canvas"></canvas>
+      <div class="boss-shield-bar hidden" id="boss-shield-bar">
+        <span>天守大将护盾</span>
+        <div class="shield-pips" id="boss-shield-pips"></div>
+      </div>
+      <div class="stage-progress-track">
+        <div class="stage-progress-fill" id="stage-progress-fill"></div>
       </div>
     </div>
-  </div>
 
-  <!-- 弹窗 5：演武场宝箱 · 听音辨词挑战 -->
-  <div class="modal-overlay hidden" id="modal-chest-listen">
-    <div class="modal-container" style="max-width: 480px;">
-      <button class="modal-close" onclick="window.ui.closeChestListenModal()">×</button>
-      <div class="modal-body">
-        <div class="chest-listen-box">
-          <h3 class="chest-listen-title">📦 黄金宝匣 · 听音辨词</h3>
-          <p class="chest-listen-tip">点击铜铃听原音，选出正确释义开箱！</p>
-          <div class="chest-audio-trigger" id="chest-audio-btn" onclick="window.ui.playChestWordAudio()">
-            🔊
-          </div>
-          <div class="chest-options-grid" id="chest-options-container">
-            <!-- 动态生成 3 个选项卡 -->
-          </div>
-        </div>
+    <footer class="command-dock">
+      <div class="prompt-card" id="prompt-card" onclick="window.rushApp.handlePromptClick()">
+        <span class="prompt-tag" id="prompt-tag">单词斩击</span>
+        <span class="prompt-audio-pill">🔊 点读</span>
+        <div class="prompt-main" id="prompt-main">meet</div>
+        <div class="prompt-sub" id="prompt-sub">/miːt/</div>
+        <div class="prompt-timer"><div class="prompt-timer-fill" id="prompt-timer-fill"></div></div>
       </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 6：南蛮商馆 · 掌柜辨词砍价对决 -->
-  <div class="modal-overlay hidden" id="modal-bargain">
-    <div class="modal-container" style="max-width: 520px;">
-      <button class="modal-close" onclick="window.ui.closeBargainModal()">×</button>
-      <div class="modal-body" style="padding: 24px 20px;">
-        <div class="bargain-box" id="bargain-box-content">
-          <!-- 动态注入掌柜对话、原价/半价对比、英文题目与选项 -->
-        </div>
+      <div class="options-grid" id="options-grid">
+        <button class="option-btn" data-idx="0"><span class="option-key">1</span><span class="option-text"></span></button>
+        <button class="option-btn" data-idx="1"><span class="option-key">2</span><span class="option-text"></span></button>
+        <button class="option-btn" data-idx="2"><span class="option-key">3</span><span class="option-text"></span></button>
+        <button class="option-btn" data-idx="3"><span class="option-key">4</span><span class="option-text"></span></button>
       </div>
-    </div>
-  </div>
+    </footer>
+  </section>
 
-  <!-- 弹窗 7：战国城防 · 暗号石锁机关 -->
-  <div class="modal-overlay hidden" id="modal-gate-passphrase">
-    <div class="modal-container" style="max-width: 500px;">
-      <button class="modal-close" onclick="window.ui.closeGateModal()">×</button>
-      <div class="modal-body" style="padding: 24px 20px;">
-        <div class="gate-box" id="gate-box-content">
-          <!-- 动态注入城门暗号题目与选项 -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8：织田信长天下布武密牒 · 南蛮暗号探案手账 (方向4) -->
-  <div class="modal-overlay hidden" id="modal-nobunaga-scroll">
-    <div class="modal-container scroll-container" style="max-width: 600px;">
-      <button class="modal-close" onclick="window.ui.closeNobunagaModal()">×</button>
-      <div class="scroll-content" id="nobunaga-scroll-content">
-        <!-- 动态注入信长朱印密旨与探案任务手账 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8B：鸟居古神碑 · 言灵暗语拓片破译 (方向2 塞尔达式环境解谜) -->
-  <div class="modal-overlay hidden" id="modal-stele-cipher">
-    <div class="modal-container stele-container">
-      <button class="modal-close" onclick="window.ui.closeSteleModal()">×</button>
-      <div class="stele-content" id="stele-cipher-content">
-        <!-- 动态注入古碑拓片解谜 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8C：南蛮商馆 · 西洋洋商奇珍洽购谈判 (方向4 南蛮贸易) -->
-  <div class="modal-overlay hidden" id="modal-nanban-trade">
-    <div class="modal-container trade-container">
-      <button class="modal-close" onclick="window.ui.closeNanbanTradeModal()">×</button>
-      <div class="trade-content" id="nanban-trade-content">
-        <!-- 动态注入南蛮商船对话与贸易谈判 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8D：西洋密宝箱 · 听音辨宝寻宝开箱 -->
-  <div class="modal-overlay hidden" id="modal-treasure-chest">
-    <div class="modal-container chest-container">
-      <button class="modal-close" onclick="window.ui.closeChestModal()">×</button>
-      <div class="chest-content" id="treasure-chest-content">
-        <!-- 动态注入宝箱寻宝挑战 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗 8E：森林生灵奇遇 · 萌狸「信乐」对话 -->
-  <div class="modal-overlay hidden" id="modal-friendly-spirit">
-    <div class="modal-container spirit-container">
-      <button class="modal-close" onclick="window.ui.closeSpiritModal()">×</button>
-      <div class="spirit-content" id="friendly-spirit-content">
-        <!-- 动态注入萌狸奇遇 -->
-      </div>
-    </div>
-  </div>
-
-  
-  <!-- 弹窗 9：宗休茶室 · 茶道翻牌 -->
-  <div class="modal-overlay hidden" id="modal-tea-ceremony">
-    <div class="modal-container" style="max-width: 580px;">
+  <!-- 弹窗：热身词句卡 -->
+  <div id="modal-warmup" class="modal-overlay hidden">
+    <div class="modal-card">
       <div class="modal-header">
-        <h3>🍵 宗休茶室</h3>
-        <button class="modal-close" onclick="window.teaMinigame.close()">✕</button>
-      </div>
-      <div class="modal-body" style="padding: 16px;">
-        <!-- 家臣茶会与领地进贡席位条 -->
-        <div id="tea-companion-banquet-bar"></div>
-
-        <div class="tea-info-bar">
-          <span id="tea-status-msg">🍵 匹配词义</span>
-          <span class="tea-count-badge">已参透: <strong id="tea-pairs-count">0 / 3</strong></span>
+        <div>
+          <h2 class="modal-title">军机点卯 · 热身词句</h2>
+          <div class="modal-sub num" id="warmup-counter">热身 1 / 9</div>
         </div>
-        <div class="tea-board" id="tea-board"></div>
+        <button class="modal-close" onclick="window.rushApp.beginCombatWave()">跳过</button>
+      </div>
+      <div class="warmup-card" id="warmup-card">
+        <span class="warmup-kind-tag" id="warmup-kind">本关新词</span>
+        <div class="warmup-en" id="warmup-en">meet</div>
+        <div class="warmup-ipa" id="warmup-ipa">/miːt/</div>
+        <div class="warmup-cn" id="warmup-cn">遇见</div>
+        <div class="warmup-sent" id="warmup-sent" onclick="window.rushApp.speakWarmupExtra()">🔊 Nice to meet you!</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="window.rushApp.speakWarmup()">重听发音</button>
+        <button class="btn-solid" id="btn-warmup-next" onclick="window.rushApp.nextWarmup()">下一条</button>
       </div>
     </div>
   </div>
 
-  <!-- 弹窗 10：南蛮药庐 · 研药炼丸 -->
-  <div class="modal-overlay hidden" id="modal-medicine-game">
-    <div class="modal-container" style="max-width: 520px;">
+  <!-- 弹窗：切换出战名将 -->
+  <div id="modal-generals" class="modal-overlay hidden">
+    <div class="modal-card">
       <div class="modal-header">
-        <h3>🌿 药庐调药</h3>
-        <button class="modal-close" onclick="window.medicineMinigame.close()">✕</button>
+        <div>
+          <h2 class="modal-title">出战名将名册</h2>
+          <div class="modal-sub num" id="generals-gold-text">当前军资：100 贯</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-generals')">✕</button>
       </div>
-      <div class="modal-body" style="padding: 16px; text-align: center;">
-        <div id="med-target-prompt" class="med-prompt-banner">
-          正在调剂灵药...
-        </div>
-        <div id="med-recipe-slots" class="med-recipe-slots"></div>
-        <div class="med-canvas-wrap">
-          <canvas id="medicine-canvas" width="460" height="340"></canvas>
-        </div>
-        <div class="med-touch-hint">
-          <span>💡 拖动或按 <strong>◀ ▶</strong> 接取药草</span>
-        </div>
-      </div>
+      <div class="generals-list" id="generals-list"></div>
     </div>
   </div>
 
-  <!-- 弹窗 11：清洲天守阁 · 谒见信长 -->
-  <div class="modal-overlay hidden" id="modal-keep-dialog">
-    <div class="modal-container" style="max-width: 580px;">
+  <!-- 弹窗：战后一屏结算 -->
+  <div id="modal-summary" class="modal-overlay hidden">
+    <div class="modal-card">
       <div class="modal-header">
-        <h3>🏯 天守阁谒见</h3>
-        <button class="modal-close" onclick="document.getElementById('modal-keep-dialog').classList.add('hidden')">✕</button>
-      </div>
-      <div class="modal-body" id="keep-dialog-body" style="padding: 20px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗 12：城下町大手门 · 行军出阵 -->
-  <div class="modal-overlay hidden" id="modal-town-gate">
-    <div class="modal-container" style="max-width: 480px;">
-      <div class="modal-header">
-        <h3>🚪 出阵大手门 · 行军出阵</h3>
-        <button class="modal-close" onclick="document.getElementById('modal-town-gate').classList.add('hidden')">✕</button>
-      </div>
-      <div class="modal-body" style="padding: 24px 20px; text-align: center;">
-        <p style="font-size:15px;color:var(--text-sub);margin-bottom:20px;">
-          守门足轻躬身行礼：“藤吉郎少侠！您欲前往何方？”
-        </p>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <button class="btn btn-primary btn-lg" onclick="window.taikouTown.leaveToOverworld()">
-            🗺️ 出城走向【战国日本大世界】（周游列国）
-          </button>
-          <button class="btn btn-danger btn-lg" onclick="window.taikouTown.marchToDungeon()">
-            ⚔️ 出征前线【战役地牢副本】（斩妖破敌）
-          </button>
+        <div>
+          <h2 class="modal-title" id="summary-title">战役大捷 · 评级「甲」</h2>
+          <div class="modal-sub" id="summary-sub">本关单词与大将问答全部通过</div>
         </div>
       </div>
+      <div class="rank-up-banner hidden" id="summary-rank-up"></div>
+      <div class="summary-stats num">
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-gold">+60 贯</div>
+          <div class="stat-lbl">金判赏赐</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-merit">+50</div>
+          <div class="stat-lbl">获得武勋</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="stat-combo">x0</div>
+          <div class="stat-lbl">最高连斩</div>
+        </div>
+      </div>
+      <div id="summary-missed-section">
+        <div class="modal-sub" style="margin-bottom:6px;">本局错词与错句回顾</div>
+        <div class="missed-list" id="summary-missed-list"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="window.rushApp.retreatToHome()">回大本营</button>
+        <button class="btn-solid" onclick="window.rushApp.nextStageFromSummary()">下一关</button>
+      </div>
     </div>
   </div>
 
-  <!-- 弹窗：秘境寻宝 -->
-  <div class="modal-overlay hidden" id="modal-treasure-hunt">
-    <div class="modal-container" style="max-width: 580px;">
-      <button class="modal-close" onclick="window.ui.closeTreasureHuntModal()">✕</button>
-      <div class="modal-body" id="treasure-hunt-content" style="padding: 16px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：寻宝线索 -->
-  <div class="modal-overlay hidden" id="modal-treasure-clues">
-    <div class="modal-container" style="max-width: 540px;">
-      <button class="modal-close" onclick="window.ui.closeTreasureClueModal()">✕</button>
-      <div class="modal-body" id="treasure-clues-content" style="padding: 20px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：宅邸建设 -->
-  <div class="modal-overlay hidden" id="modal-tokichiro-estate">
-    <div class="modal-container" style="max-width: 720px;">
-      <button class="modal-close" onclick="window.ui.closeEstateModal()">✕</button>
-      <div class="modal-body" id="estate-modal-content" style="padding: 20px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：战役 -->
-  <div class="modal-overlay hidden" id="modal-taikou-theater">
-    <div class="modal-container" style="max-width: 780px;">
-      <button class="modal-close" onclick="window.ui.closeTheaterModal()">✕</button>
-      <div class="modal-body" id="theater-modal-content" style="padding: 16px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：词汇图鉴 -->
-  <div class="modal-overlay hidden" id="modal-lexicon-scrolls">
-    <div class="modal-container" style="max-width: 760px;">
-      <button class="modal-close" onclick="window.ui.closeLexiconModal()">✕</button>
-      <div class="modal-body" id="lexicon-modal-content" style="padding: 20px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：口语跟读评测 -->
-  <div class="modal-overlay hidden" id="modal-voice-chant">
-    <div class="modal-container" style="max-width: 520px;">
-      <button class="modal-close" onclick="window.ui.closeVoiceChantModal()">✕</button>
-      <div class="modal-body" id="voice-chant-content" style="padding: 20px; text-align: center;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：歇息护眼 -->
-  <div class="modal-overlay hidden" id="modal-nobunaga-rest">
-    <div class="modal-container" style="max-width: 540px;">
-      <div class="modal-body" id="nobunaga-rest-content" style="padding: 20px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：立志军功状 -->
-  <div class="modal-overlay hidden" id="modal-honor-scroll">
-    <div class="modal-container" style="max-width: 480px;">
-      <button class="modal-close" onclick="window.honorScroll.closeCertificateModal()">✕</button>
-      <div class="modal-body" id="honor-scroll-content" style="padding: 16px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：今日大捷休整面板 -->
-  <div class="modal-overlay hidden" id="modal-today-finished">
-    <div class="modal-container" style="max-width: 560px;">
-      <button class="modal-close" onclick="window.ui.closeTodayFinishedModal()">✕</button>
-      <div class="modal-body" id="today-finished-content" style="padding: 18px;"></div>
-    </div>
-  </div>
-
-  <!-- 弹窗：天下布武大名殿堂与传世信物博览 (Hall of Achievements & Relics) -->
-  <div class="modal-overlay hidden" id="modal-achievements">
-    <div class="modal-container achievements-modal" style="max-width: 720px;">
-      <button class="modal-close" onclick="window.ui.closeAchievementsModal()">✕</button>
+  <!-- 弹窗：家长精简 4 件套 -->
+  <div id="modal-parent" class="modal-overlay hidden">
+    <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">🏆 大名殿堂</h3>
+        <div>
+          <h2 class="modal-title">家长设置</h2>
+          <div class="modal-sub">教材进度、已掌握跳过、护眼限额、存档备份</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-parent')">✕</button>
       </div>
-      <div class="modal-body achievements-modal-body" id="achievements-modal-content">
-        <!-- 动态渲染信物陈列、里程碑勋章与言灵总成 -->
-      </div>
-    </div>
-  </div>
 
-  <!-- 弹窗：PWA 离线运行与添加到手机/iPad主屏幕指引 -->
-  <div class="modal-overlay hidden" id="modal-pwa-guide">
-    <div class="modal-container pwa-guide-modal" style="max-width: 480px;">
-      <button class="modal-close" onclick="window.ui.closePWAGuideModal()">✕</button>
-      <div class="modal-header">
-        <h3 class="modal-title">📱 添加到手机 / iPad 桌面</h3>
+      <div class="parent-tabs">
+        <button class="parent-tab is-active" data-tab="progress">进度对齐</button>
+        <button class="parent-tab" data-tab="mastered">已掌握</button>
+        <button class="parent-tab" data-tab="limit">护眼限额</button>
+        <button class="parent-tab" data-tab="save">存档码</button>
       </div>
-      <div class="modal-body pwa-guide-body">
-        <div class="pwa-guide-badge">
-          <img src="assets/icons/icon-192.png" class="pwa-app-icon" alt="太阁英语">
-          <div class="pwa-app-info">
-            <div class="pwa-app-name">太阁立志传 · 英语战国志</div>
-            <div class="pwa-app-desc">支持离线单机运行 · 纯净全屏无地址栏遮挡</div>
+
+      <div class="parent-pane" id="parent-pane-progress">
+        <div class="parent-box">
+          <div class="parent-label">选择书册</div>
+          <select id="parent-book-select" class="parent-select"></select>
+          <div class="parent-label" style="margin-top:4px;">快捷切换单元</div>
+          <div class="unit-chips" id="parent-unit-chips"></div>
+          <div class="parent-label" style="margin-top:4px;">微调当前词条</div>
+          <input type="range" id="parent-cursor-slider" class="parent-slider" min="0" max="177" value="0">
+          <div class="modal-sub num" id="parent-slider-preview">第 1 / 178 词</div>
+        </div>
+        <button class="btn-solid" onclick="window.rushApp.applyParentCursor()">确认对齐进度</button>
+      </div>
+
+      <div class="parent-pane hidden" id="parent-pane-mastered">
+        <div class="unit-chips" id="parent-master-units"></div>
+        <div class="parent-words-list" id="parent-words-list"></div>
+      </div>
+
+      <div class="parent-pane hidden" id="parent-pane-limit">
+        <div class="parent-box">
+          <div class="parent-label">每日护眼限额（默认每日 2 关）</div>
+          <div class="modal-sub" id="parent-limit-status">已关闭</div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button class="btn-outline" id="btn-toggle-limit" onclick="window.rushApp.toggleDailyLimit()">开启限额</button>
+            <button class="btn-solid" id="btn-override-today" onclick="window.rushApp.toggleDailyOverride()">特许今日多玩</button>
           </div>
         </div>
+      </div>
 
-        <div class="pwa-steps-list" id="pwa-steps-ios">
-          <div class="pwa-step-item">
-            <span class="pwa-step-num">1</span>
-            <div class="pwa-step-content">
-              <strong>点击 Safari 分享按钮</strong>
-              <p>在手机或 iPad 屏幕底部（或顶部）点击 <span class="share-icon-pill">⎙ / ⬆️ 分享</span> 图标</p>
-            </div>
+      <div class="parent-pane hidden" id="parent-pane-save">
+        <div class="parent-box">
+          <div class="parent-label">一键存档码导出 / 导入（换设备不丢进度）</div>
+          <textarea id="parent-save-textarea" class="parent-textarea" rows="3" placeholder="点击下方导出生成备份，或粘贴 TAIKOU1:... 后导入恢复"></textarea>
+          <div class="btn-row">
+            <button class="btn-outline" onclick="window.rushApp.exportSaveVault()">导出并复制</button>
+            <button class="btn-solid" onclick="window.rushApp.importSaveVault()">导入恢复</button>
           </div>
-          <div class="pwa-step-item">
-            <span class="pwa-step-num">2</span>
-            <div class="pwa-step-content">
-              <strong>选择【添加到主屏幕】</strong>
-              <p>在弹出的菜单中向下轻滑，点击 <span class="share-icon-pill">➕ 添加到主屏幕 (Add to Home Screen)</span></p>
-            </div>
-          </div>
-          <div class="pwa-step-item">
-            <span class="pwa-step-num">3</span>
-            <div class="pwa-step-content">
-              <strong>点击右上角【添加】</strong>
-              <p>之后即可在桌面直接点开图标，体验像原生 App 一样的全屏沉浸游戏体验！</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="pwa-modal-footer">
-          <button class="btn btn-primary" style="width: 100%;" onclick="window.ui.closePWAGuideModal()">我知道了，开始游戏！</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- PWA Service Worker 注册与安装捕获 -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js')
-          .then((reg) => {
-            console.log('[PWA] Service Worker 注册成功:', reg.scope);
-          })
-          .catch((err) => {
-            console.warn('[PWA] Service Worker 注册跳过:', err);
-          });
+        navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
-
-    // PWA Chrome/Android 原生安装事件捕获
-    window.deferredPWAInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      window.deferredPWAInstallPrompt = e;
-      console.log('[PWA] 捕获到桌面安装事件 beforeinstallprompt');
-    });
   </script>
 
-    <!-- 脚本模块按依赖加载 -->
-  <script src="js/words-data.js?v=42"></script>
-  <script src="js/phonics.js?v=42"></script>
-  <script src="js/progress.js?v=42"></script>
-  <script src="js/speech.js?v=42"></script>
-  <script src="js/skill-cards.js?v=42"></script>
-  <script src="js/quest-system.js?v=42"></script>
-  <script src="js/officer-system.js?v=42"></script>
-  <script src="js/nanban-trade.js?v=42"></script>
-  <script src="js/minigame-dojo.js?v=42"></script>
-  <script src="js/minigame-temple.js?v=42"></script>
-  <script src="js/hero.js?v=42"></script>
-  <script src="js/game-characters.js?v=42"></script>
-  <script src="js/treasure-hunt.js?v=42"></script>
-  <script src="js/tokichiro-estate.js?v=42"></script>
-  <script src="js/taikou-theater.js?v=42"></script>
-  <script src="js/lexicon-scrolls.js?v=42"></script>
-  <script src="js/game-map.js?v=42"></script>
-  <script src="js/minigame-tea.js?v=42"></script>
-  <script src="js/minigame-medicine.js?v=42"></script>
-  <script src="js/taikou-town.js?v=42"></script>
-  <script src="js/overworld.js?v=42"></script>
-  <script src="js/game-engine.js?v=42"></script>
-  <script src="js/scenic-world.js?v=42"></script>
-  <script src="js/siege-battle.js?v=42"></script>
-  <script src="js/card-battle.js?v=42"></script>
-  <script src="js/auto-save.js?v=42"></script>
-  <script src="js/honor-scroll.js?v=42"></script>
-  <script src="js/ui.js?v=42"></script>
-  <script src="js/app.js?v=42"></script>
+  <script src="js/words-data.js?v=45"></script>
+  <script src="js/speech.js?v=45"></script>
+  <script src="js/curriculum-data.js?v=45"></script>
+  <script src="js/rush-store.js?v=45"></script>
+  <script src="js/rush-engine.js?v=45"></script>
 </body>
 </html>

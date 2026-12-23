@@ -179,7 +179,7 @@ class QuestSystem {
           <img src="assets/ui/coin_koban.png" style="width:16px;height:16px;vertical-align:middle;margin-right:4px;"> 官职日俸【${currentRank.title}】：<strong>${stipendAmount} 贯</strong>
         </div>
         ${stipendClaimed
-          ? `<span style="font-size:12px;color:#94a3b8;font-weight:600;">✓ 今日俸禄已领取</span>`
+          ? `<span style="font-size:13px;color:#94a3b8;font-weight:600;">✓ 今日俸禄已领取</span>`
           : `<button class="btn btn-secondary btn-sm" onclick="window.questSystem.claimStipend()"><img src="assets/ui/coin_koban.png" style="width:14px;height:14px;vertical-align:middle;margin-right:4px;"> 支取今日俸禄</button>`
         }
       </div>

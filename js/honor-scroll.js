@@ -394,7 +394,7 @@ class HonorScrollGenerator {
         <div style="box-shadow:0 8px 30px rgba(0,0,0,0.18); border-radius:12px; overflow:hidden; display:inline-block; max-width:100%;">
           <img src="${imgDataUrl}" alt="军功勋状" style="width:100%; max-width:360px; height:auto; display:block;" id="honor-scroll-img">
         </div>
-        <div style="margin-top:14px; font-size:12px; color:#64748b;">
+        <div style="margin-top:14px; font-size:13px; color:#64748b;">
           💡 手机/iPad 可长按上方图片保存到相册，发给爸爸妈妈看！
         </div>
         <div style="display:flex; justify-content:center; gap:12px; margin-top:16px;">
