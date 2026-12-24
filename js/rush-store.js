@@ -118,9 +118,9 @@
 
   function getDefaultState() {
     return {
-      version: 'v44',
-      activeBookId: 'pep-3a',
-      bookCursorMap: { 'pep-3a': 0, 'pep-3b-preview': 0 },
+      version: 'v46',
+      activeBookId: 'minjiao-3a',
+      bookCursorMap: { 'minjiao-3a': 0 },
       gold: 100,
       merit: 0,
       attendanceDays: [],
@@ -144,7 +144,7 @@
     const lp = safeParse(LEGACY_PROGRESS_KEY);
     const lh = safeParse(LEGACY_HERO_KEY);
     if (lp) {
-      st.bookCursorMap['pep-3a'] = Math.max(0, Number(lp.currentWordIndex) || 0);
+      st.bookCursorMap['minjiao-3a'] = Math.max(0, Number(lp.currentWordIndex) || 0);
       if (Array.isArray(lp.attendanceDays)) {
         st.attendanceDays = lp.attendanceDays.slice();
         st.streakDays = calcStreak(st.attendanceDays);
@@ -177,8 +177,12 @@
     const saved = safeParse(STORE_KEY);
     const st = saved ? { ...getDefaultState(), ...saved } : migrateFromLegacy();
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
-      st.bookCursorMap = { 'pep-3a': 0, 'pep-3b-preview': 0 };
+      st.bookCursorMap = { 'minjiao-3a': 0 };
     }
+    if (typeof st.bookCursorMap['minjiao-3a'] !== 'number' && typeof st.bookCursorMap['pep-3a'] === 'number') {
+      st.bookCursorMap['minjiao-3a'] = st.bookCursorMap['pep-3a'];
+    }
+    st.activeBookId = 'minjiao-3a';
     if (!Array.isArray(st.unlockedGenerals) || st.unlockedGenerals.length === 0) {
       st.unlockedGenerals = ['tokichiro'];
     }
@@ -194,7 +198,7 @@
 
   function mirrorToLegacy(st) {
     const lp = safeParse(LEGACY_PROGRESS_KEY) || {};
-    lp.currentWordIndex = Number(st.bookCursorMap['pep-3a'] || 0);
+    lp.currentWordIndex = Number(st.bookCursorMap['minjiao-3a'] || 0);
     lp.attendanceDays = st.attendanceDays;
     lp.dailyLimitUnlocked = !!st.dailyOverride;
     safeWrite(LEGACY_PROGRESS_KEY, lp);
@@ -216,7 +220,7 @@
     },
 
     getActiveBookId() {
-      return this.state.activeBookId || 'pep-3a';
+      return 'minjiao-3a';
     },
 
     setActiveBookId(bookId) {

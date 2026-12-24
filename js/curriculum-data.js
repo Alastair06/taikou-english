@@ -1,7 +1,6 @@
 /**
- * 太阁英语立志传 v44 · 可扩展多册词句库 (Curriculum Store)
- * 结构：书册 (Book) -> 单元 (Unit) -> 单词 (words) + 情景问答/填空 (dialogues)
- * 后续拍摄整本教材后，只需按同样格式追加或替换书册对象即可零改代码接入。
+ * 太阁英语立志传 v46 · 2024 闽教版三年级上册词句库 (Curriculum Store)
+ * 唯一书册：2024 福建教育出版社（闽教版）三年级上册（4 单元 / 16 课 / 178 词 + 32 条官方情景问答与填空）
  */
 
 (function() {
@@ -50,44 +49,42 @@
     'blow out': '/bləʊ aʊt/', candle: '/ˈkændl/', photo: '/ˈfəʊtəʊ/', so: '/səʊ/',
     cute: '/kjuːt/', doctor: '/ˈdɒktə/', english: '/ˈɪŋɡlɪʃ/', farmer: '/ˈfɑːmə/',
     cook: '/kʊk/', uncle: '/ˈʌŋkl/', worker: '/ˈwɜːkə/', aunt: '/ɑːnt/',
-    nurse: '/nɜːs/', big: '/bɪɡ/',
-    run: '/rʌn/', jump: '/dʒʌmp/', fly: '/flaɪ/', swim: '/swɪm/',
-    climb: '/klaɪm/', dance: '/dɑːns/', sing: '/sɪŋ/', sleep: '/sliːp/'
+    nurse: '/nɜːs/', big: '/bɪɡ/'
   };
 
   const SENTENCE_LOOKUP = {
     meet: 'Nice to meet you!',
     friend: 'She is my good friend.',
-    nice: 'Have a nice day!',
+    nice: 'Nice to meet you, too.',
     classroom: 'We are in the classroom.',
-    hello: 'Hello, my friend!',
+    hello: 'Hello, boys and girls!',
     boy: 'He is a happy boy.',
     girl: 'She is a nice girl.',
     apple: 'I have a red apple.',
     banana: 'The banana is sweet.',
-    name: 'My name is Ken.',
+    name: 'My name is Li Li.',
     school: 'Let us go to school.',
     gate: 'Meet me at the school gate.',
     cat: 'Look at the cute cat.',
     dog: 'My dog is very big.',
     home: 'I go home now.',
-    morning: 'Good morning, Miss Lin!',
+    morning: 'Good morning, Miss Gao!',
     afternoon: 'Good afternoon, class!',
     egg: 'I have an egg.',
     fish: 'The fish is in the water.',
-    goodbye: 'Goodbye, see you!',
+    goodbye: 'Goodbye, Miss Gao!',
     park: 'Let us play in the park!',
-    duck: 'Look at the yellow duck.',
+    duck: 'How many ducks?',
     kite: 'Fly a kite in the park.',
     lion: 'The lion is big.',
     monkey: 'That monkey is cute.',
     noodle: 'I like hot noodles.',
     orange: 'This is a big orange.',
     pig: 'The pink pig is fat.',
-    color: 'What color is your book?',
-    red: 'Stop at the red light.',
-    blue: 'The sky is blue.',
-    green: 'Go at the green light.',
+    color: 'What color is it?',
+    red: 'Show me red, please.',
+    blue: 'It is blue.',
+    green: 'It is green. Go!',
     yellow: 'The duck is yellow.',
     white: 'The rabbit is white.',
     black: 'My pen is black.',
@@ -99,232 +96,232 @@
     book: 'Open your English book.',
     pencil: 'I have a long pencil.',
     eraser: 'Here is my eraser.',
-    flower: 'What a colorful flower!',
+    flower: 'They are colorful flowers.',
     draw: 'Let us draw a cat.',
     family: 'I love my family.',
-    father: 'He is my father.',
-    mother: 'She is my mother.',
-    brother: 'He is my little brother.',
+    father: 'This is my father.',
+    mother: 'This is my mother.',
+    brother: 'He is my brother.',
     sister: 'She is my sister.',
     cake: 'Let us eat the cake.',
-    happy: 'Happy birthday to you!',
-    birthday: 'Today is my birthday.',
+    happy: 'We are a happy family.',
+    birthday: 'Happy birthday to you!',
     present: 'This present is for you.',
     candle: 'Blow out the candles.',
     doctor: 'My uncle is a doctor.',
     farmer: 'My grandpa is a farmer.',
     cook: 'My dad is a cook.',
-    nurse: 'My aunt is a nurse.',
-    run: 'I can run fast!',
-    jump: 'Look! The frog can jump.',
-    fly: 'The bird can fly high.',
-    swim: 'Fish can swim.',
-    climb: 'The cat can climb.',
-    dance: 'Let us sing and dance!',
-    sing: 'She can sing well.',
-    sleep: 'Time to sleep now.'
+    nurse: 'My aunt is a nurse.'
   };
 
-  const DIALOGUES_PEP_3A = [
-    // Unit 1
+  // 2024 闽教版三上 4 单元 16 课官方核心句型与情景问答（每单元 8 题，共 32 题）
+  const DIALOGUES_MINJIAO_3A = [
+    // Unit 1 Meeting Friends (L1~L4)
     {
-      id: '3a-u1-1', unitIndex: 1, kind: 'qa',
-      promptEn: "Hello! What's your name?", promptCn: '你好！你叫什么名字？',
-      answerEn: 'My name is Mike.', answerCn: '我叫迈克。',
-      distractors: ['I am nine.', 'It is red.', 'Five ducks.']
-    },
-    {
-      id: '3a-u1-2', unitIndex: 1, kind: 'qa',
-      promptEn: 'Nice to meet you!', promptCn: '很高兴见到你！',
-      answerEn: 'Nice to meet you, too!', answerCn: '我也很高兴见到你！',
+      id: 'mj3a-u1-1', unitIndex: 1, kind: 'qa',
+      promptEn: 'Nice to meet you.', promptCn: 'L1：很高兴认识你。',
+      answerEn: 'Nice to meet you, too.', answerCn: '认识你我也很高兴。',
       distractors: ['Good morning!', 'I am sorry.', 'She is my mom.']
     },
     {
-      id: '3a-u1-3', unitIndex: 1, kind: 'qa',
-      promptEn: 'Good morning!', promptCn: '早上好！',
+      id: 'mj3a-u1-2', unitIndex: 1, kind: 'qa',
+      promptEn: "Hello, boys and girls! I'm Miss Gao.", promptCn: 'L1：同学们好！我是高老师。',
+      answerEn: "Hello, Miss Gao. I'm Wang Tao.", answerCn: '高老师好，我是王涛。',
+      distractors: ['Goodbye!', 'Five ducks.', 'It is green.']
+    },
+    {
+      id: 'mj3a-u1-3', unitIndex: 1, kind: 'qa',
+      promptEn: "What's your name, please?", promptCn: 'L2：请问你叫什么名字？',
+      answerEn: 'My name is Li Li.', answerCn: '我的名字叫李莉。',
+      distractors: ["I'm eight years old.", 'It is red.', 'Five ducks.']
+    },
+    {
+      id: 'mj3a-u1-4', unitIndex: 1, kind: 'qa',
+      promptEn: 'How are you?', promptCn: 'L3：你好吗？',
+      answerEn: "I'm fine, thank you.", answerCn: '我很好，谢谢你。',
+      distractors: ['My name is Li Li.', "It's a cat.", 'Red and blue.']
+    },
+    {
+      id: 'mj3a-u1-5', unitIndex: 1, kind: 'qa',
+      promptEn: 'Good morning!', promptCn: 'L3：早上好！',
       answerEn: 'Good morning!', answerCn: '早上好！',
       distractors: ['Goodbye!', 'How old are you?', 'Here you are.']
     },
     {
-      id: '3a-u1-4', unitIndex: 1, kind: 'qa',
-      promptEn: 'How are you?', promptCn: '你好吗？',
-      answerEn: "I'm fine, thank you.", answerCn: '我很好，谢谢你。',
-      distractors: ['My name is Amy.', "It's a cat.", 'Red and blue.']
-    },
-    {
-      id: '3a-u1-5', unitIndex: 1, kind: 'qa',
-      promptEn: 'Goodbye!', promptCn: '再见！',
-      answerEn: 'Bye!', answerCn: '拜拜！',
-      distractors: ['Hello!', 'Good afternoon!', 'Nice to meet you!']
-    },
-    {
-      id: '3a-u1-6', unitIndex: 1, kind: 'qa',
-      promptEn: 'Good afternoon!', promptCn: '下午好！',
+      id: 'mj3a-u1-6', unitIndex: 1, kind: 'qa',
+      promptEn: 'Good afternoon!', promptCn: 'L3：下午好！',
       answerEn: 'Good afternoon!', answerCn: '下午好！',
       distractors: ['Bye!', 'Five years old.', 'Happy birthday!']
     },
     {
-      id: '3a-u1-7', unitIndex: 1, kind: 'blank',
-      promptEn: 'We are in the ___.', promptCn: '我们在教室里。',
-      answerEn: 'classroom', answerCn: '教室',
+      id: 'mj3a-u1-7', unitIndex: 1, kind: 'qa',
+      promptEn: 'Have a good day!', promptCn: 'L4：祝你今天过得愉快！',
+      answerEn: 'Thank you, you too.', answerCn: '谢谢，你也是。',
+      distractors: ['I am sorry.', 'My name is Wang Tao.', 'It is blue.']
+    },
+    {
+      id: 'mj3a-u1-8', unitIndex: 1, kind: 'blank',
+      promptEn: 'Mom, ___ is Li Li.', promptCn: 'L4：妈妈，这是李莉。',
+      answerEn: 'this', answerCn: '这（位）',
       distractors: ['banana', 'dog', 'fish']
     },
+
+    // Unit 2 Fun Numbers (L1~L4)
     {
-      id: '3a-u1-8', unitIndex: 1, kind: 'blank',
-      promptEn: 'Have a ___ day!', promptCn: '祝你度过愉快的一天！',
-      answerEn: 'nice', answerCn: '愉快的',
-      distractors: ['cat', 'gate', 'egg']
-    },
-    // Unit 2
-    {
-      id: '3a-u2-1', unitIndex: 2, kind: 'qa',
-      promptEn: 'How old are you?', promptCn: '你多大了？',
-      answerEn: "I'm nine years old.", answerCn: '我九岁了。',
-      distractors: ["I'm fine, thank you.", "It's a kite.", 'Nice to meet you!']
-    },
-    {
-      id: '3a-u2-2', unitIndex: 2, kind: 'qa',
-      promptEn: 'How many ducks?', promptCn: '有多少只鸭子？',
-      answerEn: 'Five ducks.', answerCn: '五只鸭子。',
-      distractors: ['It is yellow.', 'Good morning!', 'He is my dad.']
-    },
-    {
-      id: '3a-u2-3', unitIndex: 2, kind: 'qa',
-      promptEn: "Let's play in the park!", promptCn: '我们去公园玩吧！',
+      id: 'mj3a-u2-1', unitIndex: 2, kind: 'qa',
+      promptEn: "Let's play!", promptCn: 'L1：让我们一起玩吧！',
       answerEn: 'OK! Great!', answerCn: '好呀！太棒了！',
-      distractors: ['Goodbye!', 'No, it is red.', 'Five years old.']
+      distractors: ['Goodbye!', 'No, it is red.', 'I am sorry.']
     },
     {
-      id: '3a-u2-4', unitIndex: 2, kind: 'qa',
-      promptEn: 'Is that a kite?', promptCn: '那是一个风筝吗？',
-      answerEn: "Yes, that's right.", answerCn: '是的，没错。',
-      distractors: ['I am sorry.', 'Good afternoon!', 'Nice to meet you!']
+      id: 'mj3a-u2-2', unitIndex: 2, kind: 'qa',
+      promptEn: 'How many ducks?', promptCn: 'L2：有多少只鸭子？',
+      answerEn: 'Five ducks.', answerCn: '五只鸭子。',
+      distractors: ['It is yellow.', 'Good morning!', 'He is my father.']
     },
     {
-      id: '3a-u2-5', unitIndex: 2, kind: 'qa',
+      id: 'mj3a-u2-3', unitIndex: 2, kind: 'qa',
+      promptEn: 'Five ducks! Right?', promptCn: 'L2：五只鸭子！对吗？',
+      answerEn: "Yes, that's right.", answerCn: '是的，答对了。',
+      distractors: ['Good afternoon!', 'Nice to meet you.', 'Show me red.']
+    },
+    {
+      id: 'mj3a-u2-4', unitIndex: 2, kind: 'qa',
+      promptEn: 'How old are you?', promptCn: 'L3：你几岁了？',
+      answerEn: "I'm eight years old.", answerCn: '我八岁了。',
+      distractors: ["I'm fine, thank you.", "It's a kite.", 'Nice to meet you.']
+    },
+    {
+      id: 'mj3a-u2-5', unitIndex: 2, kind: 'qa',
+      promptEn: "What's your phone number?", promptCn: 'L4：你的电话号码是多少？',
+      answerEn: "It's 87654321.", answerCn: '它是 87654321。',
+      distractors: ['My name is Li Li.', "It's green.", 'Five ducks.']
+    },
+    {
+      id: 'mj3a-u2-6', unitIndex: 2, kind: 'qa',
       promptEn: "I'm sorry.", promptCn: '对不起。',
       answerEn: "That's OK.", answerCn: '没关系。',
-      distractors: ['Happy birthday!', 'Show me your pen.', 'Ten ducks.']
+      distractors: ['Happy birthday!', 'Show me red.', 'Ten ducks.']
     },
     {
-      id: '3a-u2-6', unitIndex: 2, kind: 'qa',
+      id: 'mj3a-u2-7', unitIndex: 2, kind: 'qa',
       promptEn: 'How about you?', promptCn: '你呢？',
       answerEn: 'Me too!', answerCn: '我也是！',
       distractors: ["It's a pig.", 'Bye!', 'Good morning!']
     },
     {
-      id: '3a-u2-7', unitIndex: 2, kind: 'blank',
-      promptEn: "It's a cute ___.", promptCn: '它是一只可爱的猴子。',
-      answerEn: 'monkey', answerCn: '猴子',
-      distractors: ['noodle', 'jacket', 'phone']
+      id: 'mj3a-u2-8', unitIndex: 2, kind: 'blank',
+      promptEn: 'Look! How many ___?', promptCn: 'L2：看！有多少只鸭子？',
+      answerEn: 'ducks', answerCn: '鸭子',
+      distractors: ['phone', 'jacket', 'noodle']
     },
-    // Unit 3
+
+    // Unit 3 Colors Around Us (L1~L4)
     {
-      id: '3a-u3-1', unitIndex: 3, kind: 'qa',
-      promptEn: 'What color is it?', promptCn: '它是什么颜色？',
-      answerEn: "It's red and blue.", answerCn: '它是红蓝相间的。',
-      distractors: ['Five ducks.', 'I am nine.', 'She is my sister.']
-    },
-    {
-      id: '3a-u3-2', unitIndex: 3, kind: 'qa',
-      promptEn: 'Show me your ruler.', promptCn: '把你的尺子给我看看。',
-      answerEn: 'Here you are.', answerCn: '给你。',
-      distractors: ['Goodbye!', "I'm fine.", 'Happy birthday!']
+      id: 'mj3a-u3-1', unitIndex: 3, kind: 'qa',
+      promptEn: "It's green.", promptCn: 'L1：它是绿灯（绿色）。',
+      answerEn: 'Go!', answerCn: '通行 / 走！',
+      distractors: ['Goodbye!', 'Thank you.', 'Five ducks.']
     },
     {
-      id: '3a-u3-3', unitIndex: 3, kind: 'blank',
-      promptEn: "Stop! It's a ___ light!", promptCn: '停！是红灯！',
+      id: 'mj3a-u3-2', unitIndex: 3, kind: 'blank',
+      promptEn: "Stop! It's a ___ light!", promptCn: 'L1：停！是红灯！',
       answerEn: 'red', answerCn: '红色',
       distractors: ['green', 'ruler', 'flower']
     },
     {
-      id: '3a-u3-4', unitIndex: 3, kind: 'qa',
-      promptEn: "What's in your schoolbag?", promptCn: '你的书包里有什么？',
-      answerEn: 'A book and a pen.', answerCn: '一本书和一支钢笔。',
-      distractors: ['Good morning!', "I'm ten years old.", "That's OK."]
+      id: 'mj3a-u3-3', unitIndex: 3, kind: 'qa',
+      promptEn: 'What color is it?', promptCn: 'L2：它是什么颜色的？',
+      answerEn: "It's red and blue.", answerCn: '它是红蓝相间的。',
+      distractors: ['Five ducks.', 'I am nine.', 'She is my sister.']
     },
     {
-      id: '3a-u3-5', unitIndex: 3, kind: 'blank',
-      promptEn: 'Look at the colorful ___.', promptCn: '看那朵多彩的花。',
-      answerEn: 'flower', answerCn: '花',
+      id: 'mj3a-u3-4', unitIndex: 3, kind: 'qa',
+      promptEn: 'Show me red, please.', promptCn: 'L3：请给我看看红色。',
+      answerEn: 'OK. Here you are.', answerCn: '好的，给你。',
+      distractors: ['Goodbye!', "I'm fine.", 'Happy birthday!']
+    },
+    {
+      id: 'mj3a-u3-5', unitIndex: 3, kind: 'qa',
+      promptEn: 'Show me your ruler.', promptCn: 'L3：把你的尺子给我看看。',
+      answerEn: 'Here you are.', answerCn: '给你。',
+      distractors: ['Good morning!', 'My name is Li Li.', 'He is my dad.']
+    },
+    {
+      id: 'mj3a-u3-6', unitIndex: 3, kind: 'qa',
+      promptEn: 'What are they?', promptCn: 'L4：它们是什么？',
+      answerEn: 'They are colorful flowers.', answerCn: '它们是五颜六色的花朵。',
+      distractors: ['I am eight.', "That's OK.", 'Nice to meet you.']
+    },
+    {
+      id: 'mj3a-u3-7', unitIndex: 3, kind: 'blank',
+      promptEn: 'They are colorful ___.', promptCn: 'L4：它们是多彩的花朵。',
+      answerEn: 'flowers', answerCn: '花朵',
       distractors: ['stop', 'cut', 'now']
     },
     {
-      id: '3a-u3-6', unitIndex: 3, kind: 'blank',
+      id: 'mj3a-u3-8', unitIndex: 3, kind: 'blank',
       promptEn: "Let's draw a ___.", promptCn: '我们来画一只兔子吧。',
       answerEn: 'rabbit', answerCn: '兔子',
       distractors: ['light', 'step', 'way']
     },
-    // Unit 4
+
+    // Unit 4 Loving My Family (L1~L4)
     {
-      id: '3a-u4-1', unitIndex: 4, kind: 'qa',
-      promptEn: 'Who is he?', promptCn: '他是谁？',
-      answerEn: 'He is my father.', answerCn: '他是我的爸爸。',
+      id: 'mj3a-u4-1', unitIndex: 4, kind: 'qa',
+      promptEn: 'This is my father.', promptCn: 'L1：这是我的爸爸。',
+      answerEn: 'Nice to meet you.', answerCn: '很高兴见到你。',
+      distractors: ['Five ducks.', 'It is yellow.', 'Stop!']
+    },
+    {
+      id: 'mj3a-u4-2', unitIndex: 4, kind: 'qa',
+      promptEn: 'Who is he?', promptCn: 'L2：他是谁？',
+      answerEn: 'He is my brother.', answerCn: '他是我的哥哥/弟弟。',
       distractors: ['She is my sister.', "It's a cake.", "I'm nine."]
     },
     {
-      id: '3a-u4-2', unitIndex: 4, kind: 'qa',
-      promptEn: 'Who is she?', promptCn: '她是谁？',
+      id: 'mj3a-u4-3', unitIndex: 4, kind: 'qa',
+      promptEn: 'Who is she?', promptCn: 'L2：她是谁？',
       answerEn: 'She is my grandma.', answerCn: '她是我的奶奶。',
       distractors: ['He is my uncle.', 'Five ducks.', 'Red and pink.']
     },
     {
-      id: '3a-u4-3', unitIndex: 4, kind: 'qa',
+      id: 'mj3a-u4-4', unitIndex: 4, kind: 'qa',
+      promptEn: 'Who are they?', promptCn: 'L3：他们是谁？',
+      answerEn: 'They are my grandpa and grandma.', answerCn: '他们是我的爷爷和奶奶。',
+      distractors: ['He is my father.', 'It is blue.', 'Good morning!']
+    },
+    {
+      id: 'mj3a-u4-5', unitIndex: 4, kind: 'qa',
       promptEn: 'Happy birthday!', promptCn: '生日快乐！',
       answerEn: 'Thank you!', answerCn: '谢谢你！',
-      distractors: ['Goodbye!', "I'm sorry.", 'Show me your pen.']
+      distractors: ['Goodbye!', "I'm sorry.", 'Show me red.']
     },
     {
-      id: '3a-u4-4', unitIndex: 4, kind: 'qa',
-      promptEn: 'This present is for you.', promptCn: '这个礼物送给你。',
-      answerEn: 'Thank you so much!', answerCn: '非常感谢你！',
-      distractors: ['Good morning!', 'Who is he?', 'No, it is blue.']
-    },
-    {
-      id: '3a-u4-5', unitIndex: 4, kind: 'blank',
-      promptEn: 'Make a wish and ___ the candle.', promptCn: '许个愿并吹灭蜡烛。',
-      answerEn: 'blow out', answerCn: '吹灭',
-      distractors: ['family', 'nurse', 'photo']
-    },
-    {
-      id: '3a-u4-6', unitIndex: 4, kind: 'qa',
+      id: 'mj3a-u4-6', unitIndex: 4, kind: 'qa',
       promptEn: 'What does your uncle do?', promptCn: '你的叔叔是做什么工作的？',
       answerEn: 'He is a doctor.', answerCn: '他是一名医生。',
       distractors: ['She is cute.', 'Ten candles.', 'Good afternoon!']
     },
     {
-      id: '3a-u4-7', unitIndex: 4, kind: 'blank',
-      promptEn: 'I love my ___.', promptCn: '我爱我的家人。',
-      answerEn: 'family', answerCn: '家人',
+      id: 'mj3a-u4-7', unitIndex: 4, kind: 'blank',
+      promptEn: 'I love my ___.', promptCn: 'L4：我爱我的家庭。',
+      answerEn: 'family', answerCn: '家庭',
       distractors: ['zoo', 'candle', 'here']
+    },
+    {
+      id: 'mj3a-u4-8', unitIndex: 4, kind: 'qa',
+      promptEn: 'We are a happy family.', promptCn: 'L4：我们是一个幸福的家庭。',
+      answerEn: 'I love my family!', answerCn: '我爱我的家庭！',
+      distractors: ['Go!', 'It is red.', 'Five ducks.']
     }
   ];
 
-  const DIALOGUES_PEP_3B_PREVIEW = [
-    {
-      id: '3b-u1-1', unitIndex: 1, kind: 'qa',
-      promptEn: 'Can you swim?', promptCn: '你会游泳吗？',
-      answerEn: 'Yes, I can.', answerCn: '是的，我会。',
-      distractors: ['My name is Mike.', 'Five ducks.', 'Red and blue.']
-    },
-    {
-      id: '3b-u1-2', unitIndex: 1, kind: 'blank',
-      promptEn: 'Look! The bird can ___.', promptCn: '看！那只小鸟会飞。',
-      answerEn: 'fly', answerCn: '飞翔',
-      distractors: ['sleep', 'swim', 'climb']
-    },
-    {
-      id: '3b-u1-3', unitIndex: 1, kind: 'blank',
-      promptEn: "Let's ___ and dance!", promptCn: '我们来唱歌跳舞吧！',
-      answerEn: 'sing', answerCn: '唱歌',
-      distractors: ['sleep', 'fly', 'run']
-    },
-    {
-      id: '3b-u1-4', unitIndex: 1, kind: 'qa',
-      promptEn: 'Can the cat climb?', promptCn: '小猫会爬吗？',
-      answerEn: 'Yes, it can.', answerCn: '是的，它会。',
-      distractors: ['Thank you!', "I'm nine.", 'Bye!']
-    }
+  const OFFICIAL_UNIT_NAMES = [
+    'Unit 1 · Meeting Friends（结识朋友）',
+    'Unit 2 · Fun Numbers（有趣的数字）',
+    'Unit 3 · Colors Around Us（身边的颜色）',
+    'Unit 4 · Loving My Family（热爱家庭）'
   ];
 
   function enrichWord(raw, unitMeta, globalIndex) {
@@ -345,35 +342,19 @@
   function buildBooks() {
     const source = (typeof SENGOKU_UNITS !== 'undefined' && Array.isArray(SENGOKU_UNITS)) ? SENGOKU_UNITS : [];
     const u3a = source.slice(0, 4);
-    const u3b = source.slice(4, 5);
 
-    const book3a = {
-      id: 'pep-3a',
-      title: '2024 人教版三年级上册',
-      shortTitle: '三年级上册',
+    return [{
+      id: 'minjiao-3a',
+      title: '2024 闽教版三年级上册',
+      shortTitle: '闽教版三上',
       units: u3a.map((u, idx) => ({
         id: u.id,
         unitIndex: idx + 1,
-        name: u.name.replace(/:\s*/, ' · '),
+        name: OFFICIAL_UNIT_NAMES[idx] || u.name,
         words: u.words
       })),
-      dialogues: DIALOGUES_PEP_3A
-    };
-
-    const book3b = {
-      id: 'pep-3b-preview',
-      title: '三年级下册预热 · 常用动作',
-      shortTitle: '三年级下册预热',
-      units: u3b.map((u, idx) => ({
-        id: u.id,
-        unitIndex: idx + 1,
-        name: 'Unit 1 · 常用动作',
-        words: u.words
-      })),
-      dialogues: DIALOGUES_PEP_3B_PREVIEW
-    };
-
-    return [book3a, book3b];
+      dialogues: DIALOGUES_MINJIAO_3A
+    }];
   }
 
   const STAGE_SIZE = 6;
