@@ -337,6 +337,38 @@ button, input, select, textarea {
   transition: width 0.35s var(--ease-damping);
 }
 
+.home-unit-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.home-unit-btn {
+  min-height: 36px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--washi-6);
+  background: var(--washi-4);
+  color: var(--washi-11);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s var(--ease-damping), background 0.14s, border-color 0.14s;
+}
+
+.home-unit-btn:active {
+  transform: translateY(1px);
+}
+
+.home-unit-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-main);
+  color: var(--accent-main);
+  font-weight: 800;
+}
+
 /* 首页行动区 */
 .home-actions {
   display: flex;

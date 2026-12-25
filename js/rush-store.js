@@ -118,8 +118,10 @@
 
   function getDefaultState() {
     return {
-      version: 'v46',
+      version: 'v47',
       activeBookId: 'minjiao-3a',
+      activeUnitIndex: 1,
+      unitCursorMap: { 1: 0, 2: 0, 3: 0, 4: 0 },
       bookCursorMap: { 'minjiao-3a': 0 },
       gold: 100,
       merit: 0,
@@ -183,6 +185,28 @@
       st.bookCursorMap['minjiao-3a'] = st.bookCursorMap['pep-3a'];
     }
     st.activeBookId = 'minjiao-3a';
+    const hasUnitMap = st.unitCursorMap && typeof st.unitCursorMap === 'object' && Object.keys(st.unitCursorMap).length > 0;
+    if (!hasUnitMap) {
+      st.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const gCur = Math.max(0, Number(st.bookCursorMap['minjiao-3a'] || 0));
+      const ranges = (window.curriculumStore && window.curriculumStore.getUnitRanges)
+        ? window.curriculumStore.getUnitRanges('minjiao-3a')
+        : [];
+      const hit = ranges.find(r => gCur >= r.start && gCur <= r.end) || ranges[0];
+      if (hit) {
+        st.activeUnitIndex = hit.unitIndex;
+        st.unitCursorMap[hit.unitIndex] = Math.max(0, gCur - hit.start);
+      } else {
+        st.activeUnitIndex = 1;
+      }
+    } else {
+      for (let u = 1; u <= 4; u++) {
+        if (typeof st.unitCursorMap[u] !== 'number') st.unitCursorMap[u] = 0;
+      }
+      if (!st.activeUnitIndex || st.activeUnitIndex < 1 || st.activeUnitIndex > 4) {
+        st.activeUnitIndex = 1;
+      }
+    }
     if (!Array.isArray(st.unlockedGenerals) || st.unlockedGenerals.length === 0) {
       st.unlockedGenerals = ['tokichiro'];
     }
@@ -239,11 +263,63 @@
       return Math.max(0, Math.min(Math.max(0, total - 1), raw));
     },
 
+    getActiveUnitIndex() {
+      const raw = Number(this.state.activeUnitIndex || 1);
+      return raw >= 1 && raw <= 4 ? raw : 1;
+    },
+
+    getUnitRange(unitIndex) {
+      const uIdx = Number(unitIndex || this.getActiveUnitIndex());
+      const ranges = window.curriculumStore.getUnitRanges(this.getActiveBookId());
+      return ranges.find(r => r.unitIndex === uIdx) || ranges[0];
+    },
+
+    getUnitCursor(unitIndex) {
+      const r = this.getUnitRange(unitIndex);
+      if (!r) return 0;
+      const raw = Number((this.state.unitCursorMap && this.state.unitCursorMap[r.unitIndex]) || 0);
+      return Math.max(0, Math.min(Math.max(0, r.count - 1), raw));
+    },
+
+    getUnitProgress(unitIndex) {
+      const r = this.getUnitRange(unitIndex);
+      if (!r) return { unitIndex: 1, name: 'Unit 1', cursor: 0, total: 1, pct: 4, start: 0 };
+      const cursor = this.getUnitCursor(r.unitIndex);
+      const pct = r.count > 0 ? Math.max(4, Math.min(100, Math.round(((cursor + 1) / r.count) * 100))) : 4;
+      return {
+        unitIndex: r.unitIndex,
+        name: r.name,
+        cursor,
+        total: r.count,
+        pct,
+        start: r.start
+      };
+    },
+
+    setActiveUnit(unitIndex) {
+      const r = this.getUnitRange(unitIndex);
+      if (!r) return;
+      this.state.activeUnitIndex = r.unitIndex;
+      if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const localCur = this.getUnitCursor(r.unitIndex);
+      this.state.unitCursorMap[r.unitIndex] = localCur;
+      this.state.bookCursorMap[this.getActiveBookId()] = r.start + localCur;
+      this.save();
+    },
+
     setBookCursor(bookId, idx) {
       const id = bookId || this.getActiveBookId();
+      const ranges = window.curriculumStore.getUnitRanges(id);
       const total = window.curriculumStore.getFlatWords(id).length;
+      const clamped = Math.max(0, Math.min(Math.max(0, total - 1), Math.floor(Number(idx) || 0)));
+      const hit = ranges.find(r => clamped >= r.start && clamped <= r.end) || ranges[0];
       this.state.activeBookId = id;
-      this.state.bookCursorMap[id] = Math.max(0, Math.min(Math.max(0, total), Math.floor(Number(idx) || 0)));
+      this.state.bookCursorMap[id] = clamped;
+      if (hit) {
+        this.state.activeUnitIndex = hit.unitIndex;
+        if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        this.state.unitCursorMap[hit.unitIndex] = Math.max(0, clamped - hit.start);
+      }
       this.save();
     },
 
@@ -325,9 +401,12 @@
 
     getNextNewWords(count = 6) {
       const bookId = this.getActiveBookId();
-      const words = window.curriculumStore.getFlatWords(bookId);
+      const activeUnit = this.getActiveUnitIndex();
+      const allWords = window.curriculumStore.getFlatWords(bookId);
+      const unitWords = allWords.filter(w => w.unitIndex === activeUnit);
+      const words = unitWords.length > 0 ? unitWords : allWords;
       if (words.length === 0) return [];
-      const start = Number(this.state.bookCursorMap[bookId] || 0) % words.length;
+      const start = this.getUnitCursor(activeUnit) % words.length;
       const picked = [];
       let visited = 0;
       let idx = start;
@@ -345,14 +424,18 @@
     getDueReviewWords(count = 6) {
       const bookId = this.getActiveBookId();
       const words = window.curriculumStore.getFlatWords(bookId);
+      const ranges = window.curriculumStore.getUnitRanges(bookId);
+      const rangeByUnit = {};
+      ranges.forEach(r => { rangeByUnit[r.unitIndex] = r; });
       const today = getTodayStr();
-      const cursor = Number(this.state.bookCursorMap[bookId] || 0);
 
-      // 筛出尚未标记为已掌握、且已学过（在游标前或有 SRS 记录）的词
+      // 按各单元独立游标判断已学词，避免切换单元误把未学单元算作已学
       const learned = words.filter((w, i) => {
         if (this.isMastered(w.en)) return false;
         const key = String(w.en).toLowerCase();
-        return i < cursor || !!this.state.srsMap[key];
+        const r = rangeByUnit[w.unitIndex];
+        const localIdx = r ? (i - r.start) : i;
+        return localIdx < this.getUnitCursor(w.unitIndex) || !!this.state.srsMap[key];
       });
 
       if (learned.length === 0) return [];
@@ -373,13 +456,18 @@
     getDueReviewCount() {
       const bookId = this.getActiveBookId();
       const words = window.curriculumStore.getFlatWords(bookId);
+      const ranges = window.curriculumStore.getUnitRanges(bookId);
+      const rangeByUnit = {};
+      ranges.forEach(r => { rangeByUnit[r.unitIndex] = r; });
       const today = getTodayStr();
       let count = 0;
       words.forEach((w, i) => {
         if (this.isMastered(w.en)) return;
         const key = String(w.en).toLowerCase();
         const srs = this.state.srsMap[key];
-        const isLearned = i < Number(this.state.bookCursorMap[bookId] || 0) || !!srs;
+        const r = rangeByUnit[w.unitIndex];
+        const localIdx = r ? (i - r.start) : i;
+        const isLearned = localIdx < this.getUnitCursor(w.unitIndex) || !!srs;
         if (isLearned && (!srs || srs.nextReviewDate <= today)) {
           count++;
         }
@@ -421,8 +509,18 @@
       const totalWords = window.curriculumStore.getFlatWords(bookId).length;
 
       if (mode === 'learn' && Array.isArray(words) && words.length > 0) {
-        const cur = Number(this.state.bookCursorMap[bookId] || 0);
-        this.state.bookCursorMap[bookId] = (cur + words.length) % Math.max(1, totalWords);
+        const activeUnit = this.getActiveUnitIndex();
+        const r = this.getUnitRange(activeUnit);
+        if (r && r.count > 0) {
+          if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
+          const curLocal = Number(this.state.unitCursorMap[activeUnit] || 0);
+          const nextLocal = (curLocal + words.length) % r.count;
+          this.state.unitCursorMap[activeUnit] = nextLocal;
+          this.state.bookCursorMap[bookId] = r.start + nextLocal;
+        } else {
+          const cur = Number(this.state.bookCursorMap[bookId] || 0);
+          this.state.bookCursorMap[bookId] = (cur + words.length) % Math.max(1, totalWords);
+        }
       }
 
       const baseGold = 60 + Math.min(80, Math.round((score || 0) / 25)) + (maxCombo || 0) * 5;

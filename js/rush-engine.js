@@ -323,9 +323,7 @@
 
     const store = window.rushStore;
     const book = window.curriculumStore.getBook(store.getActiveBookId());
-    const words = window.curriculumStore.getFlatWords(book.id);
-    const cursor = store.getCursor(book.id);
-    const curWord = words[cursor] || words[0];
+    const up = store.getUnitProgress();
     const rank = store.getCurrentRank();
     const gen = store.getActiveGeneral();
     const dueCount = store.getDueReviewCount();
@@ -343,10 +341,20 @@
     document.getElementById('home-merit-val').textContent = store.state.merit;
 
     document.getElementById('home-book-label').textContent = book.shortTitle;
-    document.getElementById('home-word-pos').textContent = `${cursor + 1} / ${words.length} 词`;
-    document.getElementById('home-unit-title').textContent = curWord ? curWord.unitName : book.title;
-    const pct = words.length > 0 ? Math.max(4, Math.min(100, Math.round(((cursor + 1) / words.length) * 100))) : 4;
-    document.getElementById('home-progress-fill').style.width = `${pct}%`;
+    document.getElementById('home-word-pos').textContent = `本单元 ${up.cursor + 1} / ${up.total} 词`;
+    document.getElementById('home-unit-title').textContent = up.name;
+    document.getElementById('home-progress-fill').style.width = `${up.pct}%`;
+
+    const unitBar = document.getElementById('home-unit-bar');
+    if (unitBar) {
+      const shortLabels = ['U1 结识', 'U2 数字', 'U3 颜色', 'U4 家庭'];
+      const ranges = window.curriculumStore.getUnitRanges(book.id);
+      unitBar.innerHTML = ranges.map((r, idx) => {
+        const lbl = shortLabels[idx] || `U${r.unitIndex}`;
+        const active = r.unitIndex === up.unitIndex ? ' is-active' : '';
+        return `<button class="home-unit-btn${active}" data-unit="${r.unitIndex}" onclick="window.rushApp.selectHomeUnit(${r.unitIndex})">${lbl}</button>`;
+      }).join('');
+    }
 
     const dueEl = document.getElementById('home-due-badge');
     if (dueEl) {
@@ -1662,6 +1670,12 @@
 
   window.rushApp = {
     renderHome,
+    selectHomeUnit(unitIndex) {
+      window.rushStore.setActiveUnit(unitIndex);
+      renderHome();
+      const up = window.rushStore.getUnitProgress(unitIndex);
+      showToast(`已切换：${up.name}`);
+    },
     toggleTheme,
     testAudio() {
       speakText('Hello! Nice to meet you!');
