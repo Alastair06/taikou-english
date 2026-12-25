@@ -314,6 +314,41 @@ button, input, select, textarea {
   color: var(--washi-10);
   font-weight: 600;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-book-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--washi-4);
+  border: 1px solid var(--washi-6);
+}
+
+.home-book-pill {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--washi-10);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-damping), background 0.14s, color 0.14s;
+}
+
+.home-book-pill:active {
+  transform: translateY(1px);
+}
+
+.home-book-pill.is-active {
+  background: var(--accent-main);
+  color: #FFFFFF;
+  font-weight: 800;
 }
 
 .progress-title {

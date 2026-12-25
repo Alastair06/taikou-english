@@ -340,14 +340,24 @@
     document.getElementById('home-streak-val').textContent = Math.max(1, store.state.streakDays);
     document.getElementById('home-merit-val').textContent = store.state.merit;
 
-    document.getElementById('home-book-label').textContent = book.shortTitle;
+    const books = window.curriculumStore.getBooks();
+    const bookSwitch = document.getElementById('home-book-switch');
+    if (bookSwitch) {
+      bookSwitch.innerHTML = books.map(b => {
+        const isActive = b.id === book.id;
+        const lbl = b.pillLabel || b.shortTitle || b.title;
+        return `<button class="home-book-pill${isActive ? ' is-active' : ''}" role="tab" aria-selected="${isActive}" data-book="${b.id}" onclick="window.rushApp.selectHomeBook('${b.id}')">${lbl}</button>`;
+      }).join('');
+    }
+    const legacyBookLabel = document.getElementById('home-book-label');
+    if (legacyBookLabel) legacyBookLabel.textContent = book.shortTitle;
     document.getElementById('home-word-pos').textContent = `本单元 ${up.cursor + 1} / ${up.total} 词`;
     document.getElementById('home-unit-title').textContent = up.name;
     document.getElementById('home-progress-fill').style.width = `${up.pct}%`;
 
     const unitBar = document.getElementById('home-unit-bar');
     if (unitBar) {
-      const shortLabels = ['U1 结识', 'U2 数字', 'U3 颜色', 'U4 家庭'];
+      const shortLabels = Array.isArray(book.shortUnitLabels) ? book.shortUnitLabels : [];
       const ranges = window.curriculumStore.getUnitRanges(book.id);
       unitBar.innerHTML = ranges.map((r, idx) => {
         const lbl = shortLabels[idx] || `U${r.unitIndex}`;
@@ -1670,6 +1680,13 @@
 
   window.rushApp = {
     renderHome,
+    selectHomeBook(bookId) {
+      window.rushStore.setActiveBookId(bookId);
+      state.parentUnitFilter = 'all';
+      renderHome();
+      const book = window.curriculumStore.getBook(window.rushStore.getActiveBookId());
+      showToast(`已切换：${book.title}`);
+    },
     selectHomeUnit(unitIndex) {
       window.rushStore.setActiveUnit(unitIndex);
       renderHome();

@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v47';
+const CACHE_NAME = 'taikou-english-v48';
 
 const PRECACHE_ASSETS = [
   './',

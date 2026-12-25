@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=47">
+  <link rel="stylesheet" href="css/v44-rush.css?v=48">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -87,7 +87,10 @@
         </div>
         <div class="progress-box">
           <div class="progress-head">
-            <span id="home-book-label">闽教版三上</span>
+            <div class="home-book-switch" id="home-book-switch" role="tablist" aria-label="选择课本">
+              <button class="home-book-pill is-active" role="tab" aria-selected="true" onclick="window.rushApp.selectHomeBook('minjiao-3a')">闽教三上</button>
+              <button class="home-book-pill" role="tab" aria-selected="false" onclick="window.rushApp.selectHomeBook('minjiao-3b')">闽教三下</button>
+            </div>
             <span class="num" id="home-word-pos">1 / 178 词</span>
           </div>
           <div class="progress-title" id="home-unit-title">Unit 1 · Meeting Friends（结识朋友）</div>
@@ -306,10 +309,10 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=47"></script>
-  <script src="js/speech.js?v=47"></script>
-  <script src="js/curriculum-data.js?v=47"></script>
-  <script src="js/rush-store.js?v=47"></script>
-  <script src="js/rush-engine.js?v=47"></script>
+  <script src="js/words-data.js?v=48"></script>
+  <script src="js/speech.js?v=48"></script>
+  <script src="js/curriculum-data.js?v=48"></script>
+  <script src="js/rush-store.js?v=48"></script>
+  <script src="js/rush-engine.js?v=48"></script>
 </body>
 </html>

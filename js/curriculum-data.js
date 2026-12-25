@@ -1,6 +1,7 @@
 /**
- * 太阁英语立志传 v46 · 2024 闽教版三年级上册词句库 (Curriculum Store)
- * 唯一书册：2024 福建教育出版社（闽教版）三年级上册（4 单元 / 16 课 / 178 词 + 32 条官方情景问答与填空）
+ * 太阁英语立志传 v48 · 闽教版三年级上/下册双书册词句库 (Curriculum Store)
+ * 书册 1：2024 闽教版三年级上册（4 单元 / 16 课 / 178 词 + 32 条官方情景问答与填空）
+ * 书册 2：2025 闽教版三年级下册（4 单元 / 16 课 / 112 词 + 32 条官方情景问答与填空）
  */
 
 (function() {
@@ -324,6 +325,353 @@
     'Unit 4 · Loving My Family（热爱家庭）'
   ];
 
+  // 2025 新改版闽教版三年级下册（4 单元 / 16 课 / 112 核心词）
+  const MINJIAO_3B_UNITS = [
+    {
+      id: 'mj3b-u1',
+      unitIndex: 1,
+      name: 'Unit 1 · Our Animal Friends（动物朋友）',
+      words: [
+        { en: 'our', cn: '我们的', emoji: '🤝', ipa: '/ˈaʊə/', sent: 'These are our animal friends.' },
+        { en: 'animal', cn: '动物', emoji: '🐾', ipa: '/ˈænɪml/', sent: 'I love cute animals.' },
+        { en: 'friend', cn: '朋友', emoji: '🧑‍🤝‍🧑', ipa: '/frend/', sent: 'The dog is my good friend.' },
+        { en: 'bear', cn: '熊', emoji: '🐻', ipa: '/beə/', sent: 'This is a big bear.' },
+        { en: 'panda', cn: '大熊猫', emoji: '🐼', ipa: '/ˈpændə/', sent: 'These are pandas.' },
+        { en: 'horse', cn: '马', emoji: '🐴', ipa: '/hɔːs/', sent: 'Look at the brown horse.' },
+        { en: 'bird', cn: '鸟', emoji: '🐦', ipa: '/bɜːd/', sent: 'The bird can fly high.' },
+        { en: 'tiger', cn: '老虎', emoji: '🐯', ipa: '/ˈtaɪɡə/', sent: 'The tiger can run fast.' },
+        { en: 'monkey', cn: '猴子', emoji: '🐵', ipa: '/ˈmʌŋki/', sent: 'That monkey is very lovely.' },
+        { en: 'elephant', cn: '大象', emoji: '🐘', ipa: '/ˈelɪfənt/', sent: 'The elephant has big ears.' },
+        { en: 'dog', cn: '狗', emoji: '🐶', ipa: '/dɒɡ/', sent: 'I have a little dog.' },
+        { en: 'cat', cn: '猫', emoji: '🐱', ipa: '/kæt/', sent: "Look! It's a cute cat." },
+        { en: 'rabbit', cn: '兔子', emoji: '🐰', ipa: '/ˈræbɪt/', sent: 'The rabbit has long ears.' },
+        { en: 'this', cn: '这，这个', emoji: '👇', ipa: '/ðɪs/', sent: 'This is a bear.' },
+        { en: 'these', cn: '这些', emoji: '🙌', ipa: '/ðiːz/', sent: 'These are pandas.' },
+        { en: 'look', cn: '看', emoji: '👀', ipa: '/lʊk/', sent: 'Look at the baby panda!' },
+        { en: 'have', cn: '有', emoji: '🤲', ipa: '/hæv/', sent: 'I have an animal friend.' },
+        { en: 'long', cn: '长的', emoji: '📏', ipa: '/lɒŋ/', sent: 'It has a long tail.' },
+        { en: 'short', cn: '短的', emoji: '↔️', ipa: '/ʃɔːt/', sent: 'The rabbit has a short tail.' },
+        { en: 'leg', cn: '腿', emoji: '🦵', ipa: '/leɡ/', sent: 'The horse has long legs.' },
+        { en: 'ear', cn: '耳朵', emoji: '👂', ipa: '/ɪə/', sent: 'Its ears are big.' },
+        { en: 'eye', cn: '眼睛', emoji: '👁️', ipa: '/aɪ/', sent: 'Look at its big eyes.' },
+        { en: 'tail', cn: '尾巴', emoji: '🦊', ipa: '/teɪl/', sent: 'The monkey has a long tail.' },
+        { en: 'run', cn: '跑', emoji: '🏃', ipa: '/rʌn/', sent: 'The dog can run fast.' },
+        { en: 'jump', cn: '跳', emoji: '🦘', ipa: '/dʒʌmp/', sent: 'The rabbit can jump.' },
+        { en: 'fly', cn: '飞', emoji: '🕊️', ipa: '/flaɪ/', sent: 'The bird can fly.' },
+        { en: 'ride', cn: '骑', emoji: '🐎', ipa: '/raɪd/', sent: 'I can ride a horse.' },
+        { en: 'lovely', cn: '可爱的', emoji: '🥰', ipa: '/ˈlʌvli/', sent: 'The panda is so lovely.' },
+        { en: 'beautiful', cn: '美丽的', emoji: '🌸', ipa: '/ˈbjuːtɪfl/', sent: 'It is a beautiful bird.' },
+        { en: 'cool', cn: '酷的，凉爽的', emoji: '😎', ipa: '/kuːl/', sent: 'This tiger is very cool!' }
+      ]
+    },
+    {
+      id: 'mj3b-u2',
+      unitIndex: 2,
+      name: 'Unit 2 · My Clothes（我的衣服）',
+      words: [
+        { en: 'clothes', cn: '衣服', emoji: '👕', ipa: '/kləʊðz/', sent: 'Put away your clothes.' },
+        { en: 'size', cn: '尺码，尺寸', emoji: '📐', ipa: '/saɪz/', sent: 'What size do you wear?' },
+        { en: 'wear', cn: '穿，戴', emoji: '🧥', ipa: '/weə/', sent: 'I wear a blue shirt.' },
+        { en: 'whose', cn: '谁的', emoji: '❓', ipa: '/huːz/', sent: 'Whose shirt is this?' },
+        { en: 'shirt', cn: '衬衫', emoji: '👔', ipa: '/ʃɜːt/', sent: 'It is my white shirt.' },
+        { en: 'T-shirt', cn: 'T恤衫', emoji: '👕', ipa: '/ˈtiː ʃɜːt/', sent: 'I like this red T-shirt.' },
+        { en: 'sweater', cn: '毛衣', emoji: '🧶', ipa: '/ˈswetə/', sent: 'Where is my sweater?' },
+        { en: 'skirt', cn: '短裙', emoji: '👗', ipa: '/skɜːt/', sent: 'She wears a pink skirt.' },
+        { en: 'shorts', cn: '短裤', emoji: '🩳', ipa: '/ʃɔːts/', sent: 'These are my blue shorts.' },
+        { en: 'dress', cn: '连衣裙', emoji: '👗', ipa: '/dres/', sent: 'This dress is beautiful.' },
+        { en: 'coat', cn: '外套', emoji: '🧥', ipa: '/kəʊt/', sent: 'Put on your warm coat.' },
+        { en: 'hat', cn: '帽子', emoji: '👒', ipa: '/hæt/', sent: 'That is a yellow hat.' },
+        { en: 'shoe', cn: '鞋', emoji: '👟', ipa: '/ʃuː/', sent: 'Where is my left shoe?' },
+        { en: 'sports shoes', cn: '运动鞋', emoji: '👟', ipa: '/spɔːts ʃuːz/', sent: 'Put on your sports shoes.' },
+        { en: 'put on', cn: '穿上', emoji: '✅', ipa: '/pʊt ɒn/', sent: 'Put on your hat, please.' },
+        { en: 'put away', cn: '收拾好', emoji: '🧺', ipa: '/pʊt əˈweɪ/', sent: 'Put away your clothes.' },
+        { en: 'where', cn: '在哪里', emoji: '📍', ipa: '/weə/', sent: 'Where is my sweater?' },
+        { en: 'under', cn: '在……下面', emoji: '⬇️', ipa: '/ˈʌndə/', sent: 'It is under the bed.' },
+        { en: 'bed', cn: '床', emoji: '🛏️', ipa: '/bed/', sent: 'The box is under the bed.' },
+        { en: 'chair', cn: '椅子', emoji: '🪑', ipa: '/tʃeə/', sent: 'My coat is on the chair.' },
+        { en: 'box', cn: '盒子', emoji: '📦', ipa: '/bɒks/', sent: 'Your hat is in the box.' },
+        { en: 'room', cn: '房间', emoji: '🏠', ipa: '/ruːm/', sent: 'Clean your room, please.' },
+        { en: 'swim', cn: '游泳', emoji: '🏊', ipa: '/swɪm/', sent: 'We can swim today.' },
+        { en: 'sport', cn: '运动', emoji: '⚽', ipa: '/spɔːt/', sent: 'I like sports very much.' },
+        { en: 'team', cn: '队伍', emoji: '🏆', ipa: '/tiːm/', sent: 'We are a great team.' },
+        { en: 'small', cn: '小的，小号', emoji: '🔹', ipa: '/smɔːl/', sent: 'I wear size Small.' },
+        { en: 'medium', cn: '中号的', emoji: '🔸', ipa: '/ˈmiːdiəm/', sent: 'This shirt is Medium.' },
+        { en: 'large', cn: '大的，大号', emoji: '🔶', ipa: '/lɑːdʒ/', sent: 'Dad wears size Large.' }
+      ]
+    },
+    {
+      id: 'mj3b-u3',
+      unitIndex: 3,
+      name: 'Unit 3 · Time（时间）',
+      words: [
+        { en: 'time', cn: '时间', emoji: '⏰', ipa: '/taɪm/', sent: "What's the time?" },
+        { en: 'clock', cn: '时钟', emoji: '🕰️', ipa: '/klɒk/', sent: 'Look at the clock.' },
+        { en: "o'clock", cn: '……点钟', emoji: '🕛', ipa: '/əˈklɒk/', sent: "It's eleven o'clock in Beijing." },
+        { en: 'eleven', cn: '十一', emoji: '🔢', ipa: '/ɪˈlevn/', sent: "It's eleven o'clock." },
+        { en: 'twelve', cn: '十二', emoji: '🕛', ipa: '/twelv/', sent: "It's twelve o'clock now." },
+        { en: 'thirteen', cn: '十三', emoji: '🔢', ipa: '/ˌθɜːˈtiːn/', sent: 'I see thirteen birds.' },
+        { en: 'fifteen', cn: '十五', emoji: '🔢', ipa: '/ˌfɪfˈtiːn/', sent: "It's eight fifteen." },
+        { en: 'twenty', cn: '二十', emoji: '🔢', ipa: '/ˈtwenti/', sent: "It's five twenty." },
+        { en: 'thirty', cn: '三十', emoji: '🔢', ipa: '/ˈθɜːti/', sent: "It's six thirty." },
+        { en: 'forty', cn: '四十', emoji: '🔢', ipa: '/ˈfɔːti/', sent: "It's seven forty." },
+        { en: 'fifty', cn: '五十', emoji: '🔢', ipa: '/ˈfɪfti/', sent: "It's nine fifty." },
+        { en: 'early', cn: '早的', emoji: '🌅', ipa: '/ˈɜːli/', sent: 'You are so early today!' },
+        { en: 'late', cn: '迟到的，晚的', emoji: '😅', ipa: '/leɪt/', sent: "Sorry, I'm late." },
+        { en: 'sorry', cn: '对不起', emoji: '🙏', ipa: '/ˈsɒri/', sent: 'Sorry, I am late for class.' },
+        { en: 'so', cn: '如此，这么', emoji: '✨', ipa: '/səʊ/', sent: 'There are so many clocks.' },
+        { en: 'many', cn: '许多', emoji: '🔢', ipa: '/ˈmeni/', sent: 'How many clocks?' },
+        { en: 'so many', cn: '这么多', emoji: '🤩', ipa: '/səʊ ˈmeni/', sent: 'So many stars in the sky!' },
+        { en: 'story', cn: '故事', emoji: '📚', ipa: '/ˈstɔːri/', sent: 'It is time for a story.' },
+        { en: 'homework', cn: '家庭作业', emoji: '📝', ipa: '/ˈhəʊmwɜːk/', sent: "It's time to do my homework." },
+        { en: 'do', cn: '做', emoji: '✍️', ipa: '/duː/', sent: 'I do my homework at home.' },
+        { en: 'home', cn: '家', emoji: '🏡', ipa: '/həʊm/', sent: 'Let us go home.' },
+        { en: 'Beijing', cn: '北京', emoji: '🇨🇳', ipa: '/ˌbeɪˈdʒɪŋ/', sent: "It's eleven o'clock in Beijing." },
+        { en: 'London', cn: '伦敦', emoji: '🇬🇧', ipa: '/ˈlʌndən/', sent: "It's three o'clock in London." },
+        { en: 'New York', cn: '纽约', emoji: '🗽', ipa: '/njuː jɔːk/', sent: "What's the time in New York?" },
+        { en: 'get up', cn: '起床', emoji: '🌞', ipa: '/ɡet ʌp/', sent: 'It is time to get up.' },
+        { en: 'go to bed', cn: '去睡觉', emoji: '🌙', ipa: '/ɡəʊ tə bed/', sent: "It's time to go to bed." }
+      ]
+    },
+    {
+      id: 'mj3b-u4',
+      unitIndex: 4,
+      name: 'Unit 4 · Healthy Eating（健康饮食）',
+      words: [
+        { en: 'healthy', cn: '健康的', emoji: '🥗', ipa: '/ˈhelθi/', sent: 'Fruit is healthy food.' },
+        { en: 'eat', cn: '吃', emoji: '🍽️', ipa: '/iːt/', sent: 'I eat eggs every morning.' },
+        { en: 'breakfast', cn: '早餐', emoji: '🍳', ipa: '/ˈbrekfəst/', sent: 'What do you like for breakfast?' },
+        { en: 'lunch', cn: '午餐', emoji: '🍱', ipa: '/lʌntʃ/', sent: "It's time for lunch." },
+        { en: 'dinner', cn: '晚餐', emoji: '🍲', ipa: '/ˈdɪnə/', sent: "What's for dinner?" },
+        { en: 'food', cn: '食物', emoji: '🥘', ipa: '/fuːd/', sent: 'I like healthy food.' },
+        { en: 'rice', cn: '米饭', emoji: '🍚', ipa: '/raɪs/', sent: 'We have rice for dinner.' },
+        { en: 'bread', cn: '面包', emoji: '🍞', ipa: '/bred/', sent: 'I like bread and milk.' },
+        { en: 'noodle', cn: '面条', emoji: '🍜', ipa: '/ˈnuːdl/', sent: 'Would you like some noodles?' },
+        { en: 'egg', cn: '鸡蛋', emoji: '🥚', ipa: '/eɡ/', sent: 'I have an egg for breakfast.' },
+        { en: 'milk', cn: '牛奶', emoji: '🥛', ipa: '/mɪlk/', sent: 'Milk is good for us.' },
+        { en: 'juice', cn: '果汁', emoji: '🧃', ipa: '/dʒuːs/', sent: 'Do you want some apple juice?' },
+        { en: 'water', cn: '水', emoji: '💧', ipa: '/ˈwɔːtə/', sent: 'Drink more water, please.' },
+        { en: 'tea', cn: '茶', emoji: '🍵', ipa: '/tiː/', sent: 'Grandpa likes green tea.' },
+        { en: 'drink', cn: '喝，饮料', emoji: '🥤', ipa: '/drɪŋk/', sent: "What's your favorite drink?" },
+        { en: 'favorite', cn: '最喜欢的', emoji: '⭐', ipa: '/ˈfeɪvərɪt/', sent: 'My favorite drink is milk.' },
+        { en: 'want', cn: '想要', emoji: '🙏', ipa: '/wɒnt/', sent: 'I want some orange juice.' },
+        { en: 'some', cn: '一些', emoji: '➕', ipa: '/sʌm/', sent: 'Have some bread, please.' },
+        { en: 'chicken', cn: '鸡肉', emoji: '🍗', ipa: '/ˈtʃɪkɪn/', sent: 'I like chicken and rice.' },
+        { en: 'fish', cn: '鱼，鱼肉', emoji: '🐟', ipa: '/fɪʃ/', sent: 'We have fish for lunch.' },
+        { en: 'meat', cn: '肉', emoji: '🥩', ipa: '/miːt/', sent: 'Some meat and vegetables, please.' },
+        { en: 'vegetable', cn: '蔬菜', emoji: '🥦', ipa: '/ˈvedʒtəbl/', sent: 'Eat more vegetables.' },
+        { en: 'fruit', cn: '水果', emoji: '🍇', ipa: '/fruːt/', sent: 'Fresh fruit is yummy.' },
+        { en: 'apple', cn: '苹果', emoji: '🍎', ipa: '/ˈæpl/', sent: 'An apple a day!' },
+        { en: 'banana', cn: '香蕉', emoji: '🍌', ipa: '/bəˈnɑːnə/', sent: 'I want a sweet banana.' },
+        { en: 'orange', cn: '橙子', emoji: '🍊', ipa: '/ˈɒrɪndʒ/', sent: 'I like orange juice.' },
+        { en: 'hamburger', cn: '汉堡包', emoji: '🍔', ipa: '/ˈhæmbɜːɡə/', sent: 'Do you want a hamburger?' },
+        { en: 'soup', cn: '汤', emoji: '🥣', ipa: '/suːp/', sent: 'The hot soup is nice.' }
+      ]
+    }
+  ];
+
+  // 2025 闽教版三下 4 单元 16 课官方核心句型与情景问答（每单元 8 题，共 32 题）
+  const DIALOGUES_MINJIAO_3B = [
+    // Unit 1 Our Animal Friends (L1~L4)
+    {
+      id: 'mj3b-u1-1', unitIndex: 1, kind: 'qa',
+      promptEn: 'What animal is this?', promptCn: 'L1：这是什么动物？',
+      answerEn: 'This is a bear.', answerCn: '这是一只熊。',
+      distractors: ["It's eleven o'clock.", 'I wear size Small.', 'Some milk, please.']
+    },
+    {
+      id: 'mj3b-u1-2', unitIndex: 1, kind: 'qa',
+      promptEn: 'What are these?', promptCn: 'L2：这些是什么？',
+      answerEn: 'These are pandas.', answerCn: '这些是大熊猫。',
+      distractors: ['It is under the bed.', 'Yes, I do.', 'Good morning!']
+    },
+    {
+      id: 'mj3b-u1-3', unitIndex: 1, kind: 'qa',
+      promptEn: 'Do you have an animal friend?', promptCn: 'L3：你有动物朋友吗？',
+      answerEn: 'Yes, I have an animal friend.', answerCn: '是的，我有一个动物朋友。',
+      distractors: ["It's five twenty.", 'Size Medium.', 'Nice to meet you.']
+    },
+    {
+      id: 'mj3b-u1-4', unitIndex: 1, kind: 'qa',
+      promptEn: 'Look! What is it?', promptCn: 'L4：看！它是什么？',
+      answerEn: "Look! It's a cat.", answerCn: '看！它是一只猫。',
+      distractors: ['In the box.', "I'm sorry.", 'Bread and eggs.']
+    },
+    {
+      id: 'mj3b-u1-5', unitIndex: 1, kind: 'qa',
+      promptEn: 'Can a bird fly?', promptCn: '小鸟会飞吗？',
+      answerEn: 'Yes, it can fly.', answerCn: '是的，它会飞。',
+      distractors: ['My favorite drink is milk.', "It's a T-shirt.", 'Eleven o\'clock.']
+    },
+    {
+      id: 'mj3b-u1-6', unitIndex: 1, kind: 'qa',
+      promptEn: 'What can a horse do?', promptCn: '马会做什么？',
+      answerEn: 'It can run fast.', answerCn: '它会跑得很快。',
+      distractors: ['Put on your shoes.', 'Apple juice, please.', 'It is my sweater.']
+    },
+    {
+      id: 'mj3b-u1-7', unitIndex: 1, kind: 'blank',
+      promptEn: 'The rabbit has ___ ears.', promptCn: '兔子有一双长耳朵。',
+      answerEn: 'long', answerCn: '长的',
+      distractors: ['late', 'sweet', 'medium']
+    },
+    {
+      id: 'mj3b-u1-8', unitIndex: 1, kind: 'blank',
+      promptEn: 'The monkey has a long ___.', promptCn: '猴子有一条长尾巴。',
+      answerEn: 'tail', answerCn: '尾巴',
+      distractors: ['shirt', 'clock', 'bread']
+    },
+
+    // Unit 2 My Clothes (L1~L4)
+    {
+      id: 'mj3b-u2-1', unitIndex: 2, kind: 'qa',
+      promptEn: 'What size do you wear?', promptCn: 'L1：你穿多大码？',
+      answerEn: 'I wear size Medium.', answerCn: '我穿中号。',
+      distractors: ['These are pandas.', "It's six thirty.", 'Yes, it can fly.']
+    },
+    {
+      id: 'mj3b-u2-2', unitIndex: 2, kind: 'qa',
+      promptEn: 'Whose shirt is this?', promptCn: 'L2：这是谁的衬衫？',
+      answerEn: "It's my brother's shirt.", answerCn: '这是我哥哥/弟弟的衬衫。',
+      distractors: ['I want some milk.', 'It is in Beijing.', 'This is a tiger.']
+    },
+    {
+      id: 'mj3b-u2-3', unitIndex: 2, kind: 'qa',
+      promptEn: 'Where is my sweater?', promptCn: 'L3：我的毛衣在哪里？',
+      answerEn: 'It is under the bed.', answerCn: '它在床下面。',
+      distractors: ["It's twelve o'clock.", 'I like apples.', 'Very lovely!']
+    },
+    {
+      id: 'mj3b-u2-4', unitIndex: 2, kind: 'qa',
+      promptEn: 'Let us go to play sports.', promptCn: 'L4：我们去运动吧。',
+      answerEn: 'OK. Put on your sports shoes.', answerCn: '好的，穿上你的运动鞋。',
+      distractors: ['Good night.', 'Rice and fish.', 'Look at the panda.']
+    },
+    {
+      id: 'mj3b-u2-5', unitIndex: 2, kind: 'qa',
+      promptEn: 'Your room is messy.', promptCn: '你的房间有点乱。',
+      answerEn: 'Let me put away my clothes.', answerCn: '我来收拾好我的衣服。',
+      distractors: ['How many bears?', "It's five twenty.", 'No, thank you.']
+    },
+    {
+      id: 'mj3b-u2-6', unitIndex: 2, kind: 'qa',
+      promptEn: 'Are these your shorts?', promptCn: '这是你的短裤吗？',
+      answerEn: 'Yes, they are.', answerCn: '是的，它们是。',
+      distractors: ['At seven forty.', 'Milk is healthy.', 'Go to bed.']
+    },
+    {
+      id: 'mj3b-u2-7', unitIndex: 2, kind: 'blank',
+      promptEn: 'The box is ___ the chair.', promptCn: 'L3：盒子在椅子下面。',
+      answerEn: 'under', answerCn: '在……下面',
+      distractors: ['early', 'juice', 'tail']
+    },
+    {
+      id: 'mj3b-u2-8', unitIndex: 2, kind: 'blank',
+      promptEn: 'What ___ do you wear?', promptCn: 'L1：你穿什么尺码？',
+      answerEn: 'size', answerCn: '尺码',
+      distractors: ['time', 'soup', 'bird']
+    },
+
+    // Unit 3 Time (L1~L4)
+    {
+      id: 'mj3b-u3-1', unitIndex: 3, kind: 'qa',
+      promptEn: "What's the time in Beijing?", promptCn: 'L1：北京现在几点了？',
+      answerEn: "It's eleven o'clock in Beijing.", answerCn: '北京现在十一点整。',
+      distractors: ['I wear size Small.', 'This is a bear.', 'Some bread, please.']
+    },
+    {
+      id: 'mj3b-u3-2', unitIndex: 3, kind: 'qa',
+      promptEn: "What's the time in New York?", promptCn: 'L2：纽约现在几点了？',
+      answerEn: "It's ten o'clock in New York.", answerCn: '纽约现在十点整。',
+      distractors: ['Under the bed.', 'They are monkeys.', 'Yes, I want juice.']
+    },
+    {
+      id: 'mj3b-u3-3', unitIndex: 3, kind: 'qa',
+      promptEn: "What's the time now?", promptCn: 'L3：现在几点了？',
+      answerEn: "It's five twenty.", answerCn: '现在五点二十分。',
+      distractors: ['It is a skirt.', 'I like bananas.', 'Put on your hat.']
+    },
+    {
+      id: 'mj3b-u3-4', unitIndex: 3, kind: 'qa',
+      promptEn: "It's five twenty.", promptCn: 'L4：五点二十分了。',
+      answerEn: "It's time to do my homework.", answerCn: '到做家庭作业的时间了。',
+      distractors: ['This is a horse.', 'Size Large.', 'Apple juice.']
+    },
+    {
+      id: 'mj3b-u3-5', unitIndex: 3, kind: 'qa',
+      promptEn: "It's nine fifty.", promptCn: '九点五十分了。',
+      answerEn: "It's time to go to bed.", answerCn: '到去睡觉的时间了。',
+      distractors: ['These are dogs.', 'On the chair.', 'What size?']
+    },
+    {
+      id: 'mj3b-u3-6', unitIndex: 3, kind: 'qa',
+      promptEn: 'You are late!', promptCn: '你迟到了！',
+      answerEn: "Sorry, I'm late.", answerCn: '对不起，我迟到了。',
+      distractors: ['It can jump.', 'Bread and milk.', 'Great team!']
+    },
+    {
+      id: 'mj3b-u3-7', unitIndex: 3, kind: 'blank',
+      promptEn: "It's twelve ___.", promptCn: 'L1：现在十二点整。',
+      answerEn: "o'clock", answerCn: '……点钟',
+      distractors: ['shorts', 'animal', 'dinner']
+    },
+    {
+      id: 'mj3b-u3-8', unitIndex: 3, kind: 'blank',
+      promptEn: 'You are so ___ today!', promptCn: '你今天来得这么早！',
+      answerEn: 'early', answerCn: '早的',
+      distractors: ['meat', 'shoe', 'horse']
+    },
+
+    // Unit 4 Healthy Eating (L1~L4)
+    {
+      id: 'mj3b-u4-1', unitIndex: 4, kind: 'qa',
+      promptEn: 'What do you like for breakfast?', promptCn: 'L1：早餐你喜欢吃什么？',
+      answerEn: 'I like bread and milk.', answerCn: '我喜欢面包和牛奶。',
+      distractors: ["It's eleven o'clock.", 'It is under the bed.', 'This is a rabbit.']
+    },
+    {
+      id: 'mj3b-u4-2', unitIndex: 4, kind: 'qa',
+      promptEn: 'Do you want some apple juice?', promptCn: 'L2：你想要一些苹果汁吗？',
+      answerEn: 'Yes, please.', answerCn: '好的，谢谢。',
+      distractors: ['Size Small.', "I'm late.", 'These are pandas.']
+    },
+    {
+      id: 'mj3b-u4-3', unitIndex: 4, kind: 'qa',
+      promptEn: "What's your favorite drink?", promptCn: 'L3：你最喜欢的饮料是什么？',
+      answerEn: 'My favorite drink is milk.', answerCn: '我最喜欢的饮料是牛奶。',
+      distractors: ['Do my homework.', 'Whose shirt is this?', 'Look at the bear.']
+    },
+    {
+      id: 'mj3b-u4-4', unitIndex: 4, kind: 'qa',
+      promptEn: "What's for dinner?", promptCn: 'L4：晚餐吃什么？',
+      answerEn: 'Rice, fish and vegetables.', answerCn: '米饭、鱼肉和蔬菜。',
+      distractors: ['It is five twenty.', 'Put on your coat.', 'Go to bed.']
+    },
+    {
+      id: 'mj3b-u4-5', unitIndex: 4, kind: 'qa',
+      promptEn: 'Would you like some noodles?', promptCn: '你想来点面条吗？',
+      answerEn: 'Yes, thank you.', answerCn: '好的，谢谢你。',
+      distractors: ['It is in London.', 'I wear size Large.', 'It has a long tail.']
+    },
+    {
+      id: 'mj3b-u4-6', unitIndex: 4, kind: 'blank',
+      promptEn: 'Fruit and vegetables are ___ food.', promptCn: '水果和蔬菜是健康食物。',
+      answerEn: 'healthy', answerCn: '健康的',
+      distractors: ['late', 'short', 'large']
+    },
+    {
+      id: 'mj3b-u4-7', unitIndex: 4, kind: 'blank',
+      promptEn: 'I have an egg for ___.', promptCn: 'L1：我早餐吃一个鸡蛋。',
+      answerEn: 'breakfast', answerCn: '早餐',
+      distractors: ['sweater', 'story', 'monkey']
+    },
+    {
+      id: 'mj3b-u4-8', unitIndex: 4, kind: 'blank',
+      promptEn: 'Do you want some orange ___?', promptCn: 'L2：你想要一些橙汁吗？',
+      answerEn: 'juice', answerCn: '果汁',
+      distractors: ['clock', 'chair', 'tiger']
+    }
+  ];
+
   function enrichWord(raw, unitMeta, globalIndex) {
     const key = String(raw.en || '').trim().toLowerCase();
     return {
@@ -343,18 +691,31 @@
     const source = (typeof SENGOKU_UNITS !== 'undefined' && Array.isArray(SENGOKU_UNITS)) ? SENGOKU_UNITS : [];
     const u3a = source.slice(0, 4);
 
-    return [{
-      id: 'minjiao-3a',
-      title: '2024 闽教版三年级上册',
-      shortTitle: '闽教版三上',
-      units: u3a.map((u, idx) => ({
-        id: u.id,
-        unitIndex: idx + 1,
-        name: OFFICIAL_UNIT_NAMES[idx] || u.name,
-        words: u.words
-      })),
-      dialogues: DIALOGUES_MINJIAO_3A
-    }];
+    return [
+      {
+        id: 'minjiao-3a',
+        title: '2024 闽教版三年级上册',
+        shortTitle: '闽教版三上',
+        pillLabel: '闽教三上',
+        shortUnitLabels: ['U1 结识', 'U2 数字', 'U3 颜色', 'U4 家庭'],
+        units: u3a.map((u, idx) => ({
+          id: u.id,
+          unitIndex: idx + 1,
+          name: OFFICIAL_UNIT_NAMES[idx] || u.name,
+          words: u.words
+        })),
+        dialogues: DIALOGUES_MINJIAO_3A
+      },
+      {
+        id: 'minjiao-3b',
+        title: '2025 闽教版三年级下册',
+        shortTitle: '闽教版三下',
+        pillLabel: '闽教三下',
+        shortUnitLabels: ['U1 动物', 'U2 衣服', 'U3 时间', 'U4 饮食'],
+        units: MINJIAO_3B_UNITS,
+        dialogues: DIALOGUES_MINJIAO_3B
+      }
+    ];
   }
 
   const STAGE_SIZE = 6;

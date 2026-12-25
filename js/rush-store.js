@@ -116,13 +116,30 @@
     return Math.max(1, streak);
   }
 
+  function getValidBookIds() {
+    if (window.curriculumStore && typeof window.curriculumStore.getBooks === 'function') {
+      const list = window.curriculumStore.getBooks();
+      if (Array.isArray(list) && list.length > 0) return list.map(b => b.id);
+    }
+    return ['minjiao-3a', 'minjiao-3b'];
+  }
+
+  function makeEmptyUnitMap() {
+    return { 1: 0, 2: 0, 3: 0, 4: 0 };
+  }
+
   function getDefaultState() {
     return {
-      version: 'v47',
+      version: 'v48',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
-      unitCursorMap: { 1: 0, 2: 0, 3: 0, 4: 0 },
-      bookCursorMap: { 'minjiao-3a': 0 },
+      unitCursorMap: makeEmptyUnitMap(),
+      bookActiveUnitMap: { 'minjiao-3a': 1, 'minjiao-3b': 1 },
+      bookUnitCursorMap: {
+        'minjiao-3a': makeEmptyUnitMap(),
+        'minjiao-3b': makeEmptyUnitMap()
+      },
+      bookCursorMap: { 'minjiao-3a': 0, 'minjiao-3b': 0 },
       gold: 100,
       merit: 0,
       attendanceDays: [],
@@ -175,38 +192,75 @@
     return st;
   }
 
-  function loadInitialState() {
-    const saved = safeParse(STORE_KEY);
-    const st = saved ? { ...getDefaultState(), ...saved } : migrateFromLegacy();
+  function normalizeState(rawState) {
+    const st = { ...getDefaultState(), ...(rawState || {}) };
+    st.version = 'v48';
+    const validIds = getValidBookIds();
+
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
-      st.bookCursorMap = { 'minjiao-3a': 0 };
+      st.bookCursorMap = {};
     }
     if (typeof st.bookCursorMap['minjiao-3a'] !== 'number' && typeof st.bookCursorMap['pep-3a'] === 'number') {
       st.bookCursorMap['minjiao-3a'] = st.bookCursorMap['pep-3a'];
     }
-    st.activeBookId = 'minjiao-3a';
-    const hasUnitMap = st.unitCursorMap && typeof st.unitCursorMap === 'object' && Object.keys(st.unitCursorMap).length > 0;
-    if (!hasUnitMap) {
-      st.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      const gCur = Math.max(0, Number(st.bookCursorMap['minjiao-3a'] || 0));
-      const ranges = (window.curriculumStore && window.curriculumStore.getUnitRanges)
-        ? window.curriculumStore.getUnitRanges('minjiao-3a')
-        : [];
-      const hit = ranges.find(r => gCur >= r.start && gCur <= r.end) || ranges[0];
-      if (hit) {
-        st.activeUnitIndex = hit.unitIndex;
-        st.unitCursorMap[hit.unitIndex] = Math.max(0, gCur - hit.start);
+    validIds.forEach(id => {
+      if (typeof st.bookCursorMap[id] !== 'number') st.bookCursorMap[id] = 0;
+    });
+
+    st.activeBookId = validIds.includes(st.activeBookId) ? st.activeBookId : validIds[0];
+
+    const hadBookUnitCursorMap = !!(rawState && rawState.bookUnitCursorMap && typeof rawState.bookUnitCursorMap === 'object');
+    if (!hadBookUnitCursorMap) st.bookUnitCursorMap = {};
+    if (!rawState || !rawState.bookActiveUnitMap || typeof rawState.bookActiveUnitMap !== 'object') {
+      st.bookActiveUnitMap = {};
+    }
+
+    // 无损迁移旧版 v47 unitCursorMap / activeUnitIndex 至 minjiao-3a
+    if (!hadBookUnitCursorMap) {
+      const legacyUnitMap = (st.unitCursorMap && typeof st.unitCursorMap === 'object') ? st.unitCursorMap : null;
+      const hasLegacyUnits = legacyUnitMap && Object.keys(legacyUnitMap).length > 0;
+      if (hasLegacyUnits) {
+        st.bookUnitCursorMap['minjiao-3a'] = {
+          1: Math.max(0, Number(legacyUnitMap[1] || 0)),
+          2: Math.max(0, Number(legacyUnitMap[2] || 0)),
+          3: Math.max(0, Number(legacyUnitMap[3] || 0)),
+          4: Math.max(0, Number(legacyUnitMap[4] || 0))
+        };
+        const legacyActive = Number(st.activeUnitIndex || 1);
+        st.bookActiveUnitMap['minjiao-3a'] = (legacyActive >= 1 && legacyActive <= 4) ? legacyActive : 1;
       } else {
-        st.activeUnitIndex = 1;
-      }
-    } else {
-      for (let u = 1; u <= 4; u++) {
-        if (typeof st.unitCursorMap[u] !== 'number') st.unitCursorMap[u] = 0;
-      }
-      if (!st.activeUnitIndex || st.activeUnitIndex < 1 || st.activeUnitIndex > 4) {
-        st.activeUnitIndex = 1;
+        st.bookUnitCursorMap['minjiao-3a'] = makeEmptyUnitMap();
+        const gCur = Math.max(0, Number(st.bookCursorMap['minjiao-3a'] || 0));
+        const ranges = (window.curriculumStore && window.curriculumStore.getUnitRanges)
+          ? window.curriculumStore.getUnitRanges('minjiao-3a')
+          : [];
+        const hit = ranges.find(r => gCur >= r.start && gCur <= r.end) || ranges[0];
+        if (hit) {
+          st.bookActiveUnitMap['minjiao-3a'] = hit.unitIndex;
+          st.bookUnitCursorMap['minjiao-3a'][hit.unitIndex] = Math.max(0, gCur - hit.start);
+        } else {
+          st.bookActiveUnitMap['minjiao-3a'] = 1;
+        }
       }
     }
+
+    // 为每本书册补齐 1~4 单元游标与当前单元
+    validIds.forEach(id => {
+      if (!st.bookUnitCursorMap[id] || typeof st.bookUnitCursorMap[id] !== 'object') {
+        st.bookUnitCursorMap[id] = makeEmptyUnitMap();
+      }
+      for (let u = 1; u <= 4; u++) {
+        const val = Number(st.bookUnitCursorMap[id][u]);
+        st.bookUnitCursorMap[id][u] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+      }
+      const au = Number(st.bookActiveUnitMap[id] || 1);
+      st.bookActiveUnitMap[id] = (au >= 1 && au <= 4) ? au : 1;
+    });
+
+    // 同步顶层兼容字段，方便外部只读检查
+    st.activeUnitIndex = st.bookActiveUnitMap[st.activeBookId] || 1;
+    st.unitCursorMap = { ...st.bookUnitCursorMap[st.activeBookId] };
+
     if (!Array.isArray(st.unlockedGenerals) || st.unlockedGenerals.length === 0) {
       st.unlockedGenerals = ['tokichiro'];
     }
@@ -218,6 +272,11 @@
     }
     st.streakDays = calcStreak(st.attendanceDays);
     return st;
+  }
+
+  function loadInitialState() {
+    const saved = safeParse(STORE_KEY);
+    return normalizeState(saved || migrateFromLegacy());
   }
 
   function mirrorToLegacy(st) {
@@ -243,48 +302,88 @@
       mirrorToLegacy(this.state);
     },
 
+    ensureBookMaps(bookId) {
+      const id = bookId || this.getActiveBookId();
+      if (!this.state.bookUnitCursorMap || typeof this.state.bookUnitCursorMap !== 'object') {
+        this.state.bookUnitCursorMap = {};
+      }
+      if (!this.state.bookUnitCursorMap[id] || typeof this.state.bookUnitCursorMap[id] !== 'object') {
+        this.state.bookUnitCursorMap[id] = makeEmptyUnitMap();
+      }
+      if (!this.state.bookActiveUnitMap || typeof this.state.bookActiveUnitMap !== 'object') {
+        this.state.bookActiveUnitMap = {};
+      }
+      if (!this.state.bookActiveUnitMap[id]) {
+        this.state.bookActiveUnitMap[id] = 1;
+      }
+      if (!this.state.bookCursorMap || typeof this.state.bookCursorMap !== 'object') {
+        this.state.bookCursorMap = {};
+      }
+      if (typeof this.state.bookCursorMap[id] !== 'number') {
+        this.state.bookCursorMap[id] = 0;
+      }
+    },
+
+    syncCompatFields() {
+      const id = this.getActiveBookId();
+      this.ensureBookMaps(id);
+      this.state.activeUnitIndex = this.state.bookActiveUnitMap[id];
+      this.state.unitCursorMap = { ...this.state.bookUnitCursorMap[id] };
+    },
+
     getActiveBookId() {
-      return 'minjiao-3a';
+      const validIds = getValidBookIds();
+      return validIds.includes(this.state.activeBookId) ? this.state.activeBookId : validIds[0];
     },
 
     setActiveBookId(bookId) {
       const book = window.curriculumStore.getBook(bookId);
-      this.state.activeBookId = book.id;
-      if (typeof this.state.bookCursorMap[book.id] !== 'number') {
-        this.state.bookCursorMap[book.id] = 0;
-      }
+      const id = book.id;
+      this.state.activeBookId = id;
+      this.ensureBookMaps(id);
+      const activeUnit = this.getActiveUnitIndex(id);
+      const r = this.getUnitRange(activeUnit, id);
+      const localCur = this.getUnitCursor(activeUnit, id);
+      if (r) this.state.bookCursorMap[id] = r.start + localCur;
+      this.syncCompatFields();
       this.save();
     },
 
     getCursor(bookId) {
       const id = bookId || this.getActiveBookId();
       const total = window.curriculumStore.getFlatWords(id).length;
-      const raw = Number(this.state.bookCursorMap[id] || 0);
+      const raw = Number((this.state.bookCursorMap && this.state.bookCursorMap[id]) || 0);
       return Math.max(0, Math.min(Math.max(0, total - 1), raw));
     },
 
-    getActiveUnitIndex() {
-      const raw = Number(this.state.activeUnitIndex || 1);
+    getActiveUnitIndex(bookId) {
+      const id = bookId || this.getActiveBookId();
+      this.ensureBookMaps(id);
+      const raw = Number(this.state.bookActiveUnitMap[id] || 1);
       return raw >= 1 && raw <= 4 ? raw : 1;
     },
 
-    getUnitRange(unitIndex) {
-      const uIdx = Number(unitIndex || this.getActiveUnitIndex());
-      const ranges = window.curriculumStore.getUnitRanges(this.getActiveBookId());
+    getUnitRange(unitIndex, bookId) {
+      const id = bookId || this.getActiveBookId();
+      const uIdx = Number(unitIndex || this.getActiveUnitIndex(id));
+      const ranges = window.curriculumStore.getUnitRanges(id);
       return ranges.find(r => r.unitIndex === uIdx) || ranges[0];
     },
 
-    getUnitCursor(unitIndex) {
-      const r = this.getUnitRange(unitIndex);
+    getUnitCursor(unitIndex, bookId) {
+      const id = bookId || this.getActiveBookId();
+      this.ensureBookMaps(id);
+      const r = this.getUnitRange(unitIndex, id);
       if (!r) return 0;
-      const raw = Number((this.state.unitCursorMap && this.state.unitCursorMap[r.unitIndex]) || 0);
+      const raw = Number(this.state.bookUnitCursorMap[id][r.unitIndex] || 0);
       return Math.max(0, Math.min(Math.max(0, r.count - 1), raw));
     },
 
-    getUnitProgress(unitIndex) {
-      const r = this.getUnitRange(unitIndex);
+    getUnitProgress(unitIndex, bookId) {
+      const id = bookId || this.getActiveBookId();
+      const r = this.getUnitRange(unitIndex, id);
       if (!r) return { unitIndex: 1, name: 'Unit 1', cursor: 0, total: 1, pct: 4, start: 0 };
-      const cursor = this.getUnitCursor(r.unitIndex);
+      const cursor = this.getUnitCursor(r.unitIndex, id);
       const pct = r.count > 0 ? Math.max(4, Math.min(100, Math.round(((cursor + 1) / r.count) * 100))) : 4;
       return {
         unitIndex: r.unitIndex,
@@ -297,18 +396,21 @@
     },
 
     setActiveUnit(unitIndex) {
-      const r = this.getUnitRange(unitIndex);
+      const id = this.getActiveBookId();
+      this.ensureBookMaps(id);
+      const r = this.getUnitRange(unitIndex, id);
       if (!r) return;
-      this.state.activeUnitIndex = r.unitIndex;
-      if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      const localCur = this.getUnitCursor(r.unitIndex);
-      this.state.unitCursorMap[r.unitIndex] = localCur;
-      this.state.bookCursorMap[this.getActiveBookId()] = r.start + localCur;
+      this.state.bookActiveUnitMap[id] = r.unitIndex;
+      const localCur = this.getUnitCursor(r.unitIndex, id);
+      this.state.bookUnitCursorMap[id][r.unitIndex] = localCur;
+      this.state.bookCursorMap[id] = r.start + localCur;
+      this.syncCompatFields();
       this.save();
     },
 
     setBookCursor(bookId, idx) {
       const id = bookId || this.getActiveBookId();
+      this.ensureBookMaps(id);
       const ranges = window.curriculumStore.getUnitRanges(id);
       const total = window.curriculumStore.getFlatWords(id).length;
       const clamped = Math.max(0, Math.min(Math.max(0, total - 1), Math.floor(Number(idx) || 0)));
@@ -316,10 +418,10 @@
       this.state.activeBookId = id;
       this.state.bookCursorMap[id] = clamped;
       if (hit) {
-        this.state.activeUnitIndex = hit.unitIndex;
-        if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
-        this.state.unitCursorMap[hit.unitIndex] = Math.max(0, clamped - hit.start);
+        this.state.bookActiveUnitMap[id] = hit.unitIndex;
+        this.state.bookUnitCursorMap[id][hit.unitIndex] = Math.max(0, clamped - hit.start);
       }
+      this.syncCompatFields();
       this.save();
     },
 
@@ -401,12 +503,12 @@
 
     getNextNewWords(count = 6) {
       const bookId = this.getActiveBookId();
-      const activeUnit = this.getActiveUnitIndex();
+      const activeUnit = this.getActiveUnitIndex(bookId);
       const allWords = window.curriculumStore.getFlatWords(bookId);
       const unitWords = allWords.filter(w => w.unitIndex === activeUnit);
       const words = unitWords.length > 0 ? unitWords : allWords;
       if (words.length === 0) return [];
-      const start = this.getUnitCursor(activeUnit) % words.length;
+      const start = this.getUnitCursor(activeUnit, bookId) % words.length;
       const picked = [];
       let visited = 0;
       let idx = start;
@@ -435,7 +537,7 @@
         const key = String(w.en).toLowerCase();
         const r = rangeByUnit[w.unitIndex];
         const localIdx = r ? (i - r.start) : i;
-        return localIdx < this.getUnitCursor(w.unitIndex) || !!this.state.srsMap[key];
+        return localIdx < this.getUnitCursor(w.unitIndex, bookId) || !!this.state.srsMap[key];
       });
 
       if (learned.length === 0) return [];
@@ -467,7 +569,7 @@
         const srs = this.state.srsMap[key];
         const r = rangeByUnit[w.unitIndex];
         const localIdx = r ? (i - r.start) : i;
-        const isLearned = localIdx < this.getUnitCursor(w.unitIndex) || !!srs;
+        const isLearned = localIdx < this.getUnitCursor(w.unitIndex, bookId) || !!srs;
         if (isLearned && (!srs || srs.nextReviewDate <= today)) {
           count++;
         }
@@ -509,14 +611,15 @@
       const totalWords = window.curriculumStore.getFlatWords(bookId).length;
 
       if (mode === 'learn' && Array.isArray(words) && words.length > 0) {
-        const activeUnit = this.getActiveUnitIndex();
-        const r = this.getUnitRange(activeUnit);
+        this.ensureBookMaps(bookId);
+        const activeUnit = this.getActiveUnitIndex(bookId);
+        const r = this.getUnitRange(activeUnit, bookId);
         if (r && r.count > 0) {
-          if (!this.state.unitCursorMap) this.state.unitCursorMap = { 1: 0, 2: 0, 3: 0, 4: 0 };
-          const curLocal = Number(this.state.unitCursorMap[activeUnit] || 0);
+          const curLocal = Number(this.state.bookUnitCursorMap[bookId][activeUnit] || 0);
           const nextLocal = (curLocal + words.length) % r.count;
-          this.state.unitCursorMap[activeUnit] = nextLocal;
+          this.state.bookUnitCursorMap[bookId][activeUnit] = nextLocal;
           this.state.bookCursorMap[bookId] = r.start + nextLocal;
+          this.syncCompatFields();
         } else {
           const cur = Number(this.state.bookCursorMap[bookId] || 0);
           this.state.bookCursorMap[bookId] = (cur + words.length) % Math.max(1, totalWords);
@@ -589,14 +692,14 @@
         const bundle = JSON.parse(json);
 
         if (bundle.rushV44 && typeof bundle.rushV44 === 'object') {
-          this.state = { ...getDefaultState(), ...bundle.rushV44 };
+          this.state = normalizeState(bundle.rushV44);
           this.save();
-          return { ok: true, source: 'v44' };
+          return { ok: true, source: 'v48' };
         }
         if (bundle.modules && (bundle.modules.progress || bundle.modules.hero)) {
           if (bundle.modules.progress) safeWrite(LEGACY_PROGRESS_KEY, bundle.modules.progress);
           if (bundle.modules.hero) safeWrite(LEGACY_HERO_KEY, bundle.modules.hero);
-          this.state = migrateFromLegacy();
+          this.state = normalizeState(migrateFromLegacy());
           this.save();
           return { ok: true, source: 'legacy' };
         }
