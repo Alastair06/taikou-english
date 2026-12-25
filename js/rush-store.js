@@ -61,6 +61,94 @@
     }
   ];
 
+  // v49 纯视觉秘传刀光目录（无数值膨胀）
+  window.TAIKOU_BLADES = [
+    {
+      id: 'crimson',
+      name: '朱印绯斩',
+      cost: 0,
+      mainColor: '#C83E2B',
+      comboColor: '#F59E0B',
+      burstColor: '#C83E2B',
+      fxType: 'classic',
+      desc: '织田家绯红太刀光弧，经典凌厉。'
+    },
+    {
+      id: 'sakura',
+      name: '樱吹雪刃',
+      cost: 180,
+      mainColor: '#EC4899',
+      comboColor: '#F472B6',
+      burstColor: '#F9A8D4',
+      fxType: 'sakura',
+      desc: '挥刀卷起漫天落樱花瓣，轻盈唯美。'
+    },
+    {
+      id: 'thunder',
+      name: '紫电雷切',
+      cost: 320,
+      mainColor: '#2563EB',
+      comboColor: '#38BDF8',
+      burstColor: '#60A5FA',
+      fxType: 'thunder',
+      desc: '疾如雷霆的蓝电斩击，伴随折线电弧。'
+    },
+    {
+      id: 'goldflame',
+      name: '金焰天翔',
+      cost: 500,
+      mainColor: '#D97706',
+      comboColor: '#FACC15',
+      burstColor: '#F59E0B',
+      fxType: 'flame',
+      desc: '赤金双层炎火花刃，霸气破盾。'
+    }
+  ];
+
+  // v49 纯视觉跟跑小战宠目录（无数值膨胀）
+  window.TAIKOU_PETS = [
+    {
+      id: 'none',
+      name: '单骑出阵',
+      cost: 0,
+      emoji: '⚔️',
+      bgColor: '#ECE9E0',
+      desc: '名将独自疾行冲阵。'
+    },
+    {
+      id: 'shiba',
+      name: '忠犬柴丸',
+      cost: 200,
+      emoji: '🐕',
+      bgColor: '#FDE68A',
+      desc: '金棕柴犬紧随脚步，连斩时欢快跃起。'
+    },
+    {
+      id: 'panda',
+      name: '团子熊猫',
+      cost: 280,
+      emoji: '🐼',
+      bgColor: '#E5E7EB',
+      desc: '黑白圆团小熊猫，呼应三下动物单元。'
+    },
+    {
+      id: 'rabbit',
+      name: '玉兔白雪',
+      cost: 360,
+      emoji: '🐰',
+      bgColor: '#FCE7F3',
+      desc: '长耳弹跳小白兔，软萌陪伴每一关。'
+    },
+    {
+      id: 'horse',
+      name: '赤兔小驹',
+      cost: 480,
+      emoji: '🐎',
+      bgColor: '#FED7AA',
+      desc: '栗色战国小骏马，飞扬鬃毛一路同行。'
+    }
+  ];
+
   const STORE_KEY = 'taikou_rush_v44';
   const LEGACY_PROGRESS_KEY = 'taikou_english_progress_v2';
   const LEGACY_HERO_KEY = 'taikou_english_hero_v2';
@@ -130,7 +218,7 @@
 
   function getDefaultState() {
     return {
-      version: 'v48',
+      version: 'v49',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
       unitCursorMap: makeEmptyUnitMap(),
@@ -140,6 +228,13 @@
         'minjiao-3b': makeEmptyUnitMap()
       },
       bookCursorMap: { 'minjiao-3a': 0, 'minjiao-3b': 0 },
+      conqueredCastles: {},
+      activeBladeId: 'crimson',
+      unlockedBlades: ['crimson'],
+      activePetId: 'none',
+      unlockedPets: ['none'],
+      blitzBestKills: 0,
+      blitzBestCombo: 0,
       gold: 100,
       merit: 0,
       attendanceDays: [],
@@ -194,7 +289,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v48';
+    st.version = 'v49';
     const validIds = getValidBookIds();
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
@@ -265,6 +360,27 @@
       st.unlockedGenerals = ['tokichiro'];
     }
     if (!st.unlockedGenerals.includes('tokichiro')) st.unlockedGenerals.unshift('tokichiro');
+
+    if (!st.conqueredCastles || typeof st.conqueredCastles !== 'object') {
+      st.conqueredCastles = {};
+    }
+    if (!Array.isArray(st.unlockedBlades) || st.unlockedBlades.length === 0) {
+      st.unlockedBlades = ['crimson'];
+    }
+    if (!st.unlockedBlades.includes('crimson')) st.unlockedBlades.unshift('crimson');
+    if (!window.TAIKOU_BLADES.some(b => b.id === st.activeBladeId) || !st.unlockedBlades.includes(st.activeBladeId)) {
+      st.activeBladeId = 'crimson';
+    }
+    if (!Array.isArray(st.unlockedPets) || st.unlockedPets.length === 0) {
+      st.unlockedPets = ['none'];
+    }
+    if (!st.unlockedPets.includes('none')) st.unlockedPets.unshift('none');
+    if (!window.TAIKOU_PETS.some(p => p.id === st.activePetId) || !st.unlockedPets.includes(st.activePetId)) {
+      st.activePetId = 'none';
+    }
+    st.blitzBestKills = Math.max(0, Math.floor(Number(st.blitzBestKills) || 0));
+    st.blitzBestCombo = Math.max(0, Math.floor(Number(st.blitzBestCombo) || 0));
+
     if (st.todayDate !== getTodayStr()) {
       st.todayDate = getTodayStr();
       st.todayStagesDone = 0;
@@ -379,19 +495,52 @@
       return Math.max(0, Math.min(Math.max(0, r.count - 1), raw));
     },
 
+    getCastleKey(bookId, unitIndex) {
+      const id = bookId || this.getActiveBookId();
+      const u = Number(unitIndex || this.getActiveUnitIndex(id));
+      return `${id}:${u}`;
+    },
+
+    isCastleConquered(bookId, unitIndex) {
+      const key = this.getCastleKey(bookId, unitIndex);
+      return !!(this.state.conqueredCastles && this.state.conqueredCastles[key]);
+    },
+
+    getConqueredCastleCount() {
+      const books = (window.curriculumStore && window.curriculumStore.getBooks) ? window.curriculumStore.getBooks() : [];
+      let count = 0;
+      books.forEach(b => {
+        b.units.forEach(u => {
+          if (this.isCastleConquered(b.id, u.unitIndex)) count++;
+        });
+      });
+      return count;
+    },
+
+    getTotalCastleCount() {
+      const books = (window.curriculumStore && window.curriculumStore.getBooks) ? window.curriculumStore.getBooks() : [];
+      return books.reduce((sum, b) => sum + b.units.length, 0) || 8;
+    },
+
     getUnitProgress(unitIndex, bookId) {
       const id = bookId || this.getActiveBookId();
       const r = this.getUnitRange(unitIndex, id);
-      if (!r) return { unitIndex: 1, name: 'Unit 1', cursor: 0, total: 1, pct: 4, start: 0 };
+      if (!r) return { unitIndex: 1, name: 'Unit 1', castleName: '清洲城', cursor: 0, total: 1, pct: 4, start: 0, isConquered: false, isSiegeNext: false };
       const cursor = this.getUnitCursor(r.unitIndex, id);
       const pct = r.count > 0 ? Math.max(4, Math.min(100, Math.round(((cursor + 1) / r.count) * 100))) : 4;
+      const stageSize = (window.curriculumStore && window.curriculumStore.getStageSize) ? window.curriculumStore.getStageSize() : 6;
+      const isConquered = this.isCastleConquered(id, r.unitIndex);
+      const isSiegeNext = r.count > 0 && (cursor + stageSize >= r.count);
       return {
         unitIndex: r.unitIndex,
         name: r.name,
+        castleName: r.castleName || `第${r.unitIndex}城`,
         cursor,
         total: r.count,
         pct,
-        start: r.start
+        start: r.start,
+        isConquered,
+        isSiegeNext
       };
     },
 
@@ -471,6 +620,112 @@
       this.state.activeGeneralId = id;
       this.save();
       return true;
+    },
+
+    getActiveBlade() {
+      return window.TAIKOU_BLADES.find(b => b.id === this.state.activeBladeId) || window.TAIKOU_BLADES[0];
+    },
+
+    isBladeUnlocked(id) {
+      return Array.isArray(this.state.unlockedBlades) && this.state.unlockedBlades.includes(id);
+    },
+
+    unlockBlade(id) {
+      const blade = window.TAIKOU_BLADES.find(b => b.id === id);
+      if (!blade) return { ok: false, error: '未找到该刀光' };
+      if (this.isBladeUnlocked(id)) return { ok: true, already: true };
+      if (this.state.gold < blade.cost) {
+        return { ok: false, error: `金判不足，还差 ${blade.cost - this.state.gold} 贯` };
+      }
+      this.state.gold -= blade.cost;
+      this.state.unlockedBlades.push(id);
+      this.state.activeBladeId = id;
+      this.save();
+      return { ok: true, blade };
+    },
+
+    selectBlade(id) {
+      if (!this.isBladeUnlocked(id)) return false;
+      this.state.activeBladeId = id;
+      this.save();
+      return true;
+    },
+
+    getActivePet() {
+      return window.TAIKOU_PETS.find(p => p.id === this.state.activePetId) || window.TAIKOU_PETS[0];
+    },
+
+    isPetUnlocked(id) {
+      return Array.isArray(this.state.unlockedPets) && this.state.unlockedPets.includes(id);
+    },
+
+    unlockPet(id) {
+      const pet = window.TAIKOU_PETS.find(p => p.id === id);
+      if (!pet) return { ok: false, error: '未找到该战宠' };
+      if (this.isPetUnlocked(id)) return { ok: true, already: true };
+      if (this.state.gold < pet.cost) {
+        return { ok: false, error: `金判不足，还差 ${pet.cost - this.state.gold} 贯` };
+      }
+      this.state.gold -= pet.cost;
+      this.state.unlockedPets.push(id);
+      this.state.activePetId = id;
+      this.save();
+      return { ok: true, pet };
+    },
+
+    selectPet(id) {
+      if (!this.isPetUnlocked(id)) return false;
+      this.state.activePetId = id;
+      this.save();
+      return true;
+    },
+
+    getBlitzWordPool() {
+      const bookId = this.getActiveBookId();
+      const words = window.curriculumStore.getFlatWords(bookId);
+      const ranges = window.curriculumStore.getUnitRanges(bookId);
+      const rangeByUnit = {};
+      ranges.forEach(r => { rangeByUnit[r.unitIndex] = r; });
+      const learned = words.filter((w, i) => {
+        const key = String(w.en).toLowerCase();
+        const r = rangeByUnit[w.unitIndex];
+        const localIdx = r ? (i - r.start) : i;
+        return localIdx < this.getUnitCursor(w.unitIndex, bookId) || !!this.state.srsMap[key];
+      });
+      if (learned.length >= 6) return learned;
+      const activeUnit = this.getActiveUnitIndex(bookId);
+      const unitWords = words.filter(w => w.unitIndex === activeUnit);
+      return unitWords.length >= 6 ? unitWords : words;
+    },
+
+    completeBlitz({ kills, maxCombo, score }) {
+      const oldRank = this.getCurrentRank();
+      const k = Math.max(0, Math.floor(Number(kills) || 0));
+      const mc = Math.max(0, Math.floor(Number(maxCombo) || 0));
+      const isNewRecord = k > (this.state.blitzBestKills || 0);
+      if (isNewRecord) this.state.blitzBestKills = k;
+      if (mc > (this.state.blitzBestCombo || 0)) this.state.blitzBestCombo = mc;
+
+      const baseGold = Math.min(120, 20 + k * 8 + mc * 3);
+      const goldBonus = this.state.activeGeneralId === 'nobunaga' ? Math.round(baseGold * 0.3) : 0;
+      const goldEarned = baseGold + goldBonus;
+      const meritEarned = 20 + Math.min(60, k * 4);
+      this.state.gold += goldEarned;
+      this.state.merit += meritEarned;
+
+      const today = getTodayStr();
+      if (!this.state.attendanceDays.includes(today)) {
+        this.state.attendanceDays.push(today);
+      }
+      this.save();
+      const newRank = this.getCurrentRank();
+      return {
+        goldEarned,
+        goldBonus,
+        meritEarned,
+        isNewRecord,
+        promotedRank: newRank.id !== oldRank.id ? newRank : null
+      };
     },
 
     isMastered(en) {
@@ -610,12 +865,30 @@
       const bookId = this.getActiveBookId();
       const totalWords = window.curriculumStore.getFlatWords(bookId).length;
 
+      let conqueredCastle = null;
+      let castleBonus = 0;
+
       if (mode === 'learn' && Array.isArray(words) && words.length > 0) {
         this.ensureBookMaps(bookId);
         const activeUnit = this.getActiveUnitIndex(bookId);
         const r = this.getUnitRange(activeUnit, bookId);
         if (r && r.count > 0) {
           const curLocal = Number(this.state.bookUnitCursorMap[bookId][activeUnit] || 0);
+          if (curLocal + words.length >= r.count) {
+            const cKey = this.getCastleKey(bookId, activeUnit);
+            if (!this.state.conqueredCastles || typeof this.state.conqueredCastles !== 'object') {
+              this.state.conqueredCastles = {};
+            }
+            if (!this.state.conqueredCastles[cKey]) {
+              const cName = r.castleName || `第${activeUnit}城`;
+              this.state.conqueredCastles[cKey] = {
+                castleName: cName,
+                conqueredAt: getTodayStr()
+              };
+              conqueredCastle = { key: cKey, castleName: cName, unitIndex: activeUnit };
+              castleBonus = 120;
+            }
+          }
           const nextLocal = (curLocal + words.length) % r.count;
           this.state.bookUnitCursorMap[bookId][activeUnit] = nextLocal;
           this.state.bookCursorMap[bookId] = r.start + nextLocal;
@@ -628,8 +901,8 @@
 
       const baseGold = 60 + Math.min(80, Math.round((score || 0) / 25)) + (maxCombo || 0) * 5;
       const goldBonus = this.state.activeGeneralId === 'nobunaga' ? Math.round(baseGold * 0.3) : 0;
-      const goldEarned = baseGold + goldBonus;
-      const meritEarned = 50 + (missedWords && missedWords.length === 0 ? 35 : 15);
+      const goldEarned = baseGold + goldBonus + castleBonus;
+      const meritEarned = 50 + (missedWords && missedWords.length === 0 ? 35 : 15) + (conqueredCastle ? 40 : 0);
       this.state.gold += goldEarned;
       this.state.merit += meritEarned;
       this.state.totalStagesWon = (this.state.totalStagesWon || 0) + 1;
@@ -650,6 +923,8 @@
       return {
         goldEarned,
         goldBonus,
+        castleBonus,
+        conqueredCastle,
         meritEarned,
         promotedRank: newRank.id !== oldRank.id ? newRank : null
       };

@@ -82,13 +82,20 @@
 
   const state = {
     screen: 'home', // home | battle
-    mode: 'idle', // idle | learn | review
-    phase: 'idle', // idle | warmup | running | boss | summary
+    mode: 'idle', // idle | learn | review | blitz
+    phase: 'idle', // idle | warmup | running | boss | summary | blitz
     hp: 5,
     maxHp: 5,
     combo: 0,
     maxCombo: 0,
     score: 0,
+    isSiegeStage: false,
+    castleName: '',
+    blitzTimeLeft: 30.0,
+    blitzKills: 0,
+    buildTargetChunks: [],
+    buildProgress: 0,
+    armoryTab: 'generals',
     waveWords: [],
     waveDialogues: [],
     queue: [],
@@ -97,7 +104,7 @@
     missedItems: [],
     bossShields: BOSS_SHIELDS_MAX,
     bossQueue: [],
-    currentItem: null, // { kind: 'word'|'qa'|'blank', data, isRetry, isBlindListen }
+    currentItem: null, // { kind: 'word'|'spell'|'qa'|'blank'|'build', data, isRetry, isBlindListen, spellInfo }
     options: [],
     revealCn: false,
     revealWord: true,
@@ -124,6 +131,7 @@
     flyingEnemies: [],
     afterimages: [],
     slashMarks: [],
+    lightningBolts: [],
     petals: []
   };
 
@@ -326,8 +334,9 @@
     const up = store.getUnitProgress();
     const rank = store.getCurrentRank();
     const gen = store.getActiveGeneral();
+    const blade = store.getActiveBlade();
+    const pet = store.getActivePet();
     const dueCount = store.getDueReviewCount();
-    const unlockedCount = store.state.unlockedGenerals.length;
 
     const avatarEl = document.getElementById('home-hero-avatar');
     if (avatarEl) {
@@ -339,6 +348,8 @@
     document.getElementById('home-gold-val').textContent = store.state.gold;
     document.getElementById('home-streak-val').textContent = Math.max(1, store.state.streakDays);
     document.getElementById('home-merit-val').textContent = store.state.merit;
+    const castleVal = document.getElementById('home-castle-val');
+    if (castleVal) castleVal.textContent = `${store.getConqueredCastleCount()}/${store.getTotalCastleCount()}`;
 
     const books = window.curriculumStore.getBooks();
     const bookSwitch = document.getElementById('home-book-switch');
@@ -352,7 +363,9 @@
     const legacyBookLabel = document.getElementById('home-book-label');
     if (legacyBookLabel) legacyBookLabel.textContent = book.shortTitle;
     document.getElementById('home-word-pos').textContent = `本单元 ${up.cursor + 1} / ${up.total} 词`;
-    document.getElementById('home-unit-title').textContent = up.name;
+    document.getElementById('home-unit-title').textContent = up.isConquered
+      ? `${up.name} · ${up.castleName}（已破）`
+      : `${up.name} · ${up.castleName}`;
     document.getElementById('home-progress-fill').style.width = `${up.pct}%`;
 
     const unitBar = document.getElementById('home-unit-bar');
@@ -361,9 +374,19 @@
       const ranges = window.curriculumStore.getUnitRanges(book.id);
       unitBar.innerHTML = ranges.map((r, idx) => {
         const lbl = shortLabels[idx] || `U${r.unitIndex}`;
+        const conquered = store.isCastleConquered(book.id, r.unitIndex);
         const active = r.unitIndex === up.unitIndex ? ' is-active' : '';
-        return `<button class="home-unit-btn${active}" data-unit="${r.unitIndex}" onclick="window.rushApp.selectHomeUnit(${r.unitIndex})">${lbl}</button>`;
+        const conqCls = conquered ? ' is-conquered' : '';
+        const stamp = conquered ? '<span class="unit-stamp">印</span>' : '';
+        return `<button class="home-unit-btn${active}${conqCls}" data-unit="${r.unitIndex}" onclick="window.rushApp.selectHomeUnit(${r.unitIndex})">${lbl}${stamp}</button>`;
       }).join('');
+    }
+
+    const learnBtn = document.getElementById('btn-home-learn');
+    if (learnBtn) {
+      const isSiegeReady = up.isSiegeNext && !up.isConquered;
+      learnBtn.classList.toggle('is-siege', isSiegeReady);
+      learnBtn.textContent = isSiegeReady ? `攻城决战 · ${up.castleName}` : '出征学新词';
     }
 
     const dueEl = document.getElementById('home-due-badge');
@@ -371,12 +394,22 @@
       dueEl.textContent = dueCount > 0 ? `${dueCount} 词到期` : '暂无到期';
     }
 
+    const blitzEl = document.getElementById('home-blitz-badge');
+    if (blitzEl) {
+      const best = store.state.blitzBestKills || 0;
+      blitzEl.textContent = best > 0 ? `纪录 ${best} 斩` : '冲纪录';
+    }
+
     const genThumb = document.getElementById('home-gen-thumb');
     if (genThumb) genThumb.src = gen.portrait;
     document.getElementById('home-gen-title').textContent = gen.name;
     const genSubEl = document.getElementById('home-gen-sub');
-    if (genSubEl) genSubEl.textContent = gen.perkTitle ? `${gen.school} · ${gen.perkTitle}` : gen.school;
-    document.getElementById('home-gen-count').textContent = `切换名将 ${unlockedCount}/${window.TAIKOU_GENERALS.length}`;
+    if (genSubEl) {
+      const petPart = pet.id !== 'none' ? ` · ${pet.name}` : '';
+      genSubEl.textContent = `${blade.name}${petPart}`;
+    }
+    const genCount = document.getElementById('home-gen-count');
+    if (genCount) genCount.textContent = '名将 · 装扮';
   }
 
   function showBattleScreen() {
@@ -387,6 +420,10 @@
   }
 
   function prepareStage(mode) {
+    if (nextQuestionTimer) {
+      clearTimeout(nextQuestionTimer);
+      nextQuestionTimer = null;
+    }
     const store = window.rushStore;
     if (store.isDailyLimited()) {
       showToast('今日护眼限额已满，可在家长面板解除限制');
@@ -407,24 +444,36 @@
     }
 
     const unitIndex = words[0]?.unitIndex || 1;
+    const up = store.getUnitProgress(unitIndex, bookId);
     const dialogues = window.curriculumStore.getStageDialogues(bookId, unitIndex, BOSS_SHIELDS_MAX);
 
     state.mode = mode;
     state.unitThemeIndex = unitIndex;
+    state.isSiegeStage = mode === 'learn' && up.isSiegeNext && !up.isConquered;
+    state.castleName = up.castleName || '';
     state.hp = state.maxHp;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
+    state.blitzKills = 0;
+    state.buildTargetChunks = [];
+    state.buildProgress = 0;
     state.waveWords = words;
     state.waveDialogues = dialogues;
-    state.queue = words.map((w, idx) => ({
-      data: w,
-      sprite: idx % 2 === 0 ? 'goblin' : 'ninja',
-      isRetry: false,
-      isBlindListen: mode === 'review' && (
+    state.queue = words.map((w, idx) => {
+      const isBlind = mode === 'review' && (
         words.length >= 5 ? (idx === 2 || idx === 4) : idx === Math.min(1, words.length - 1)
-      )
-    }));
+      );
+      const canSpell = /^[a-zA-Z]{3,12}$/.test(String(w.en || '').trim());
+      const isSpell = !isBlind && canSpell && (idx === 2 || idx === 4 || (mode === 'learn' && idx === 3 && words.length >= 4 && !/^[a-zA-Z]{3,12}$/.test(String(words[2]?.en || '').trim())));
+      return {
+        data: w,
+        sprite: idx % 2 === 0 ? 'goblin' : 'ninja',
+        isRetry: false,
+        isBlindListen: isBlind,
+        questionMode: isSpell ? 'spell' : 'word'
+      };
+    });
     state.clearedCount = 0;
     state.missedMap = new Map();
     state.missedItems = [];
@@ -436,9 +485,72 @@
     state.flyingEnemies = [];
     state.afterimages = [];
     state.slashMarks = [];
+    state.lightningBolts = [];
     state.bossFlash = 0;
     state.currentItem = null;
     return true;
+  }
+
+  function startBlitz() {
+    if (nextQuestionTimer) {
+      clearTimeout(nextQuestionTimer);
+      nextQuestionTimer = null;
+    }
+    playSfx('drum');
+    const store = window.rushStore;
+    const pool = store.getBlitzWordPool();
+    if (!pool || pool.length === 0) {
+      showToast('词库为空，无法开启极速斩');
+      return;
+    }
+    const seeded = shuffle(pool).slice(0, Math.min(10, pool.length));
+    state.mode = 'blitz';
+    state.phase = 'blitz';
+    state.unitThemeIndex = store.getActiveUnitIndex();
+    state.isSiegeStage = false;
+    state.castleName = '';
+    state.hp = state.maxHp;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.score = 0;
+    state.blitzTimeLeft = 30.0;
+    state.blitzKills = 0;
+    state.buildTargetChunks = [];
+    state.buildProgress = 0;
+    state.waveWords = pool;
+    state.waveDialogues = [];
+    state.queue = seeded.map((w, idx) => ({
+      data: w,
+      sprite: idx % 2 === 0 ? 'goblin' : 'ninja',
+      isRetry: false,
+      isBlindListen: false,
+      questionMode: (idx % 4 === 2 && /^[a-zA-Z]{3,12}$/.test(String(w.en || '').trim())) ? 'spell' : 'word'
+    }));
+    state.clearedCount = 0;
+    state.missedMap = new Map();
+    state.missedItems = [];
+    state.projectiles = [];
+    state.particles = [];
+    state.callouts = [];
+    state.flyingEnemies = [];
+    state.afterimages = [];
+    state.slashMarks = [];
+    state.lightningBolts = [];
+    state.bossFlash = 0;
+    state.currentItem = null;
+    closeModal('modal-warmup');
+    closeModal('modal-summary');
+    showBattleScreen();
+    state.callouts.push({
+      text: '30秒极速斩！',
+      x: viewW * 0.48,
+      y: viewH * 0.45,
+      life: 1.0,
+      maxLife: 1.0,
+      color: '#D97706',
+      size: 30
+    });
+    loadNextQuestion();
   }
 
   function startLearn(skipWarmup = false) {
@@ -535,7 +647,7 @@
       state.bossQueue = state.waveDialogues.slice();
     }
     state.callouts.push({
-      text: '天守大将登场！',
+      text: state.isSiegeStage && state.castleName ? `${state.castleName}守将登场！` : '天守大将登场！',
       x: viewW * 0.48,
       y: viewH * 0.45,
       life: 1.25,
@@ -544,6 +656,41 @@
       size: 28
     });
     loadNextQuestion();
+  }
+
+  function createSpellChallenge(wordObj) {
+    const raw = String(wordObj.en || '').trim();
+    if (!/^[a-zA-Z]{3,12}$/.test(raw)) return null;
+    const chars = raw.split('');
+    const vowelIdx = [];
+    const innerIdx = [];
+    for (let i = 1; i < chars.length; i++) {
+      if ('aeiouAEIOU'.includes(chars[i])) vowelIdx.push(i);
+      if (i < chars.length - 1) innerIdx.push(i);
+    }
+    const poolIdx = vowelIdx.length > 0 ? vowelIdx : (innerIdx.length > 0 ? innerIdx : [1]);
+    const missIdx = poolIdx[Math.floor(raw.length / 2) % poolIdx.length];
+    const answerLetter = chars[missIdx].toLowerCase();
+    const masked = chars.map((ch, i) => (i === missIdx ? '_' : ch)).join(' ');
+    const vowels = ['a', 'e', 'i', 'o', 'u'];
+    const common = ['r', 's', 't', 'l', 'n', 'm', 'p', 'd', 'c', 'b'];
+    const candidateSet = vowels.includes(answerLetter) ? vowels.concat(common) : common.concat(vowels);
+    const distractors = shuffle(candidateSet.filter(c => c !== answerLetter)).slice(0, 3);
+    const options = shuffle([answerLetter, ...distractors]).map(ch => ({
+      label: ch,
+      isCorrect: ch === answerLetter,
+      speak: raw
+    }));
+    return { masked, answerLetter, missIdx, options };
+  }
+
+  function createSentenceChunks(answerEn) {
+    const words = String(answerEn || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length < 3 || words.length > 7) return null;
+    if (words.length <= 4) return words;
+    if (words.length === 5) return [words[0], words[1], words[2] + ' ' + words[3], words[4]];
+    if (words.length === 6) return [words[0] + ' ' + words[1], words[2], words[3] + ' ' + words[4], words[5]];
+    return [words[0] + ' ' + words[1], words[2] + ' ' + words[3], words[4] + ' ' + words[5], words[6]];
   }
 
   function buildWordOptions(targetWord) {
@@ -564,27 +711,63 @@
     }));
   }
 
+  function refillBlitzQueue() {
+    if (state.phase !== 'blitz') return;
+    const pool = state.waveWords && state.waveWords.length > 0 ? state.waveWords : window.rushStore.getBlitzWordPool();
+    while (state.queue.length < 5 && pool.length > 0) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const canSpell = /^[a-zA-Z]{3,12}$/.test(String(pick.en || '').trim());
+      state.queue.push({
+        data: pick,
+        sprite: Math.random() > 0.5 ? 'goblin' : 'ninja',
+        isRetry: false,
+        isBlindListen: false,
+        questionMode: canSpell && Math.random() < 0.25 ? 'spell' : 'word'
+      });
+    }
+  }
+
   function loadNextQuestion() {
     state.locked = false;
     state.revealCn = false;
     state.elapsed = 0;
-    state.questionDuration = getQuestionDuration();
+    state.questionDuration = state.phase === 'blitz' ? Infinity : getQuestionDuration();
     state.timer = state.questionDuration;
+    state.buildTargetChunks = [];
+    state.buildProgress = 0;
 
-    if (state.phase === 'running') {
+    if (state.phase === 'running' || state.phase === 'blitz') {
+      if (state.phase === 'blitz') refillBlitzQueue();
       if (state.queue.length === 0) {
-        enterBossPhase();
+        if (state.phase === 'blitz') {
+          finishBlitz();
+        } else {
+          enterBossPhase();
+        }
         return;
       }
       const front = state.queue[0];
-      state.revealWord = !front.isBlindListen;
-      state.currentItem = {
-        kind: 'word',
-        data: front.data,
-        isRetry: front.isRetry,
-        isBlindListen: !!front.isBlindListen
-      };
-      state.options = buildWordOptions(front.data);
+      const spellInfo = front.questionMode === 'spell' ? createSpellChallenge(front.data) : null;
+      if (spellInfo) {
+        state.revealWord = true;
+        state.currentItem = {
+          kind: 'spell',
+          data: front.data,
+          isRetry: front.isRetry,
+          isBlindListen: false,
+          spellInfo
+        };
+        state.options = spellInfo.options;
+      } else {
+        state.revealWord = !front.isBlindListen;
+        state.currentItem = {
+          kind: 'word',
+          data: front.data,
+          isRetry: front.isRetry,
+          isBlindListen: !!front.isBlindListen
+        };
+        state.options = buildWordOptions(front.data);
+      }
     } else if (state.phase === 'boss') {
       if (state.bossShields <= 0) {
         finishStage(true);
@@ -592,8 +775,24 @@
       }
       state.revealWord = true;
       const dlg = state.bossQueue[0] || state.waveDialogues[0];
-      state.currentItem = { kind: dlg.kind, data: dlg, isRetry: false, isBlindListen: false };
-      state.options = buildDialogueOptions(dlg);
+      const chunks = (state.bossShields === 1 || state.forceNextBuild) ? createSentenceChunks(dlg.answerEn) : null;
+      state.forceNextBuild = false;
+      if (chunks) {
+        state.buildTargetChunks = chunks;
+        state.buildProgress = 0;
+        const shuffledChunks = shuffle(chunks.map((txt, targetIdx) => ({
+          label: txt,
+          targetIdx,
+          isCorrect: false,
+          used: false,
+          speak: txt
+        })));
+        state.currentItem = { kind: 'build', data: dlg, isRetry: false, isBlindListen: false };
+        state.options = shuffledChunks;
+      } else {
+        state.currentItem = { kind: dlg.kind, data: dlg, isRetry: false, isBlindListen: false };
+        state.options = buildDialogueOptions(dlg);
+      }
     } else {
       return;
     }
@@ -605,7 +804,7 @@
 
   function speakCurrentPrompt() {
     if (!state.currentItem) return;
-    if (state.currentItem.kind === 'word') {
+    if (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell') {
       speakText(state.currentItem.data.en);
     } else {
       speakText(state.currentItem.data.promptEn.replace('___', 'blank'));
@@ -614,11 +813,13 @@
 
   function handlePromptClick() {
     if (!state.currentItem) return;
-    if (state.currentItem.kind !== 'word') {
+    if (state.currentItem.kind !== 'word' && state.currentItem.kind !== 'spell') {
       state.revealCn = !state.revealCn;
       const subEl = document.getElementById('prompt-sub');
       if (subEl) {
-        subEl.textContent = state.revealCn ? state.currentItem.data.promptCn : '点击可听原句并看中文提示';
+        subEl.textContent = state.revealCn
+          ? (state.currentItem.kind === 'build' ? `${state.currentItem.data.promptCn} · ${state.currentItem.data.answerCn}` : state.currentItem.data.promptCn)
+          : (state.currentItem.kind === 'build' ? '按顺序点击右侧词块拼出应答' : '点击可听原句并看中文提示');
       }
     } else if (state.currentItem.isBlindListen && !state.revealWord) {
       state.revealWord = true;
@@ -630,31 +831,51 @@
   function renderCommandDock() {
     const item = state.currentItem;
     if (!item) return;
-    const isQa = item.kind !== 'word';
-    const isBlindHidden = !isQa && item.isBlindListen && !state.revealWord;
+    const isSpell = item.kind === 'spell';
+    const isBuild = item.kind === 'build';
+    const isQa = item.kind === 'qa' || item.kind === 'blank' || isBuild;
+    const isBlindHidden = item.kind === 'word' && item.isBlindListen && !state.revealWord;
     const card = document.getElementById('prompt-card');
     card.classList.toggle('is-retry', !!item.isRetry);
     card.classList.toggle('is-boss', state.phase === 'boss');
     card.classList.toggle('is-blind', isBlindHidden);
 
     document.getElementById('prompt-tag').textContent = state.phase === 'boss'
-      ? (item.kind === 'blank' ? '大将填空破盾' : '大将问答破盾')
-      : (item.isBlindListen ? '听音盲斩' : (item.isRetry ? '错词重战' : '单词斩击'));
+      ? (isBuild ? '积木拼句破盾' : (item.kind === 'blank' ? '大将填空破盾' : '大将问答破盾'))
+      : (isSpell ? '缺字补拼' : (item.isBlindListen ? '听音盲斩' : (item.isRetry ? '错词重战' : (state.phase === 'blitz' ? '极速连斩' : '单词斩击'))));
 
     const mainEl = document.getElementById('prompt-main');
     mainEl.classList.toggle('is-qa', isQa || isBlindHidden);
     mainEl.textContent = isQa
       ? item.data.promptEn
-      : (isBlindHidden ? '🔊 听音辨义' : item.data.en);
+      : (isSpell ? item.spellInfo.masked : (isBlindHidden ? '🔊 听音辨义' : item.data.en));
+
+    const slotsEl = document.getElementById('prompt-build-slots');
+    if (slotsEl) {
+      if (isBuild) {
+        slotsEl.classList.remove('hidden');
+        slotsEl.innerHTML = state.buildTargetChunks.map((chunk, i) => {
+          const filled = i < state.buildProgress;
+          return `<span class="build-slot${filled ? ' is-filled' : ''}">${filled ? chunk : '___'}</span>`;
+        }).join('');
+      } else {
+        slotsEl.classList.add('hidden');
+        slotsEl.innerHTML = '';
+      }
+    }
 
     const subEl = document.getElementById('prompt-sub');
-    subEl.textContent = isQa
-      ? (state.revealCn ? item.data.promptCn : '点击可听原句并看中文提示')
-      : (isBlindHidden ? '点击重播或查看拼写' : (item.data.ipa || item.data.unitName));
+    subEl.textContent = isBuild
+      ? (state.revealCn ? `${item.data.promptCn} · ${item.data.answerCn}` : '按顺序点击右侧词块拼出应答')
+      : (isQa
+        ? (state.revealCn ? item.data.promptCn : '点击可听原句并看中文提示')
+        : (isSpell
+          ? `${item.data.emoji} ${item.data.cn} · 补全缺少的字母`
+          : (isBlindHidden ? '点击重播或查看拼写' : (item.data.ipa || item.data.unitName))));
 
     const timerWrap = card.querySelector('.prompt-timer');
     if (timerWrap) {
-      const untimed = !Number.isFinite(state.questionDuration);
+      const untimed = state.phase !== 'blitz' && !Number.isFinite(state.questionDuration);
       timerWrap.classList.toggle('is-untimed', untimed);
       const fill = document.getElementById('prompt-timer-fill');
       if (fill && untimed) {
@@ -666,30 +887,51 @@
     const btns = document.querySelectorAll('#options-grid .option-btn');
     btns.forEach((btn, idx) => {
       const opt = state.options[idx];
-      btn.classList.remove('is-correct', 'is-wrong');
+      btn.classList.remove('is-correct', 'is-wrong', 'is-used', 'is-hidden-slot');
       btn.classList.toggle('is-qa', isQa);
-      btn.disabled = false;
-      btn.querySelector('.option-text').textContent = opt ? opt.label : '';
+      btn.classList.toggle('is-spell', isSpell);
+      if (!opt) {
+        btn.classList.add('is-hidden-slot');
+        btn.disabled = true;
+        btn.querySelector('.option-text').textContent = '';
+        return;
+      }
+      if (isBuild && opt.used) {
+        btn.classList.add('is-used');
+        btn.disabled = true;
+      } else {
+        btn.disabled = false;
+      }
+      btn.querySelector('.option-text').textContent = opt.label;
     });
   }
 
   function updateBattleHud() {
-    document.getElementById('hud-hp').textContent = `❤️ ${state.hp}/${state.maxHp}`;
+    document.getElementById('hud-hp').textContent = state.phase === 'blitz'
+      ? `斩敌 ${state.blitzKills}`
+      : `❤️ ${state.hp}/${state.maxHp}`;
     document.getElementById('hud-combo').textContent = `连斩 x${state.combo}`;
-    const total = state.waveWords.length + BOSS_SHIELDS_MAX;
-    const done = state.phase === 'boss'
-      ? state.waveWords.length + (BOSS_SHIELDS_MAX - state.bossShields)
-      : state.clearedCount;
 
     const progEl = document.getElementById('hud-progress');
-    if (state.phase === 'boss') {
-      progEl.textContent = '天守大将';
+    progEl.classList.remove('is-blitz', 'is-blitz-danger');
+    if (state.phase === 'blitz') {
+      const t = Math.max(0, state.blitzTimeLeft);
+      progEl.textContent = `⏱ ${t.toFixed(1)}s`;
+      progEl.classList.add(t <= 8 ? 'is-blitz-danger' : 'is-blitz');
+      document.getElementById('stage-progress-fill').style.width = `${Math.round((t / 30.0) * 100)}%`;
     } else {
-      const shown = Math.min(state.waveWords.length, state.clearedCount + 1);
-      progEl.textContent = window.innerWidth <= 480 ? `${shown}/${state.waveWords.length}` : `第 ${shown}/${state.waveWords.length} 敌`;
+      const total = state.waveWords.length + BOSS_SHIELDS_MAX;
+      const done = state.phase === 'boss'
+        ? state.waveWords.length + (BOSS_SHIELDS_MAX - state.bossShields)
+        : state.clearedCount;
+      if (state.phase === 'boss') {
+        progEl.textContent = state.isSiegeStage && state.castleName ? `${state.castleName}守将` : '天守大将';
+      } else {
+        const shown = Math.min(state.waveWords.length, state.clearedCount + 1);
+        progEl.textContent = window.innerWidth <= 480 ? `${shown}/${state.waveWords.length}` : `第 ${shown}/${state.waveWords.length} 敌`;
+      }
+      document.getElementById('stage-progress-fill').style.width = `${Math.round((done / Math.max(1, total)) * 100)}%`;
     }
-
-    document.getElementById('stage-progress-fill').style.width = `${Math.round((done / Math.max(1, total)) * 100)}%`;
 
     const bossBar = document.getElementById('boss-shield-bar');
     bossBar.classList.toggle('hidden', state.phase !== 'boss');
@@ -722,171 +964,285 @@
   }
 
   function selectOption(idx) {
-    if (state.locked || (state.phase !== 'running' && state.phase !== 'boss')) return;
+    if (state.locked || (state.phase !== 'running' && state.phase !== 'boss' && state.phase !== 'blitz')) return;
     const opt = state.options[idx];
     if (!opt || !state.currentItem) return;
-    state.locked = true;
 
-    const btns = document.querySelectorAll('#options-grid .option-btn');
-    const gen = window.rushStore.getActiveGeneral();
-    const isWord = state.currentItem.kind === 'word';
-
-    if (opt.isCorrect) {
-      btns[idx].classList.add('is-correct');
-      if (isWord) window.rushStore.recordWordResult(state.currentItem.data.en, true);
-
-      state.combo++;
-      state.maxCombo = Math.max(state.maxCombo, state.combo);
-      const speedRatio = Number.isFinite(state.questionDuration)
-        ? (state.timer / state.questionDuration)
-        : Math.max(0, 1 - state.elapsed / 10);
-      const speedBonus = Math.round(speedRatio * 40);
-      state.score += 100 + speedBonus + state.combo * 20;
-      state.heroDash = 1.0;
-
-      const hx = viewW * 0.19;
-      const hy = viewH * 0.80;
-      const tx = state.phase === 'boss' ? viewW * 0.72 : getFrontMonsterX(viewW);
-      const ty = viewH * 0.80;
-
-      // 冲刺残影与刀光斩痕
-      for (let g = 0; g < 3; g++) {
-        state.afterimages.push({
-          x: hx + g * 24,
-          y: hy,
-          life: 0.28 + g * 0.05,
-          maxLife: 0.38
-        });
-      }
-      state.slashMarks.push({
-        x: tx,
-        y: ty - 48,
-        angle: -0.65 + (Math.random() - 0.5) * 0.4,
-        color: state.combo >= 3 ? '#F59E0B' : '#C83E2B',
-        life: 0.26,
-        maxLife: 0.26
-      });
-
-      // 藤吉郎战法：每 3 连斩恢复 1 点体力
-      if (gen.id === 'tokichiro' && state.combo > 0 && state.combo % 3 === 0 && state.hp < state.maxHp) {
-        state.hp += 1;
-        spawnBurst(hx, hy - 42, '#1F7A5A', 12);
-        state.callouts.push({
-          text: '连斩回血 +1',
-          x: hx + 16,
-          y: hy - 104,
-          life: 0.95,
-          maxLife: 0.95,
-          color: '#1F7A5A',
-          size: 22
-        });
-      }
-
-      // 盲斩答对后揭示拼写
-      if (state.currentItem.isBlindListen) {
-        state.revealWord = true;
+    // 积木拼句分步判定
+    if (state.currentItem.kind === 'build') {
+      if (opt.used) return;
+      if (opt.targetIdx === state.buildProgress) {
+        opt.used = true;
+        state.buildProgress++;
+        playTone('triangle', 580 + state.buildProgress * 120, 760 + state.buildProgress * 120, 0.09, 0.08);
         renderCommandDock();
-      }
-
-      // 三系正统名将专属弹道与音效
-      const callIdx = Math.min(gen.calls.length - 1, state.combo >= 4 ? 2 : (state.combo >= 2 ? 1 : 0));
-      const callText = state.phase === 'boss' ? '破盾斩！' : gen.calls[callIdx];
-      playSfx(state.phase === 'boss' ? 'shield' : gen.weaponStyle);
-
-      if (gen.weaponStyle === 'shuriken') {
-        for (let k = 0; k < 3; k++) {
-          state.projectiles.push({
-            style: 'shuriken',
-            sx: hx + 26, sy: hy - 44 + (k - 1) * 14,
-            tx, ty: ty - 48 + (k - 1) * 10,
-            t: -k * 0.04, dur: 0.2, combo: state.combo
-          });
+        if (state.buildProgress < state.buildTargetChunks.length) {
+          return;
         }
-      } else if (gen.weaponStyle === 'musket') {
-        const shots = state.combo >= 2 ? 3 : 1;
-        for (let k = 0; k < shots; k++) {
-          state.projectiles.push({
-            style: 'musket',
-            sx: hx + 32, sy: hy - 46 + (k - (shots - 1) / 2) * 8,
-            tx, ty: ty - 46,
-            t: -k * 0.045, dur: 0.13, combo: state.combo
-          });
-        }
+        // 全部拼完 -> 触发大将破盾斩击！
+        state.locked = true;
+        triggerCorrectHit(idx);
       } else {
-        state.projectiles.push({
-          style: 'katana',
-          sx: hx + 28, sy: hy - 42,
-          tx, ty: ty - 48,
-          t: 0, dur: 0.18, combo: state.combo
-        });
+        state.locked = true;
+        handleWrong(idx);
       }
+      return;
+    }
 
-      state.callouts.push({
-        text: callText,
-        x: tx - 8,
-        y: ty - 96,
-        life: 0.95,
-        maxLife: 0.95,
-        color: state.combo >= 3 ? '#B47218' : '#C83E2B',
-        size: state.combo >= 3 ? 33 : 28
-      });
-
-      if (state.phase === 'boss') {
-        const replySpeech = state.currentItem.data.answerEn;
-        setTimeout(() => speakText(replySpeech), 160);
-        state.bossShields = Math.max(0, state.bossShields - 1);
-        state.bossHurt = 0.85;
-        state.bossFlash = 1.0;
-        state.bossQueue.shift();
-        state.hitStop = 0.06;
-        state.shake = 9;
-        spawnBurst(tx, ty - 52, '#2B5B84', 20);
-        spawnBurst(tx, ty - 52, '#F59E0B', 14);
-        updateBattleHud();
-        nextQuestionTimer = setTimeout(() => {
-          if (state.bossShields <= 0) finishStage(true);
-          else loadNextQuestion();
-        }, 1050);
-      } else {
-        state.hitStop = 0.055;
-        state.shake = 7;
-        const burstColor = gen.weaponStyle === 'shuriken' && state.combo >= 3 ? '#EA580C' : '#C83E2B';
-        spawnBurst(tx, ty - 44, burstColor, 16);
-        spawnBurst(tx, ty - 44, '#F59E0B', 10);
-        const defeated = state.queue.shift();
-        if (defeated) {
-          state.flyingEnemies.push({
-            sprite: defeated.sprite,
-            x: tx, y: ty,
-            vx: 380 + Math.random() * 140,
-            vy: -310,
-            rot: 0, vr: 9.2, life: 0.85
-          });
-          state.clearedCount++;
-        }
-        updateBattleHud();
-        nextQuestionTimer = setTimeout(loadNextQuestion, 440);
-      }
+    state.locked = true;
+    if (opt.isCorrect) {
+      triggerCorrectHit(idx);
     } else {
       handleWrong(idx);
+    }
+  }
+
+  function triggerCorrectHit(idx) {
+    const btns = document.querySelectorAll('#options-grid .option-btn');
+    const gen = window.rushStore.getActiveGeneral();
+    const blade = window.rushStore.getActiveBlade();
+    const isWord = state.currentItem.kind === 'word' || state.currentItem.kind === 'spell';
+
+    if (btns[idx]) btns[idx].classList.add('is-correct');
+    if (isWord) window.rushStore.recordWordResult(state.currentItem.data.en, true);
+
+    if (state.currentItem.kind === 'spell') {
+      const mainEl = document.getElementById('prompt-main');
+      if (mainEl) mainEl.textContent = state.currentItem.data.en;
+    }
+
+    state.combo++;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    if (state.phase === 'blitz') state.blitzKills++;
+
+    const speedRatio = Number.isFinite(state.questionDuration)
+      ? (state.timer / state.questionDuration)
+      : Math.max(0, 1 - state.elapsed / 10);
+    const speedBonus = Math.round(speedRatio * 40);
+    state.score += 100 + speedBonus + state.combo * 20;
+    state.heroDash = 1.0;
+
+    const hx = viewW * 0.19;
+    const hy = viewH * 0.80;
+    const tx = state.phase === 'boss' ? viewW * 0.72 : getFrontMonsterX(viewW);
+    const ty = viewH * 0.80;
+    const slashColor = state.combo >= 3 ? blade.comboColor : blade.mainColor;
+
+    // 冲刺残影与刀光斩痕（读取当前装备刀光色）
+    for (let g = 0; g < 3; g++) {
+      state.afterimages.push({
+        x: hx + g * 24,
+        y: hy,
+        life: 0.28 + g * 0.05,
+        maxLife: 0.38
+      });
+    }
+    state.slashMarks.push({
+      x: tx,
+      y: ty - 48,
+      angle: -0.65 + (Math.random() - 0.5) * 0.4,
+      color: slashColor,
+      fxType: blade.fxType,
+      life: 0.28,
+      maxLife: 0.28
+    });
+
+    if (blade.fxType === 'thunder') {
+      state.lightningBolts.push({
+        x: tx,
+        y: ty - 44,
+        life: 0.24,
+        maxLife: 0.24,
+        color: blade.comboColor
+      });
+    } else if (blade.fxType === 'sakura') {
+      spawnBurst(tx, ty - 50, '#F9A8D4', 10);
+    } else if (blade.fxType === 'flame') {
+      spawnBurst(tx, ty - 48, '#FACC15', 10);
+    }
+
+    // 藤吉郎战法：每 3 连斩恢复 1 点体力（非极速模式）
+    if (state.phase !== 'blitz' && gen.id === 'tokichiro' && state.combo > 0 && state.combo % 3 === 0 && state.hp < state.maxHp) {
+      state.hp += 1;
+      spawnBurst(hx, hy - 42, '#1F7A5A', 12);
+      state.callouts.push({
+        text: '连斩回血 +1',
+        x: hx + 16,
+        y: hy - 104,
+        life: 0.95,
+        maxLife: 0.95,
+        color: '#1F7A5A',
+        size: 22
+      });
+    }
+
+    // 盲斩答对后揭示拼写
+    if (state.currentItem.isBlindListen) {
+      state.revealWord = true;
+      renderCommandDock();
+    }
+
+    // 三系正统名将专属弹道与音效
+    const callIdx = Math.min(gen.calls.length - 1, state.combo >= 4 ? 2 : (state.combo >= 2 ? 1 : 0));
+    const callText = state.phase === 'boss'
+      ? (state.currentItem.kind === 'build' ? '拼句破盾！' : '破盾斩！')
+      : (state.currentItem.kind === 'spell' ? '补拼一闪！' : gen.calls[callIdx]);
+    playSfx(state.phase === 'boss' ? 'shield' : gen.weaponStyle);
+
+    if (gen.weaponStyle === 'shuriken') {
+      for (let k = 0; k < 3; k++) {
+        state.projectiles.push({
+          style: 'shuriken',
+          sx: hx + 26, sy: hy - 44 + (k - 1) * 14,
+          tx, ty: ty - 48 + (k - 1) * 10,
+          t: -k * 0.04, dur: 0.2, combo: state.combo,
+          color: slashColor
+        });
+      }
+    } else if (gen.weaponStyle === 'musket') {
+      const shots = state.combo >= 2 ? 3 : 1;
+      for (let k = 0; k < shots; k++) {
+        state.projectiles.push({
+          style: 'musket',
+          sx: hx + 32, sy: hy - 46 + (k - (shots - 1) / 2) * 8,
+          tx, ty: ty - 46,
+          t: -k * 0.045, dur: 0.13, combo: state.combo,
+          color: slashColor
+        });
+      }
+    } else {
+      state.projectiles.push({
+        style: 'katana',
+        sx: hx + 28, sy: hy - 42,
+        tx, ty: ty - 48,
+        t: 0, dur: 0.18, combo: state.combo,
+        color: slashColor
+      });
+    }
+
+    state.callouts.push({
+      text: callText,
+      x: tx - 8,
+      y: ty - 96,
+      life: 0.95,
+      maxLife: 0.95,
+      color: slashColor,
+      size: state.combo >= 3 ? 33 : 28
+    });
+
+    if (state.phase === 'boss') {
+      const replySpeech = state.currentItem.data.answerEn;
+      setTimeout(() => speakText(replySpeech), 160);
+      state.bossShields = Math.max(0, state.bossShields - 1);
+      state.bossHurt = 0.85;
+      state.bossFlash = 1.0;
+      state.bossQueue.shift();
+      state.hitStop = 0.06;
+      state.shake = 9;
+      spawnBurst(tx, ty - 52, '#2B5B84', 20);
+      spawnBurst(tx, ty - 52, blade.comboColor, 14);
+      updateBattleHud();
+      nextQuestionTimer = setTimeout(() => {
+        if (state.bossShields <= 0) finishStage(true);
+        else loadNextQuestion();
+      }, 1050);
+    } else {
+      state.hitStop = state.phase === 'blitz' ? 0.035 : 0.055;
+      state.shake = 7;
+      spawnBurst(tx, ty - 44, blade.burstColor, 16);
+      spawnBurst(tx, ty - 44, blade.comboColor, 10);
+      const defeated = state.queue.shift();
+      if (defeated) {
+        state.flyingEnemies.push({
+          sprite: defeated.sprite,
+          x: tx, y: ty,
+          vx: 380 + Math.random() * 140,
+          vy: -310,
+          rot: 0, vr: 9.2, life: 0.85
+        });
+        state.clearedCount++;
+      }
+      updateBattleHud();
+      nextQuestionTimer = setTimeout(loadNextQuestion, state.phase === 'blitz' ? 220 : 440);
     }
   }
 
   function handleWrong(clickedIdx) {
     playSfx('hit');
     state.combo = 0;
-    state.hp = Math.max(0, state.hp - 1);
     state.heroHurt = 0.85;
     state.shake = 10;
 
     const btns = document.querySelectorAll('#options-grid .option-btn');
     if (clickedIdx >= 0 && btns[clickedIdx]) btns[clickedIdx].classList.add('is-wrong');
+
+    if (state.currentItem && state.currentItem.kind === 'build') {
+      state.hp = Math.max(0, state.hp - 1);
+      state.bossLunge = 0.85;
+      state.callouts.push({
+        text: '顺序有误，重拼 -1',
+        x: viewW * 0.25,
+        y: viewH * 0.80 - 94,
+        life: 0.9,
+        maxLife: 0.9,
+        color: '#991B1B',
+        size: 22
+      });
+      spawnBurst(viewW * 0.19, viewH * 0.72, '#C83E2B', 10);
+      updateBattleHud();
+      nextQuestionTimer = setTimeout(() => {
+        if (state.hp <= 0) {
+          finishStage(false);
+        } else {
+          state.buildProgress = 0;
+          state.options.forEach(o => { if (o) o.used = false; });
+          state.locked = false;
+          renderCommandDock();
+        }
+      }, 620);
+      return;
+    }
+
+    if (state.phase === 'blitz') {
+      state.blitzTimeLeft = Math.max(0, state.blitzTimeLeft - 1.5);
+      state.options.forEach((opt, i) => {
+        if (opt && opt.isCorrect && btns[i]) btns[i].classList.add('is-correct');
+      });
+      state.callouts.push({
+        text: '答错 -1.5s',
+        x: viewW * 0.24,
+        y: viewH * 0.80 - 94,
+        life: 0.85,
+        maxLife: 0.85,
+        color: '#991B1B',
+        size: 23
+      });
+      spawnBurst(viewW * 0.19, viewH * 0.72, '#C83E2B', 10);
+      if (state.currentItem && (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell')) {
+        window.rushStore.recordWordResult(state.currentItem.data.en, false);
+        const w = state.currentItem.data;
+        const key = `w:${w.en.toLowerCase()}`;
+        if (!state.missedMap.has(key)) {
+          state.missedMap.set(key, true);
+          state.missedItems.push({ kind: 'word', en: w.en, cn: w.cn, speak: `${w.en}. ${w.sent}` });
+        }
+      }
+      state.queue.shift();
+      updateBattleHud();
+      nextQuestionTimer = setTimeout(() => {
+        if (state.blitzTimeLeft <= 0) finishBlitz();
+        else loadNextQuestion();
+      }, 480);
+      return;
+    }
+
+    state.hp = Math.max(0, state.hp - 1);
     state.options.forEach((opt, i) => {
       if (opt && opt.isCorrect && btns[i]) btns[i].classList.add('is-correct');
     });
 
     if (state.currentItem) {
-      if (state.currentItem.kind === 'word') {
+      if (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell') {
         const w = state.currentItem.data;
         window.rushStore.recordWordResult(w.en, false);
         const key = `w:${w.en.toLowerCase()}`;
@@ -933,6 +1289,95 @@
     }, 680);
   }
 
+  function renderSummaryMissed() {
+    const listEl = document.getElementById('summary-missed-list');
+    const secEl = document.getElementById('summary-missed-section');
+    if (state.missedItems.length === 0) {
+      secEl.classList.add('hidden');
+      return;
+    }
+    secEl.classList.remove('hidden');
+    listEl.innerHTML = '';
+    state.missedItems.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'missed-row';
+      const main = document.createElement('div');
+      main.className = 'missed-main';
+      main.innerHTML = `<div class="missed-en">${m.en}</div><div class="missed-cn">${m.cn}（点击听读）</div>`;
+      main.onclick = () => speakText(m.speak);
+      row.appendChild(main);
+
+      if (m.kind === 'word') {
+        const btn = document.createElement('button');
+        const syncMasterBtn = () => {
+          const mastered = window.rushStore.isMastered(m.en);
+          btn.className = 'master-toggle-btn' + (mastered ? ' is-mastered' : '');
+          btn.textContent = mastered ? '已掌握' : '标掌握';
+        };
+        syncMasterBtn();
+        btn.onclick = () => {
+          window.rushStore.toggleMastered(m.en);
+          syncMasterBtn();
+        };
+        row.appendChild(btn);
+      }
+      listEl.appendChild(row);
+    });
+  }
+
+  function finishBlitz() {
+    if (state.phase === 'summary') return;
+    if (nextQuestionTimer) {
+      clearTimeout(nextQuestionTimer);
+      nextQuestionTimer = null;
+    }
+    state.phase = 'summary';
+    state.locked = true;
+    playSfx('victory');
+
+    const reward = window.rushStore.completeBlitz({
+      kills: state.blitzKills,
+      maxCombo: state.maxCombo,
+      score: state.score
+    });
+    const best = window.rushStore.state.blitzBestKills || 0;
+    document.getElementById('summary-title').textContent = reward.isNewRecord
+      ? `破纪录！30秒连斩 ${state.blitzKills} 敌`
+      : `极速收兵 · 斩敌 ${state.blitzKills} 名`;
+    document.getElementById('summary-sub').textContent = `当前最高纪录：${best} 斩 · 最高连斩 x${window.rushStore.state.blitzBestCombo || 0}`;
+    document.getElementById('stat-gold').textContent = reward.goldBonus > 0
+      ? `+${reward.goldEarned} 贯（含加成）`
+      : `+${reward.goldEarned} 贯`;
+    document.getElementById('stat-merit').textContent = `+${reward.meritEarned}`;
+    document.getElementById('stat-combo').textContent = `x${state.maxCombo}`;
+    const comboLbl = document.getElementById('stat-combo-lbl');
+    if (comboLbl) comboLbl.textContent = '本局连斩';
+
+    const castleBanner = document.getElementById('summary-castle-banner');
+    if (castleBanner) {
+      if (reward.isNewRecord && state.blitzKills > 0) {
+        castleBanner.textContent = `刷新极速斩纪录：${state.blitzKills} 敌`;
+        castleBanner.classList.remove('hidden');
+      } else {
+        castleBanner.classList.add('hidden');
+      }
+    }
+
+    const rankBanner = document.getElementById('summary-rank-up');
+    if (reward.promotedRank) {
+      rankBanner.textContent = `官位晋升：${reward.promotedRank.title}`;
+      rankBanner.classList.remove('hidden');
+    } else {
+      rankBanner.classList.add('hidden');
+    }
+
+    const nextBtn = document.getElementById('btn-summary-next');
+    if (nextBtn) nextBtn.textContent = '再战 30 秒';
+
+    renderSummaryMissed();
+    openModal('modal-summary');
+  }
+
   function finishStage(isWin) {
     state.phase = 'summary';
     if (isWin) playSfx('victory');
@@ -945,7 +1390,7 @@
           maxCombo: state.maxCombo,
           missedWords: state.missedItems
         })
-      : { goldEarned: 15, meritEarned: 10, promotedRank: null };
+      : { goldEarned: 15, meritEarned: 10, promotedRank: null, conqueredCastle: null, castleBonus: 0 };
 
     if (!isWin) {
       window.rushStore.state.gold += reward.goldEarned;
@@ -956,11 +1401,23 @@
     const grade = !isWin ? '丙' : (state.missedItems.length === 0 ? '甲' : (state.missedItems.length <= 2 ? '乙' : '丙'));
     document.getElementById('summary-title').textContent = isWin ? `战役大捷 · 评级「${grade}」` : '暂避锋芒 · 休整再战';
     document.getElementById('summary-sub').textContent = isWin ? '本关单词与大将问答全部通过' : '点击下方错题听清发音后再战';
-    document.getElementById('stat-gold').textContent = reward.goldBonus > 0
-      ? `+${reward.goldEarned} 贯（含加成）`
+    document.getElementById('stat-gold').textContent = (reward.goldBonus > 0 || reward.castleBonus > 0)
+      ? `+${reward.goldEarned} 贯（含赏赐）`
       : `+${reward.goldEarned} 贯`;
     document.getElementById('stat-merit').textContent = `+${reward.meritEarned}`;
     document.getElementById('stat-combo').textContent = `x${state.maxCombo}`;
+    const comboLbl = document.getElementById('stat-combo-lbl');
+    if (comboLbl) comboLbl.textContent = '最高连斩';
+
+    const castleBanner = document.getElementById('summary-castle-banner');
+    if (castleBanner) {
+      if (reward.conqueredCastle) {
+        castleBanner.textContent = `攻克名城：${reward.conqueredCastle.castleName}！获赠朱印 +${reward.castleBonus} 贯`;
+        castleBanner.classList.remove('hidden');
+      } else {
+        castleBanner.classList.add('hidden');
+      }
+    }
 
     const rankBanner = document.getElementById('summary-rank-up');
     if (reward.promotedRank) {
@@ -970,40 +1427,10 @@
       rankBanner.classList.add('hidden');
     }
 
-    const listEl = document.getElementById('summary-missed-list');
-    const secEl = document.getElementById('summary-missed-section');
-    if (state.missedItems.length === 0) {
-      secEl.classList.add('hidden');
-    } else {
-      secEl.classList.remove('hidden');
-      listEl.innerHTML = '';
-      state.missedItems.forEach(m => {
-        const row = document.createElement('div');
-        row.className = 'missed-row';
-        const main = document.createElement('div');
-        main.className = 'missed-main';
-        main.innerHTML = `<div class="missed-en">${m.en}</div><div class="missed-cn">${m.cn}（点击听读）</div>`;
-        main.onclick = () => speakText(m.speak);
-        row.appendChild(main);
+    const nextBtn = document.getElementById('btn-summary-next');
+    if (nextBtn) nextBtn.textContent = '下一关';
 
-        if (m.kind === 'word') {
-          const btn = document.createElement('button');
-          const syncMasterBtn = () => {
-            const mastered = window.rushStore.isMastered(m.en);
-            btn.className = 'master-toggle-btn' + (mastered ? ' is-mastered' : '');
-            btn.textContent = mastered ? '已掌握' : '标掌握';
-          };
-          syncMasterBtn();
-          btn.onclick = () => {
-            window.rushStore.toggleMastered(m.en);
-            syncMasterBtn();
-          };
-          row.appendChild(btn);
-        }
-        listEl.appendChild(row);
-      });
-    }
-
+    renderSummaryMissed();
     openModal('modal-summary');
   }
 
@@ -1015,17 +1442,99 @@
     renderHome();
   }
 
-  // 出战名将面板
-  function openGeneralsModal() {
+  // 出战名将 / 刀光 / 战宠 面板
+  function openGeneralsModal(tab) {
+    state.armoryTab = tab || state.armoryTab || 'generals';
     renderGeneralsList();
     openModal('modal-generals');
+  }
+
+  function switchArmoryTab(tab) {
+    state.armoryTab = tab || 'generals';
+    renderGeneralsList();
   }
 
   function renderGeneralsList() {
     const store = window.rushStore;
     document.getElementById('generals-gold-text').textContent = `当前军资：${store.state.gold} 贯`;
+    document.querySelectorAll('#armory-tabs .armory-tab').forEach(tabBtn => {
+      tabBtn.classList.toggle('is-active', tabBtn.dataset.armory === state.armoryTab);
+    });
     const list = document.getElementById('generals-list');
     list.innerHTML = '';
+
+    if (state.armoryTab === 'blades') {
+      window.TAIKOU_BLADES.forEach(b => {
+        const unlocked = store.isBladeUnlocked(b.id);
+        const isCurrent = store.state.activeBladeId === b.id;
+        const row = document.createElement('div');
+        row.className = 'general-row' + (isCurrent ? ' is-active' : '');
+        row.innerHTML = `
+          <div class="cosmetic-swatch" style="background: linear-gradient(135deg, ${b.mainColor}, ${b.comboColor}); color:#FFFFFF;">⚔️</div>
+          <div class="general-row-body">
+            <div class="general-row-name">${b.name}</div>
+            <div class="general-row-desc">${b.desc}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
+        btn.textContent = isCurrent ? '装备中' : (unlocked ? '切换刀光' : `${b.cost} 贯解锁`);
+        btn.onclick = () => {
+          if (isCurrent) return;
+          if (unlocked) {
+            store.selectBlade(b.id);
+            showToast(`已切换刀光：${b.name}`);
+          } else {
+            const res = store.unlockBlade(b.id);
+            if (!res.ok) { showToast(res.error); return; }
+            playSfx('victory');
+            showToast(`已解锁刀光：${b.name}`);
+          }
+          renderGeneralsList();
+          renderHome();
+        };
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+      return;
+    }
+
+    if (state.armoryTab === 'pets') {
+      window.TAIKOU_PETS.forEach(p => {
+        const unlocked = store.isPetUnlocked(p.id);
+        const isCurrent = store.state.activePetId === p.id;
+        const row = document.createElement('div');
+        row.className = 'general-row' + (isCurrent ? ' is-active' : '');
+        row.innerHTML = `
+          <div class="cosmetic-swatch" style="background: ${p.bgColor};">${p.emoji}</div>
+          <div class="general-row-body">
+            <div class="general-row-name">${p.name}</div>
+            <div class="general-row-desc">${p.desc}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
+        btn.textContent = isCurrent ? '同行中' : (unlocked ? '带它出战' : `${p.cost} 贯解锁`);
+        btn.onclick = () => {
+          if (isCurrent) return;
+          if (unlocked) {
+            store.selectPet(p.id);
+            showToast(p.id === 'none' ? '已设为单骑出阵' : `已带上战宠：${p.name}`);
+          } else {
+            const res = store.unlockPet(p.id);
+            if (!res.ok) { showToast(res.error); return; }
+            playSfx('victory');
+            showToast(`已解锁战宠：${p.name}`);
+          }
+          renderGeneralsList();
+          renderHome();
+        };
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+      return;
+    }
+
     window.TAIKOU_GENERALS.forEach(g => {
       const unlocked = store.isGeneralUnlocked(g.id);
       const isCurrent = store.state.activeGeneralId === g.id;
@@ -1244,6 +1753,117 @@
     return w * 0.58;
   }
 
+  function drawCompanionPet(petId, x, groundY, now, dashBoost) {
+    if (!petId || petId === 'none') return;
+    const bounce = Math.abs(Math.sin(now * 0.015 + 0.8)) * 9 + dashBoost * 20;
+    const py = groundY - bounce;
+    ctx.save();
+    ctx.fillStyle = 'rgba(28, 25, 23, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 4, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(x, py - 18);
+    if (petId === 'shiba') {
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-14, 0, 6, 0.4, 3.8);
+      ctx.stroke();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.ellipse(-2, 4, 15, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FEF3C7';
+      ctx.beginPath();
+      ctx.ellipse(3, 6, 10, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(10, -7, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(2, -13); ctx.lineTo(5, -25); ctx.lineTo(10, -15); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(11, -15); ctx.lineTo(16, -24); ctx.lineTo(19, -12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.ellipse(12, -3, 7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.arc(13, -8, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(17, -4, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'panda') {
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.arc(2, -17, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(16, -16, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#1C1917';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(-1, 5, 14, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(9, -7, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.ellipse(7, -8, 3.8, 4.5, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14, -8, 3.2, 4.2, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(8, -8, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(13, -8, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.arc(12, -3, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-6, 15, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(6, 15, 4.5, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'rabbit') {
+      const earWag = Math.sin(now * 0.018) * 0.16;
+      ctx.save();
+      ctx.translate(6, -15);
+      ctx.rotate(-0.2 + earWag);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, -10, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F9A8D4';
+      ctx.beginPath(); ctx.ellipse(0, -10, 2, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(12, -15);
+      ctx.rotate(0.18 - earWag);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, -10, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F9A8D4';
+      ctx.beginPath(); ctx.ellipse(0, -10, 2, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(-14, 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(9, -6, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#C83E2B';
+      ctx.beginPath(); ctx.arc(13, -7, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F472B6';
+      ctx.beginPath(); ctx.arc(16, -4, 1.8, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'horse') {
+      const legSwing = Math.sin(now * 0.02) * 6;
+      ctx.strokeStyle = '#78350F'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-10 - legSwing, 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, 10); ctx.lineTo(8 + legSwing, 20); ctx.stroke();
+      ctx.fillStyle = '#9A3412';
+      ctx.beginPath(); ctx.ellipse(-2, 4, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(14, -17); ctx.lineTo(19, -11); ctx.lineTo(12, 5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(17, -13, 8, 5.5, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#451A03';
+      ctx.beginPath(); ctx.moveTo(-16, 2); ctx.quadraticCurveTo(-26, 6, -22, 16); ctx.stroke();
+      ctx.fillStyle = '#451A03';
+      ctx.beginPath(); ctx.arc(17, -14, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath(); ctx.arc(10, -19, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (dashBoost > 0.25) {
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(0, -28, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function renderCanvas(dt, now) {
     if (!ctx || state.screen !== 'battle') return;
     const w = viewW;
@@ -1379,6 +1999,12 @@
     drawImageSafe(heroImg, -heroSize * 0.5, -heroSize + 4, heroSize, heroSize, state.heroHurt > 0.2 ? 0.72 : 1, gen.flipHero);
     ctx.restore();
 
+    // 跟跑小战宠
+    const activePet = window.rushStore.getActivePet();
+    if (activePet && activePet.id !== 'none') {
+      drawCompanionPet(activePet.id, hx - heroSize * 0.62, groundY, now, Math.sin(state.heroDash * Math.PI));
+    }
+
     // 7. 敌军或天守大将
     if (state.phase === 'boss') {
       const bossSize = Math.min(156, h * 0.6);
@@ -1434,13 +2060,16 @@
         ctx.fill();
         drawImageSafe(assets[item.sprite], ex - eSize * 0.5, groundY - eBob - eSize + 8, eSize, eSize, i === 0 ? 1 : 0.86);
 
-        if (i === 0 && state.currentItem && state.currentItem.kind === 'word') {
+        if (i === 0 && state.currentItem && (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell')) {
           ctx.save();
           ctx.font = '800 14px "PingFang SC", sans-serif';
-          const isHidden = state.currentItem.isBlindListen && !state.revealWord;
-          const label = isHidden ? '🔊 ???' : (item.isRetry ? `重战 · ${item.data.en}` : item.data.en);
+          const isSpell = state.currentItem.kind === 'spell';
+          const isHidden = !isSpell && state.currentItem.isBlindListen && !state.revealWord;
+          const label = isSpell
+            ? state.currentItem.spellInfo.masked
+            : (isHidden ? '🔊 ???' : (item.isRetry ? `重战 · ${item.data.en}` : item.data.en));
           const tw = ctx.measureText(label).width + 18;
-          ctx.fillStyle = isHidden ? '#3B5B92' : (item.isRetry ? '#B47218' : 'rgba(28, 25, 23, 0.86)');
+          ctx.fillStyle = isSpell ? '#7C3AED' : (isHidden ? '#3B5B92' : (item.isRetry ? '#B47218' : 'rgba(28, 25, 23, 0.86)'));
           ctx.beginPath();
           ctx.roundRect(ex - tw / 2, groundY - eBob - eSize - 22, tw, 24, 999);
           ctx.fill();
@@ -1499,9 +2128,10 @@
         ctx.arc(px + 6, py, 6, 0, Math.PI * 2);
         ctx.fill();
       } else {
+        const bladeCol = pr.color || (pr.combo >= 3 ? '#F59E0B' : '#C83E2B');
         const grad = ctx.createLinearGradient(pr.sx, pr.sy, px, py);
         grad.addColorStop(0, 'rgba(200, 62, 43, 0)');
-        grad.addColorStop(1, pr.combo >= 3 ? '#F59E0B' : '#C83E2B');
+        grad.addColorStop(1, bladeCol);
         ctx.strokeStyle = grad;
         ctx.lineWidth = 10 + Math.min(pr.combo, 4) * 2;
         ctx.lineCap = 'round';
@@ -1510,12 +2140,31 @@
         ctx.lineTo(px, py);
         ctx.stroke();
         ctx.translate(px, py);
-        ctx.strokeStyle = pr.combo >= 3 ? '#F59E0B' : '#C83E2B';
+        ctx.strokeStyle = bladeCol;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, 15, -0.9, 0.9);
         ctx.stroke();
       }
+      ctx.restore();
+    });
+
+    // 9.5 紫电雷切折线电弧
+    state.lightningBolts.forEach(lb => {
+      const a = Math.max(0, lb.life / lb.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(lb.x - 18, lb.y - 90);
+      ctx.lineTo(lb.x + 12, lb.y - 50);
+      ctx.lineTo(lb.x - 10, lb.y - 16);
+      ctx.lineTo(lb.x + 14, lb.y + 32);
+      ctx.stroke();
+      ctx.strokeStyle = lb.color || '#38BDF8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
       ctx.restore();
     });
 
@@ -1579,7 +2228,7 @@
     if (state.hitStop > 0) {
       state.hitStop -= rawDt;
     } else if (state.screen === 'battle') {
-      const speed = (state.phase === 'running' || state.phase === 'boss') ? 165 : 80;
+      const speed = state.phase === 'blitz' ? 225 : ((state.phase === 'running' || state.phase === 'boss') ? 165 : 80);
       state.scrollX += speed * rawDt;
       state.heroDash = Math.max(0, state.heroDash - rawDt * 3.8);
       state.heroHurt = Math.max(0, state.heroHurt - rawDt * 2.4);
@@ -1592,6 +2241,8 @@
       state.afterimages = state.afterimages.filter(ai => ai.life > 0);
       state.slashMarks.forEach(sm => { sm.life -= rawDt; });
       state.slashMarks = state.slashMarks.filter(sm => sm.life > 0);
+      state.lightningBolts.forEach(lb => { lb.life -= rawDt; });
+      state.lightningBolts = state.lightningBolts.filter(lb => lb.life > 0);
 
       state.projectiles.forEach(p => { p.t += rawDt; });
       state.projectiles = state.projectiles.filter(p => p.t < p.dur);
@@ -1619,7 +2270,27 @@
       });
       state.flyingEnemies = state.flyingEnemies.filter(fe => fe.life > 0);
 
-      if ((state.phase === 'running' || state.phase === 'boss') && !state.locked) {
+      if (state.phase === 'blitz') {
+        state.blitzTimeLeft = Math.max(0, state.blitzTimeLeft - rawDt);
+        const progEl = document.getElementById('hud-progress');
+        if (progEl) {
+          progEl.textContent = `⏱ ${state.blitzTimeLeft.toFixed(1)}s`;
+          progEl.classList.toggle('is-blitz', state.blitzTimeLeft > 8);
+          progEl.classList.toggle('is-blitz-danger', state.blitzTimeLeft <= 8);
+        }
+        const bar = document.getElementById('stage-progress-fill');
+        if (bar) bar.style.width = `${Math.round((state.blitzTimeLeft / 30.0) * 100)}%`;
+        const pBar = document.getElementById('prompt-timer-fill');
+        if (pBar) {
+          const pct = (state.blitzTimeLeft / 30.0) * 100;
+          pBar.style.width = `${pct}%`;
+          pBar.classList.toggle('is-warn', pct < 50 && pct >= 25);
+          pBar.classList.toggle('is-danger', pct < 25);
+        }
+        if (state.blitzTimeLeft <= 0) {
+          finishBlitz();
+        }
+      } else if ((state.phase === 'running' || state.phase === 'boss') && !state.locked) {
         state.elapsed += rawDt;
         if (Number.isFinite(state.questionDuration)) {
           state.timer = Math.max(0, state.timer - rawDt);
@@ -1649,9 +2320,12 @@
     document.querySelectorAll('.parent-tab').forEach(btn => {
       btn.addEventListener('click', () => switchParentTab(btn.dataset.tab));
     });
+    document.querySelectorAll('#armory-tabs .armory-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchArmoryTab(btn.dataset.armory));
+    });
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('keydown', e => {
-      if (state.phase === 'running' || state.phase === 'boss') {
+      if (state.phase === 'running' || state.phase === 'boss' || state.phase === 'blitz') {
         if (['1', '2', '3', '4'].includes(e.key)) {
           selectOption(Number(e.key) - 1);
         }
@@ -1700,6 +2374,7 @@
     },
     startLearn,
     startReview,
+    startBlitz,
     openWarmup,
     speakWarmup,
     speakWarmupExtra,
@@ -1718,7 +2393,8 @@
     importSaveVault,
     nextStageFromSummary() {
       closeModal('modal-summary');
-      startLearn(false);
+      if (state.mode === 'blitz') startBlitz();
+      else startLearn(false);
     }
   };
 
@@ -1726,8 +2402,44 @@
     startLearnInstant: () => startLearn(true),
     startLearnWarmup: () => startLearn(false),
     startReview,
+    startBlitz,
+    finishBlitzNow: () => finishBlitz(),
     openGenerals: openGeneralsModal,
+    openArmoryTab: (tab) => openGeneralsModal(tab),
     openParent: openParentModal,
+    loadSpellQuestion() {
+      if (state.phase !== 'running' && state.phase !== 'blitz') startLearn(true);
+      const idx = state.queue.findIndex(q => q.questionMode === 'spell');
+      if (idx > 0) {
+        const [item] = state.queue.splice(idx, 1);
+        state.queue.unshift(item);
+      } else if (idx === -1 && state.queue.length > 0) {
+        const wordItem = state.queue.find(q => /^[a-zA-Z]{3,12}$/.test(String(q.data.en || '').trim()));
+        if (wordItem) {
+          wordItem.questionMode = 'spell';
+          wordItem.isBlindListen = false;
+          const wi = state.queue.indexOf(wordItem);
+          state.queue.splice(wi, 1);
+          state.queue.unshift(wordItem);
+        }
+      }
+      loadNextQuestion();
+    },
+    jumpToBossBuild() {
+      if (state.phase !== 'running' && state.phase !== 'boss') startLearn(true);
+      state.queue = [];
+      state.clearedCount = state.waveWords.length;
+      state.forceNextBuild = true;
+      const buildable = state.bossQueue.find(d => createSentenceChunks(d.answerEn));
+      if (buildable) {
+        const bi = state.bossQueue.indexOf(buildable);
+        state.bossQueue.splice(bi, 1);
+        state.bossQueue.unshift(buildable);
+      }
+      state.phase = 'boss';
+      state.bossShields = 1;
+      loadNextQuestion();
+    },
     answerCorrect() {
       const idx = state.options.findIndex(o => o && o.isCorrect);
       if (idx >= 0) selectOption(idx);

@@ -1,7 +1,7 @@
 /**
- * 太阁英语立志传 v48 · 闽教版三年级上/下册双书册词句库 (Curriculum Store)
- * 书册 1：2024 闽教版三年级上册（4 单元 / 16 课 / 178 词 + 32 条官方情景问答与填空）
- * 书册 2：2025 闽教版三年级下册（4 单元 / 16 课 / 112 词 + 32 条官方情景问答与填空）
+ * 太阁英语立志传 v49 · 闽教版三年级上/下册双书册词句库 (Curriculum Store)
+ * 书册 1：2024 闽教版三年级上册（4 单元 / 4 名城 / 178 词 + 32 条官方情景问答与填空）
+ * 书册 2：2025 闽教版三年级下册（4 单元 / 4 名城 / 112 词 + 32 条官方情景问答与填空）
  */
 
 (function() {
@@ -687,6 +687,9 @@
     };
   }
 
+  const CASTLES_3A = ['清洲城', '墨俣城', '岐阜城', '小谷城'];
+  const CASTLES_3B = ['安土城', '长浜城', '姬路城', '大坂城'];
+
   function buildBooks() {
     const source = (typeof SENGOKU_UNITS !== 'undefined' && Array.isArray(SENGOKU_UNITS)) ? SENGOKU_UNITS : [];
     const u3a = source.slice(0, 4);
@@ -702,6 +705,7 @@
           id: u.id,
           unitIndex: idx + 1,
           name: OFFICIAL_UNIT_NAMES[idx] || u.name,
+          castleName: CASTLES_3A[idx] || `第${idx + 1}城`,
           words: u.words
         })),
         dialogues: DIALOGUES_MINJIAO_3A
@@ -712,7 +716,10 @@
         shortTitle: '闽教版三下',
         pillLabel: '闽教三下',
         shortUnitLabels: ['U1 动物', 'U2 衣服', 'U3 时间', 'U4 饮食'],
-        units: MINJIAO_3B_UNITS,
+        units: MINJIAO_3B_UNITS.map((u, idx) => ({
+          ...u,
+          castleName: CASTLES_3B[idx] || `第${idx + 1}城`
+        })),
         dialogues: DIALOGUES_MINJIAO_3B
       }
     ];
@@ -769,6 +776,7 @@
           id: u.id,
           unitIndex: u.unitIndex,
           name: u.name,
+          castleName: u.castleName || `第${u.unitIndex}城`,
           start,
           count,
           end: cursor - 1
