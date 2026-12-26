@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=49">
+  <link rel="stylesheet" href="css/v44-rush.css?v=50">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -81,16 +81,24 @@
             <div class="hero-metrics num">
               <span>金判 <strong id="home-gold-val">100</strong> 贯</span>
               <span>武勋 <strong id="home-merit-val">0</strong></span>
-              <span>名城 <strong id="home-castle-val">0/8</strong></span>
+              <span>名城 <strong id="home-castle-val">0/32</strong></span>
               <span>出勤 <strong id="home-streak-val">1</strong> 天</span>
             </div>
           </div>
         </div>
         <div class="progress-box">
           <div class="progress-head">
-            <div class="home-book-switch" id="home-book-switch" role="tablist" aria-label="选择课本">
-              <button class="home-book-pill is-active" role="tab" aria-selected="true" onclick="window.rushApp.selectHomeBook('minjiao-3a')">闽教三上</button>
-              <button class="home-book-pill" role="tab" aria-selected="false" onclick="window.rushApp.selectHomeBook('minjiao-3b')">闽教三下</button>
+            <div class="home-book-controls">
+              <select id="home-grade-select" class="home-grade-select" aria-label="选择年级" onchange="window.rushApp.selectHomeGrade(this.value)">
+                <option value="3">三年级</option>
+                <option value="4">四年级</option>
+                <option value="5">五年级</option>
+                <option value="6">六年级</option>
+              </select>
+              <div class="home-book-switch" id="home-book-switch" role="tablist" aria-label="选择上下册">
+                <button class="home-book-pill is-active" role="tab" aria-selected="true" data-term="a" onclick="window.rushApp.selectHomeTerm('a')">上册</button>
+                <button class="home-book-pill" role="tab" aria-selected="false" data-term="b" onclick="window.rushApp.selectHomeTerm('b')">下册</button>
+              </div>
             </div>
             <span class="num" id="home-word-pos">1 / 178 词</span>
           </div>
@@ -323,10 +331,11 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=49"></script>
-  <script src="js/speech.js?v=49"></script>
-  <script src="js/curriculum-data.js?v=49"></script>
-  <script src="js/rush-store.js?v=49"></script>
-  <script src="js/rush-engine.js?v=49"></script>
+  <script src="js/words-data.js?v=50"></script>
+  <script src="js/speech.js?v=50"></script>
+  <script src="js/curriculum-extra.js?v=50"></script>
+  <script src="js/curriculum-data.js?v=50"></script>
+  <script src="js/rush-store.js?v=50"></script>
+  <script src="js/rush-engine.js?v=50"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /**
- * 太阁英语立志传 v49 · 闽教版三年级上/下册双书册词句库 (Curriculum Store)
- * 书册 1：2024 闽教版三年级上册（4 单元 / 4 名城 / 178 词 + 32 条官方情景问答与填空）
- * 书册 2：2025 闽教版三年级下册（4 单元 / 4 名城 / 112 词 + 32 条官方情景问答与填空）
+ * 太阁英语立志传 v50 · 闽教版小学英语三~六年级全套 8 册词句库 (Curriculum Store)
+ * 三上/三下共 290 词 + 64 题；四上~六下由 curriculum-extra.js 提供（576 词 + 144 题）
+ * 合计 8 册 / 32 座战国名城 / 866 核心词 / 208 条情景问答与填空
  */
 
 (function() {
@@ -694,9 +694,11 @@
     const source = (typeof SENGOKU_UNITS !== 'undefined' && Array.isArray(SENGOKU_UNITS)) ? SENGOKU_UNITS : [];
     const u3a = source.slice(0, 4);
 
-    return [
+    const baseBooks = [
       {
         id: 'minjiao-3a',
+        grade: '3',
+        term: 'a',
         title: '2024 闽教版三年级上册',
         shortTitle: '闽教版三上',
         pillLabel: '闽教三上',
@@ -712,6 +714,8 @@
       },
       {
         id: 'minjiao-3b',
+        grade: '3',
+        term: 'b',
         title: '2025 闽教版三年级下册',
         shortTitle: '闽教版三下',
         pillLabel: '闽教三下',
@@ -723,6 +727,10 @@
         dialogues: DIALOGUES_MINJIAO_3B
       }
     ];
+    const extras = (typeof window !== 'undefined' && Array.isArray(window.MINJIAO_EXTRA_BOOKS))
+      ? window.MINJIAO_EXTRA_BOOKS
+      : [];
+    return baseBooks.concat(extras);
   }
 
   const STAGE_SIZE = 6;
@@ -752,6 +760,14 @@
 
     getBook(bookId) {
       return books.find(b => b.id === bookId) || books[0];
+    },
+
+    getBookByGradeTerm(grade, term) {
+      const g = String(grade || '3');
+      const t = String(term || 'a');
+      return books.find(b => b.grade === g && b.term === t)
+        || books.find(b => b.grade === g)
+        || books[0];
     },
 
     getFlatWords(bookId) {

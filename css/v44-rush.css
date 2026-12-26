@@ -317,6 +317,24 @@ button, input, select, textarea {
   flex-wrap: wrap;
 }
 
+.home-book-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-grade-select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--washi-6);
+  background: var(--washi-4);
+  color: var(--washi-12);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .home-book-switch {
   display: inline-flex;
   align-items: center;

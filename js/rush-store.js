@@ -209,7 +209,12 @@
       const list = window.curriculumStore.getBooks();
       if (Array.isArray(list) && list.length > 0) return list.map(b => b.id);
     }
-    return ['minjiao-3a', 'minjiao-3b'];
+    return [
+      'minjiao-3a', 'minjiao-3b',
+      'minjiao-4a', 'minjiao-4b',
+      'minjiao-5a', 'minjiao-5b',
+      'minjiao-6a', 'minjiao-6b'
+    ];
   }
 
   function makeEmptyUnitMap() {
@@ -218,7 +223,7 @@
 
   function getDefaultState() {
     return {
-      version: 'v49',
+      version: 'v50',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
       unitCursorMap: makeEmptyUnitMap(),
@@ -289,7 +294,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v49';
+    st.version = 'v50';
     const validIds = getValidBookIds();
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {

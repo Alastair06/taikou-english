@@ -351,13 +351,17 @@
     const castleVal = document.getElementById('home-castle-val');
     if (castleVal) castleVal.textContent = `${store.getConqueredCastleCount()}/${store.getTotalCastleCount()}`;
 
-    const books = window.curriculumStore.getBooks();
+    const gradeSel = document.getElementById('home-grade-select');
+    if (gradeSel) gradeSel.value = book.grade || '3';
     const bookSwitch = document.getElementById('home-book-switch');
     if (bookSwitch) {
-      bookSwitch.innerHTML = books.map(b => {
-        const isActive = b.id === book.id;
-        const lbl = b.pillLabel || b.shortTitle || b.title;
-        return `<button class="home-book-pill${isActive ? ' is-active' : ''}" role="tab" aria-selected="${isActive}" data-book="${b.id}" onclick="window.rushApp.selectHomeBook('${b.id}')">${lbl}</button>`;
+      const curTerm = book.term || 'a';
+      bookSwitch.innerHTML = [
+        { term: 'a', label: '上册' },
+        { term: 'b', label: '下册' }
+      ].map(item => {
+        const isActive = item.term === curTerm;
+        return `<button class="home-book-pill${isActive ? ' is-active' : ''}" role="tab" aria-selected="${isActive}" data-term="${item.term}" onclick="window.rushApp.selectHomeTerm('${item.term}')">${item.label}</button>`;
       }).join('');
     }
     const legacyBookLabel = document.getElementById('home-book-label');
@@ -2360,6 +2364,22 @@
       renderHome();
       const book = window.curriculumStore.getBook(window.rushStore.getActiveBookId());
       showToast(`已切换：${book.title}`);
+    },
+    selectHomeGrade(grade) {
+      const curBook = window.curriculumStore.getBook(window.rushStore.getActiveBookId());
+      const nextBook = window.curriculumStore.getBookByGradeTerm(grade, curBook.term || 'a');
+      window.rushStore.setActiveBookId(nextBook.id);
+      state.parentUnitFilter = 'all';
+      renderHome();
+      showToast(`已切换：${nextBook.title}`);
+    },
+    selectHomeTerm(term) {
+      const curBook = window.curriculumStore.getBook(window.rushStore.getActiveBookId());
+      const nextBook = window.curriculumStore.getBookByGradeTerm(curBook.grade || '3', term);
+      window.rushStore.setActiveBookId(nextBook.id);
+      state.parentUnitFilter = 'all';
+      renderHome();
+      showToast(`已切换：${nextBook.title}`);
     },
     selectHomeUnit(unitIndex) {
       window.rushStore.setActiveUnit(unitIndex);

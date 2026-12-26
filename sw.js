@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v49';
+const CACHE_NAME = 'taikou-english-v50';
 
 const PRECACHE_ASSETS = [
   './',
@@ -30,6 +30,7 @@ const PRECACHE_ASSETS = [
   'assets/icons/apple-touch-icon.png',
   'js/words-data.js',
   'js/speech.js',
+  'js/curriculum-extra.js',
   'js/curriculum-data.js',
   'js/rush-store.js',
   'js/rush-engine.js'
