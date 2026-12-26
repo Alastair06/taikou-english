@@ -326,8 +326,10 @@
     }
     document.getElementById('screen-home')?.classList.remove('hidden');
     document.getElementById('screen-battle')?.classList.add('hidden');
+    document.getElementById('screen-dojo')?.classList.add('hidden');
     closeModal('modal-warmup');
     closeModal('modal-summary');
+    closeModal('modal-dojo');
 
     const store = window.rushStore;
     const book = window.curriculumStore.getBook(store.getActiveBookId());
@@ -398,6 +400,10 @@
       dueEl.textContent = dueCount > 0 ? `${dueCount} 词到期` : '暂无到期';
     }
 
+    const dojoEl = document.getElementById('home-dojo-badge');
+    if (dojoEl && typeof store.getDojoSummaryBadge === 'function') {
+      dojoEl.textContent = store.getDojoSummaryBadge();
+    }
     const blitzEl = document.getElementById('home-blitz-badge');
     if (blitzEl) {
       const best = store.state.blitzBestKills || 0;
@@ -2356,8 +2362,90 @@
     requestAnimationFrame(loop);
   }
 
+  function openDojoModal() {
+    const store = window.rushStore;
+    const book = window.curriculumStore.getBook(store.getActiveBookId());
+    const up = store.getUnitProgress();
+    const poolLbl = document.getElementById('dojo-pool-label');
+    if (poolLbl) poolLbl.textContent = `词库：${book.title} · Unit ${up.unitIndex}`;
+
+    const grid = document.getElementById('dojo-menu-grid');
+    if (grid) {
+      const defs = [
+        { id: 'gun', icon: '🔫', title: '铁炮打靶', school: '铁炮术', desc: '听音射击移动木靶 · 8 靶一局', metricFmt: b => b > 0 ? `最佳 ${b}/8 靶` : '尚未修业', action: 'window.dojoApp.startGun()' },
+        { id: 'castle', icon: '🏯', title: '墨俣筑城', school: '筑城术', desc: '点石砖全拼单词 · 5 城一局', metricFmt: (b, w) => w > 0 ? `累计筑成 ${w} 城` : '尚未修业', action: 'window.dojoApp.startCastle()' },
+        { id: 'ninja', icon: '🥷', title: '忍术翻牌', school: '忍术', desc: '4×3 和风词义配对 · 读音强化', metricFmt: b => b > 0 ? `最少 ${b} 步` : '尚未修业', action: 'window.dojoApp.startNinja()' },
+        { id: 'sword', icon: '⚔️', title: '30秒极速斩', school: '剑术', desc: '限时连斩破纪录 · 练反应', metricFmt: b => b > 0 ? `纪录 ${b} 斩` : '尚未修业', action: 'window.rushApp.closeModal("modal-dojo");window.rushApp.startBlitz()' }
+      ];
+      grid.innerHTML = defs.map(d => {
+        const tier = store.getDojoTier(d.id);
+        const pillCls = tier.tierIdx >= 4 ? ' is-inka' : (tier.tierIdx >= 1 ? ' is-earned' : '');
+        return `
+          <button class="dojo-card" onclick='${d.action}'>
+            <div class="dojo-card-head">
+              <span class="dojo-card-icon">${d.icon}</span>
+              <span class="dojo-tier-pill${pillCls}">${d.school} · ${tier.tierName}</span>
+            </div>
+            <div class="dojo-card-title">${d.title}</div>
+            <div class="dojo-card-sub">${d.desc}<br>${d.metricFmt(tier.best, tier.wins)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+    openModal('modal-dojo');
+  }
+
+  function showDojoSummary({ skillId, skillLabel, title, sub, metricLabel, metricVal, reward }) {
+    state.mode = `dojo:${skillId}`;
+    state.phase = 'summary';
+    playSfx('victory');
+
+    document.getElementById('summary-title').textContent = title;
+    document.getElementById('summary-sub').textContent = sub;
+    document.getElementById('stat-gold').textContent = reward.goldBonus > 0
+      ? `+${reward.goldEarned} 贯（含加成）`
+      : `+${reward.goldEarned} 贯`;
+    document.getElementById('stat-merit').textContent = `+${reward.meritEarned}`;
+    document.getElementById('stat-combo').textContent = metricVal;
+    const comboLbl = document.getElementById('stat-combo-lbl');
+    if (comboLbl) comboLbl.textContent = metricLabel;
+
+    const castleBanner = document.getElementById('summary-castle-banner');
+    if (castleBanner) {
+      if (reward.tierUp) {
+        castleBanner.textContent = `${skillLabel}晋升：${reward.newTier.tierName}！`;
+        castleBanner.classList.remove('hidden');
+      } else {
+        castleBanner.classList.add('hidden');
+      }
+    }
+
+    const rankBanner = document.getElementById('summary-rank-up');
+    if (reward.promotedRank) {
+      rankBanner.textContent = `官位晋升：${reward.promotedRank.title}`;
+      rankBanner.classList.remove('hidden');
+    } else {
+      rankBanner.classList.add('hidden');
+    }
+
+    const secEl = document.getElementById('summary-missed-section');
+    if (secEl) secEl.classList.add('hidden');
+
+    const nextBtn = document.getElementById('btn-summary-next');
+    if (nextBtn) nextBtn.textContent = '再来一局';
+
+    window.dojoApp?.exitDojo?.(false);
+    openModal('modal-summary');
+  }
+
   window.rushApp = {
     renderHome,
+    speakText,
+    playSfx,
+    playTone,
+    showToast,
+    openDojoModal,
+    showDojoSummary,
     selectHomeBook(bookId) {
       window.rushStore.setActiveBookId(bookId);
       state.parentUnitFilter = 'all';
@@ -2413,8 +2501,14 @@
     importSaveVault,
     nextStageFromSummary() {
       closeModal('modal-summary');
-      if (state.mode === 'blitz') startBlitz();
-      else startLearn(false);
+      if (String(state.mode).startsWith('dojo:')) {
+        const skillId = String(state.mode).slice(5);
+        window.dojoApp?.replaySkill?.(skillId);
+      } else if (state.mode === 'blitz') {
+        startBlitz();
+      } else {
+        startLearn(false);
+      }
     }
   };
 

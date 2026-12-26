@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v50';
+const CACHE_NAME = 'taikou-english-v51';
 
 const PRECACHE_ASSETS = [
   './',
@@ -33,7 +33,8 @@ const PRECACHE_ASSETS = [
   'js/curriculum-extra.js',
   'js/curriculum-data.js',
   'js/rush-store.js',
-  'js/rush-engine.js'
+  'js/rush-engine.js',
+  'js/dojo-games.js'
 ];
 
 // 安装阶段：预缓存核心静态资源

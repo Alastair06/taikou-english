@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=50">
+  <link rel="stylesheet" href="css/v44-rush.css?v=51">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -119,9 +119,9 @@
             <span class="tile-main">温故斩旧怪</span>
             <span class="due-badge num" id="home-due-badge">暂无到期</span>
           </button>
-          <button class="btn-cta-tile is-blitz" onclick="window.rushApp.startBlitz()">
-            <span class="tile-main">30秒极速斩</span>
-            <span class="due-badge is-blitz num" id="home-blitz-badge">冲纪录</span>
+          <button class="btn-cta-tile is-blitz" onclick="window.rushApp.openDojoModal()">
+            <span class="tile-main">道场修业</span>
+            <span class="due-badge is-blitz num" id="home-dojo-badge">4项小游戏</span>
           </button>
         </div>
         <button class="general-entry-card" onclick="window.rushApp.openGeneralsModal('generals')">
@@ -183,6 +183,69 @@
       </div>
     </footer>
   </section>
+
+  <!-- 画面三：太阁道场修业舞台（铁炮打靶 / 墨俣筑城 / 忍术翻牌） -->
+  <section id="screen-dojo" class="screen-dojo hidden">
+    <header class="battle-hud">
+      <div class="hud-group">
+        <img src="assets/ui/sengoku_crest_3d.webp" class="hud-crest" alt="织田朱印">
+        <span class="hud-pill is-hp" id="dojo-title">铁炮打靶</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill is-combo num" id="dojo-stat-1">第 1/8 靶</span>
+        <span class="hud-pill is-progress num" id="dojo-stat-2">命中 0</span>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn" id="dojo-btn-replay" onclick="window.dojoApp.replayPrompt()">重听</button>
+        <button class="hud-btn" onclick="window.dojoApp.exitDojo(true)">返回</button>
+      </div>
+    </header>
+
+    <!-- 道场 1：铁炮打靶 -->
+    <div id="dojo-panel-gun" class="dojo-panel hidden">
+      <div class="dojo-gun-bar">
+        <button class="btn-outline dojo-inline-btn" onclick="window.dojoApp.replayPrompt()">🔊 重播发音</button>
+        <button class="btn-outline dojo-inline-btn" id="gun-hint-btn" onclick="window.dojoApp.toggleGunHint()">点看中文提示</button>
+      </div>
+      <div class="dojo-gun-stage">
+        <canvas id="dojo-gun-canvas" onclick="window.dojoApp.handleGunCanvasClick(event)"></canvas>
+      </div>
+    </div>
+
+    <!-- 道场 2：墨俣筑城 -->
+    <div id="dojo-panel-castle" class="dojo-panel hidden">
+      <div class="castle-tower-bar" id="castle-tower-bar"></div>
+      <div class="castle-prompt-card">
+        <div class="castle-word-emoji" id="castle-word-emoji">🏯</div>
+        <div class="castle-word-cn" id="castle-word-cn">熊（4 个字母）</div>
+        <div class="castle-prompt-actions">
+          <button class="tool-btn" onclick="window.dojoApp.replayPrompt()">🔊 点读</button>
+          <button class="tool-btn is-hint" onclick="window.dojoApp.useCastleHint()">💡 提示一字</button>
+        </div>
+      </div>
+      <div class="castle-wall-slots" id="castle-wall-slots"></div>
+      <div class="castle-letter-tray" id="castle-letter-tray"></div>
+    </div>
+
+    <!-- 道场 3：忍术翻牌 -->
+    <div id="dojo-panel-ninja" class="dojo-panel hidden">
+      <div class="ninja-grid" id="ninja-card-grid"></div>
+    </div>
+  </section>
+
+  <!-- 弹窗：4 合 1 太阁道场修业 -->
+  <div id="modal-dojo" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">太阁道场修业</h2>
+          <div class="modal-sub" id="dojo-pool-label">词库：2024 闽教版三年级上册 · Unit 1</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-dojo')">✕</button>
+      </div>
+      <div class="dojo-grid" id="dojo-menu-grid"></div>
+    </div>
+  </div>
 
   <!-- 弹窗：热身词句卡 -->
   <div id="modal-warmup" class="modal-overlay hidden">
@@ -331,11 +394,12 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=50"></script>
-  <script src="js/speech.js?v=50"></script>
-  <script src="js/curriculum-extra.js?v=50"></script>
-  <script src="js/curriculum-data.js?v=50"></script>
-  <script src="js/rush-store.js?v=50"></script>
-  <script src="js/rush-engine.js?v=50"></script>
+  <script src="js/words-data.js?v=51"></script>
+  <script src="js/speech.js?v=51"></script>
+  <script src="js/curriculum-extra.js?v=51"></script>
+  <script src="js/curriculum-data.js?v=51"></script>
+  <script src="js/rush-store.js?v=51"></script>
+  <script src="js/rush-engine.js?v=51"></script>
+  <script src="js/dojo-games.js?v=51"></script>
 </body>
 </html>

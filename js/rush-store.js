@@ -221,9 +221,23 @@
     return { 1: 0, 2: 0, 3: 0, 4: 0 };
   }
 
+  // v51 正统《太阁立志传》道场技能段位
+  window.TAIKOU_DOJO_TIERS = ['未入门', '初传', '中传', '皆传', '印可'];
+  const DOJO_WIN_REQS = [0, 1, 3, 6, 10];
+  const SWORD_KILL_REQS = [0, 5, 12, 20, 30];
+
+  function makeEmptyDojoProgress() {
+    return {
+      gun: { wins: 0, best: 0 },
+      castle: { wins: 0, best: 0 },
+      ninja: { wins: 0, best: 0 },
+      sword: { wins: 0, best: 0 }
+    };
+  }
+
   function getDefaultState() {
     return {
-      version: 'v50',
+      version: 'v51',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
       unitCursorMap: makeEmptyUnitMap(),
@@ -240,6 +254,7 @@
       unlockedPets: ['none'],
       blitzBestKills: 0,
       blitzBestCombo: 0,
+      dojoProgress: makeEmptyDojoProgress(),
       gold: 100,
       merit: 0,
       attendanceDays: [],
@@ -294,7 +309,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v50';
+    st.version = 'v51';
     const validIds = getValidBookIds();
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
@@ -385,6 +400,19 @@
     }
     st.blitzBestKills = Math.max(0, Math.floor(Number(st.blitzBestKills) || 0));
     st.blitzBestCombo = Math.max(0, Math.floor(Number(st.blitzBestCombo) || 0));
+
+    const defDojo = makeEmptyDojoProgress();
+    if (!st.dojoProgress || typeof st.dojoProgress !== 'object') {
+      st.dojoProgress = defDojo;
+    } else {
+      ['gun', 'castle', 'ninja', 'sword'].forEach(k => {
+        const cur = st.dojoProgress[k];
+        st.dojoProgress[k] = {
+          wins: Math.max(0, Math.floor(Number(cur && cur.wins) || 0)),
+          best: Math.max(0, Math.floor(Number(cur && cur.best) || 0))
+        };
+      });
+    }
 
     if (st.todayDate !== getTodayStr()) {
       st.todayDate = getTodayStr();
@@ -718,6 +746,11 @@
       this.state.gold += goldEarned;
       this.state.merit += meritEarned;
 
+      if (!this.state.dojoProgress) this.state.dojoProgress = makeEmptyDojoProgress();
+      if (!this.state.dojoProgress.sword) this.state.dojoProgress.sword = { wins: 0, best: 0 };
+      if (k >= 3) this.state.dojoProgress.sword.wins += 1;
+      if (k > this.state.dojoProgress.sword.best) this.state.dojoProgress.sword.best = k;
+
       const today = getTodayStr();
       if (!this.state.attendanceDays.includes(today)) {
         this.state.attendanceDays.push(today);
@@ -730,6 +763,89 @@
         meritEarned,
         isNewRecord,
         promotedRank: newRank.id !== oldRank.id ? newRank : null
+      };
+    },
+
+    getActiveUnitWordPool() {
+      const bookId = this.getActiveBookId();
+      const activeUnit = this.getActiveUnitIndex(bookId);
+      const allWords = window.curriculumStore.getFlatWords(bookId);
+      const unitWords = allWords.filter(w => w.unitIndex === activeUnit);
+      return unitWords.length > 0 ? unitWords : allWords;
+    },
+
+    getDojoTier(skillId) {
+      if (!this.state.dojoProgress) this.state.dojoProgress = makeEmptyDojoProgress();
+      const entry = this.state.dojoProgress[skillId] || { wins: 0, best: 0 };
+      const wins = Number(entry.wins || 0);
+      const best = skillId === 'sword' ? Math.max(Number(entry.best || 0), Number(this.state.blitzBestKills || 0)) : Number(entry.best || 0);
+      let tierIdx = 0;
+      for (let i = 1; i < DOJO_WIN_REQS.length; i++) {
+        if (wins >= DOJO_WIN_REQS[i]) tierIdx = i;
+      }
+      if (skillId === 'sword') {
+        for (let i = 1; i < SWORD_KILL_REQS.length; i++) {
+          if (best >= SWORD_KILL_REQS[i] && i > tierIdx) tierIdx = i;
+        }
+      }
+      const nextReq = tierIdx < DOJO_WIN_REQS.length - 1 ? DOJO_WIN_REQS[tierIdx + 1] : null;
+      return {
+        skillId,
+        tierIdx,
+        tierName: window.TAIKOU_DOJO_TIERS[tierIdx] || '未入门',
+        wins,
+        best,
+        nextReq
+      };
+    },
+
+    getDojoSummaryBadge() {
+      const skills = ['gun', 'castle', 'ninja', 'sword'];
+      const tiers = skills.map(s => this.getDojoTier(s));
+      const inkaCount = tiers.filter(t => t.tierIdx >= 4).length;
+      const totalWins = tiers.reduce((sum, t) => sum + t.wins, 0);
+      if (inkaCount > 0) return `印可 ${inkaCount}/4`;
+      if (totalWins > 0) return `修业 ${totalWins} 局`;
+      return '4项小游戏';
+    },
+
+    completeDojo({ skillId, score, metricVal, lowerIsBetter }) {
+      const oldRank = this.getCurrentRank();
+      const oldTier = this.getDojoTier(skillId);
+      if (!this.state.dojoProgress) this.state.dojoProgress = makeEmptyDojoProgress();
+      if (!this.state.dojoProgress[skillId]) this.state.dojoProgress[skillId] = { wins: 0, best: 0 };
+
+      const entry = this.state.dojoProgress[skillId];
+      entry.wins += 1;
+      const mVal = Math.max(0, Math.floor(Number(metricVal) || 0));
+      if (lowerIsBetter) {
+        if (entry.best === 0 || (mVal > 0 && mVal < entry.best)) entry.best = mVal;
+      } else {
+        if (mVal > entry.best) entry.best = mVal;
+      }
+
+      const baseGold = 45 + Math.min(45, Math.round((Number(score) || 0) / 20));
+      const goldBonus = this.state.activeGeneralId === 'nobunaga' ? Math.round(baseGold * 0.3) : 0;
+      const goldEarned = baseGold + goldBonus;
+      const meritEarned = 35 + Math.min(25, Math.round((Number(score) || 0) / 40));
+      this.state.gold += goldEarned;
+      this.state.merit += meritEarned;
+
+      const today = getTodayStr();
+      if (!this.state.attendanceDays.includes(today)) {
+        this.state.attendanceDays.push(today);
+      }
+      this.save();
+      const newRank = this.getCurrentRank();
+      const newTier = this.getDojoTier(skillId);
+      return {
+        goldEarned,
+        goldBonus,
+        meritEarned,
+        promotedRank: newRank.id !== oldRank.id ? newRank : null,
+        oldTier,
+        newTier,
+        tierUp: newTier.tierIdx > oldTier.tierIdx
       };
     },
 

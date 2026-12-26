@@ -1620,3 +1620,367 @@ body.theme-dark .due-badge.is-blitz {
     gap: 6px;
   }
 }
+
+/* ==========================================================================
+   v51 太阁道场修业（4 合 1 入口 / 铁炮打靶 / 墨俣筑城 / 忍术翻牌）
+   ========================================================================== */
+.dojo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dojo-card {
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s var(--ease-damping), border-color 0.14s, background 0.14s;
+}
+
+.dojo-card:active {
+  transform: translateY(1px);
+  background: var(--washi-4);
+  border-color: var(--accent-main);
+}
+
+.dojo-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dojo-card-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.dojo-tier-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--washi-4);
+  color: var(--washi-10);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dojo-tier-pill.is-earned {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.dojo-tier-pill.is-inka {
+  background: var(--accent-soft);
+  color: var(--accent-main);
+}
+
+.dojo-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--washi-12);
+}
+
+.dojo-card-sub {
+  font-size: 13px;
+  color: var(--washi-10);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.screen-dojo {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--washi-2);
+  overflow: hidden;
+  user-select: none;
+}
+
+.dojo-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom, 12px));
+  gap: 10px;
+}
+
+/* 铁炮打靶 */
+.dojo-gun-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dojo-inline-btn {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dojo-gun-stage {
+  flex: 1 1 auto;
+  min-height: 220px;
+  border-radius: 18px;
+  border: 2px solid var(--washi-6);
+  overflow: hidden;
+  background: #DCE8E2;
+  position: relative;
+}
+
+#dojo-gun-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* 墨俣筑城 */
+.castle-tower-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.castle-layer {
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--washi-6);
+  background: var(--washi-4);
+  color: var(--washi-10);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.castle-layer.is-cur {
+  border-color: var(--accent-main);
+  background: var(--accent-soft);
+  color: var(--accent-main);
+}
+
+.castle-layer.is-done {
+  border-color: #D97706;
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.castle-prompt-card {
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.castle-word-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.castle-word-cn {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--washi-12);
+}
+
+.castle-prompt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tool-btn.is-hint {
+  border-color: #D97706;
+  color: #92400E;
+  background: #FEF3C7;
+}
+
+.castle-wall-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: var(--washi-4);
+  border: 1.5px solid var(--washi-6);
+  flex-shrink: 0;
+}
+
+.castle-slot {
+  width: 44px;
+  height: 48px;
+  border-radius: 10px;
+  border: 2px dashed var(--washi-6);
+  background: var(--washi-2);
+  color: var(--washi-9);
+  font-family: var(--font-en);
+  font-size: 24px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.castle-slot.is-filled {
+  border-style: solid;
+  border-color: #D97706;
+  background: #FEF3C7;
+  color: #1C1917;
+}
+
+.castle-letter-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.castle-brick {
+  min-width: 54px;
+  min-height: 54px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid #78350F;
+  border-bottom-width: 4px;
+  background: #FAF3E3;
+  color: #1C1917;
+  font-family: var(--font-en);
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-damping), opacity 0.14s, background 0.14s;
+}
+
+.castle-brick:active {
+  transform: translateY(2px);
+}
+
+.castle-brick.is-used {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.castle-brick.is-wrong {
+  background: #FEE2E2;
+  border-color: #C83E2B;
+  color: #7F1D1D;
+}
+
+/* 忍术翻牌：横屏 4x3 / 竖屏 3x4，一屏装下不滚动 */
+.ninja-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ninja-card {
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  border-radius: 16px;
+  border: 2px solid var(--accent-main);
+  background: linear-gradient(145deg, #C83E2B, #9A2B1D);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-damping), background 0.16s, border-color 0.16s;
+  box-shadow: 0 4px 10px rgba(28, 25, 23, 0.14);
+}
+
+.ninja-card:active {
+  transform: scale(0.96);
+}
+
+.ninja-back {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  opacity: 0.92;
+}
+
+.ninja-card.is-flipped {
+  background: var(--washi-3);
+  border-color: var(--washi-6);
+  color: var(--washi-12);
+}
+
+.ninja-card.is-flipped.is-en {
+  border-color: var(--type-def);
+  background: #F4F7FC;
+  color: #1C1917;
+}
+
+.ninja-card.is-matched {
+  background: #ECFDF5;
+  border-color: var(--type-skl);
+  color: #14532D;
+  opacity: 0.72;
+  cursor: default;
+}
+
+.ninja-card.is-wrong {
+  background: #FEE2E2;
+  border-color: var(--accent-main);
+  color: #7F1D1D;
+}
+
+.ninja-face-en {
+  font-family: var(--font-en);
+  font-size: 18px;
+  font-weight: 800;
+  word-break: break-word;
+  text-align: center;
+}
+
+.ninja-face-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.ninja-face-cn {
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+
+@media (orientation: portrait), (max-width: 580px) {
+  .ninja-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dojo-grid {
+    grid-template-columns: 1fr;
+  }
+}
