@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=51">
+  <link rel="stylesheet" href="css/v44-rush.css?v=52">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -231,19 +231,73 @@
     <div id="dojo-panel-ninja" class="dojo-panel hidden">
       <div class="ninja-grid" id="ninja-card-grid"></div>
     </div>
+
+    <!-- 道场 4：辩才道场（开口跟读） -->
+    <div id="dojo-panel-speech" class="dojo-panel hidden">
+      <div class="speech-top-bar">
+        <span class="speech-mode-pill" id="speech-mode-pill">语音识别就绪</span>
+        <span class="speech-kind-tag" id="speech-kind-tag">核心词热身</span>
+      </div>
+      <div class="speech-card" onclick="window.dojoApp.replayPrompt()">
+        <div class="speech-en" id="speech-en">friend</div>
+        <div class="speech-ipa" id="speech-ipa">/frend/</div>
+        <div class="speech-cn" id="speech-cn">🤝 朋友</div>
+        <button class="tool-btn" type="button">🔊 重听原音</button>
+      </div>
+      <div class="speech-feedback" id="speech-feedback">先听原音，再点下方话筒大声跟读</div>
+      <button class="speech-mic-btn" id="btn-speech-mic" onclick="window.dojoExtra.triggerSpeechMic()">🎙️ 点击开口跟读</button>
+      <div class="speech-fallback-row">
+        <button class="btn-outline dojo-inline-btn hidden" id="btn-speech-play-mine" onclick="window.dojoExtra.playRecordedSpeech()">🔊 回放我的声音</button>
+        <button class="btn-solid dojo-inline-btn hidden" id="btn-speech-pass" onclick="window.dojoExtra.passSpeechManual()">✅ 读得不错，通过本题</button>
+      </div>
+    </div>
+
+    <!-- 道场 5：剑术斩竹（竹林试合） -->
+    <div id="dojo-panel-bamboo" class="dojo-panel hidden">
+      <div class="bamboo-bar">
+        <span class="bamboo-target-label" id="bamboo-target-label">目标：🐻 熊</span>
+        <div class="bamboo-bar-right">
+          <span class="dojo-tier-pill is-earned" id="bamboo-blade-pill">刀光：朱印绯斩</span>
+          <button class="hud-btn" onclick="window.dojoApp.replayPrompt()">🔊 读音</button>
+        </div>
+      </div>
+      <div class="dojo-bamboo-stage">
+        <canvas id="dojo-bamboo-canvas"
+          onpointerdown="window.dojoExtra.handleBambooPointerDown(event)"
+          onpointermove="window.dojoExtra.handleBambooPointerMove(event)"
+          onpointerup="window.dojoExtra.handleBambooPointerUp(event)"
+          onpointercancel="window.dojoExtra.handleBambooPointerUp(event)"></canvas>
+      </div>
+    </div>
+
+    <!-- 道场 6：茶道奉茶（和风茶室） -->
+    <div id="dojo-panel-tea" class="dojo-panel hidden">
+      <div class="tea-guest-bar" id="tea-guest-bar"></div>
+      <div class="tea-room-card" onclick="window.dojoExtra.toggleTeaHint()">
+        <div class="tea-guest-avatar" id="tea-guest-avatar">🍵</div>
+        <div class="tea-guest-body">
+          <div class="tea-guest-name" id="tea-guest-name">织田信长 · 尾张霸主</div>
+          <div class="tea-prompt-en" id="tea-prompt-en">Nice to meet you.</div>
+          <div class="tea-prompt-cn" id="tea-prompt-cn">请择一句应答奉茶（点此看中文）</div>
+          <div class="build-slots hidden" id="tea-build-slots"></div>
+        </div>
+      </div>
+      <div class="tea-tray-grid" id="tea-tray-grid"></div>
+    </div>
   </section>
 
-  <!-- 弹窗：4 合 1 太阁道场修业 -->
+  <!-- 弹窗：太阁六艺道场 + 底部满宽 30 秒极速斩 -->
   <div id="modal-dojo" class="modal-overlay hidden">
-    <div class="modal-card">
+    <div class="modal-card modal-card-wide">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title">太阁道场修业</h2>
+          <h2 class="modal-title">太阁六艺道场</h2>
           <div class="modal-sub" id="dojo-pool-label">词库：2024 闽教版三年级上册 · Unit 1</div>
         </div>
         <button class="modal-close" onclick="window.rushApp.closeModal('modal-dojo')">✕</button>
       </div>
       <div class="dojo-grid" id="dojo-menu-grid"></div>
+      <div id="dojo-blitz-slot"></div>
     </div>
   </div>
 
@@ -394,12 +448,13 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=51"></script>
-  <script src="js/speech.js?v=51"></script>
-  <script src="js/curriculum-extra.js?v=51"></script>
-  <script src="js/curriculum-data.js?v=51"></script>
-  <script src="js/rush-store.js?v=51"></script>
-  <script src="js/rush-engine.js?v=51"></script>
-  <script src="js/dojo-games.js?v=51"></script>
+  <script src="js/words-data.js?v=52"></script>
+  <script src="js/speech.js?v=52"></script>
+  <script src="js/curriculum-extra.js?v=52"></script>
+  <script src="js/curriculum-data.js?v=52"></script>
+  <script src="js/rush-store.js?v=52"></script>
+  <script src="js/rush-engine.js?v=52"></script>
+  <script src="js/dojo-games.js?v=52"></script>
+  <script src="js/dojo-extra.js?v=52"></script>
 </body>
 </html>

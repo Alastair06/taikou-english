@@ -2372,10 +2372,12 @@
     const grid = document.getElementById('dojo-menu-grid');
     if (grid) {
       const defs = [
-        { id: 'gun', icon: '🔫', title: '铁炮打靶', school: '铁炮术', desc: '听音射击移动木靶 · 8 靶一局', metricFmt: b => b > 0 ? `最佳 ${b}/8 靶` : '尚未修业', action: 'window.dojoApp.startGun()' },
-        { id: 'castle', icon: '🏯', title: '墨俣筑城', school: '筑城术', desc: '点石砖全拼单词 · 5 城一局', metricFmt: (b, w) => w > 0 ? `累计筑成 ${w} 城` : '尚未修业', action: 'window.dojoApp.startCastle()' },
-        { id: 'ninja', icon: '🥷', title: '忍术翻牌', school: '忍术', desc: '4×3 和风词义配对 · 读音强化', metricFmt: b => b > 0 ? `最少 ${b} 步` : '尚未修业', action: 'window.dojoApp.startNinja()' },
-        { id: 'sword', icon: '⚔️', title: '30秒极速斩', school: '剑术', desc: '限时连斩破纪录 · 练反应', metricFmt: b => b > 0 ? `纪录 ${b} 斩` : '尚未修业', action: 'window.rushApp.closeModal("modal-dojo");window.rushApp.startBlitz()' }
+        { id: 'speech', icon: '🗣️', title: '辩才道场', school: '辩才术', desc: '开口跟读 4词+2句', metricFmt: (b, w) => w > 0 ? `已修 ${w} 局` : '练开口发音', action: 'window.dojoExtra.startSpeech()' },
+        { id: 'gun', icon: '🔫', title: '铁炮打靶', school: '铁炮术', desc: '听音射击移动木靶', metricFmt: b => b > 0 ? `最佳 ${b}/8 靶` : '练听力反应', action: 'window.dojoApp.startGun()' },
+        { id: 'castle', icon: '🏯', title: '墨俣筑城', school: '筑城术', desc: '点石砖全拼单词', metricFmt: (b, w) => w > 0 ? `筑成 ${w} 城` : '练完整拼写', action: 'window.dojoApp.startCastle()' },
+        { id: 'ninja', icon: '🥷', title: '忍术翻牌', school: '忍术', desc: '4×3 和风词义配对', metricFmt: b => b > 0 ? `最少 ${b} 步` : '练词义速记', action: 'window.dojoApp.startNinja()' },
+        { id: 'bamboo', icon: '🎋', title: '剑术斩竹', school: '剑术', desc: '划屏劈抛物线竹筒', metricFmt: b => b > 0 ? `最佳 ${b}/8 根` : '联动装备刀光', action: 'window.dojoExtra.startBamboo()' },
+        { id: 'tea', icon: '🍵', title: '茶道奉茶', school: '茶道', desc: '和风茶室名将对答', metricFmt: (b, w) => w > 0 ? `已款待 ${w} 席` : '练情景应答', action: 'window.dojoExtra.startTea()' }
       ];
       grid.innerHTML = defs.map(d => {
         const tier = store.getDojoTier(d.id);
@@ -2391,6 +2393,25 @@
           </button>
         `;
       }).join('');
+    }
+
+    const blitzSlot = document.getElementById('dojo-blitz-slot');
+    if (blitzSlot) {
+      const st = store.getDojoTier('sword');
+      const pillCls = st.tierIdx >= 4 ? ' is-inka' : (st.tierIdx >= 1 ? ' is-earned' : '');
+      const rec = st.best > 0 ? `最高纪录 ${st.best} 斩` : '挑战个人最高连斩纪录';
+      blitzSlot.innerHTML = `
+        <button class="dojo-blitz-bar" onclick='window.rushApp.closeModal("modal-dojo");window.rushApp.startBlitz()'>
+          <div class="dojo-blitz-left">
+            <span class="dojo-card-icon">⚔️</span>
+            <div>
+              <div class="dojo-card-title">30秒极速斩</div>
+              <div class="dojo-card-sub">破纪录试合 · ${rec}</div>
+            </div>
+          </div>
+          <span class="dojo-tier-pill${pillCls}">极速 · ${st.tierName}</span>
+        </button>
+      `;
     }
     openModal('modal-dojo');
   }

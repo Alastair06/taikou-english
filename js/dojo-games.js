@@ -105,6 +105,7 @@
   function showDojoScreen(gameId) {
     clearPendingTimer();
     stopGunLoop();
+    window.dojoExtra?.cleanup?.();
     state.activeGame = gameId;
     state.locked = false;
 
@@ -114,7 +115,7 @@
     document.getElementById('screen-battle')?.classList.add('hidden');
     document.getElementById('screen-dojo')?.classList.remove('hidden');
 
-    ['gun', 'castle', 'ninja'].forEach(k => {
+    ['gun', 'castle', 'ninja', 'speech', 'bamboo', 'tea'].forEach(k => {
       document.getElementById(`dojo-panel-${k}`)?.classList.toggle('hidden', k !== gameId);
     });
   }
@@ -122,6 +123,7 @@
   function exitDojo(toHome = true) {
     clearPendingTimer();
     stopGunLoop();
+    window.dojoExtra?.cleanup?.();
     state.activeGame = null;
     document.getElementById('screen-dojo')?.classList.add('hidden');
     if (toHome) {
@@ -181,6 +183,8 @@
       speak(state.gunCurrentWord.en);
     } else if (state.activeGame === 'castle' && state.castleCurrentWord) {
       speak(state.castleCurrentWord.en);
+    } else {
+      window.dojoExtra?.replayCurrent?.();
     }
   }
 
@@ -771,10 +775,25 @@
     toggleGunHint,
     useCastleHint,
     handleGunCanvasClick,
+    _shared: {
+      showDojoScreen,
+      exitDojo,
+      setHud,
+      getUnitWords,
+      getUniqueWords,
+      speak,
+      sfx,
+      tone,
+      toast,
+      shuffle
+    },
     replaySkill(skillId) {
       if (skillId === 'gun') startGun();
       else if (skillId === 'castle') startCastle();
       else if (skillId === 'ninja') startNinja();
+      else if (skillId === 'speech') window.dojoExtra?.startSpeech?.();
+      else if (skillId === 'bamboo') window.dojoExtra?.startBamboo?.();
+      else if (skillId === 'tea') window.dojoExtra?.startTea?.();
       else if (skillId === 'sword') window.rushApp?.startBlitz?.();
     }
   };

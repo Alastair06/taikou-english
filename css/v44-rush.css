@@ -1981,6 +1981,392 @@ body.theme-dark .due-badge.is-blitz {
   }
 
   .dojo-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
+
+  .dojo-card {
+    padding: 10px 10px;
+  }
+
+  .dojo-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (min-width: 640px) {
+  .modal-card-wide {
+    max-width: 680px;
+  }
+
+  .dojo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   v52 太阁六艺道场（辩才跟读 / 剑术斩竹 / 茶道奉茶 / 底部满宽极速斩条）
+   ========================================================================== */
+.dojo-blitz-bar {
+  width: 100%;
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  border: 1.5px solid #D97706;
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s var(--ease-damping);
+}
+
+.dojo-blitz-bar:active {
+  transform: translateY(1px);
+}
+
+.dojo-blitz-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+body.theme-dark .dojo-blitz-bar {
+  background: rgba(217, 119, 6, 0.22);
+  border-color: #F59E0B;
+}
+
+/* 辩才道场 */
+.speech-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.speech-mode-pill,
+.speech-kind-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.speech-mode-pill {
+  background: #ECFDF5;
+  color: #166534;
+}
+
+.speech-mode-pill.is-fallback {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.speech-kind-tag {
+  background: var(--accent-soft);
+  color: var(--accent-main);
+}
+
+.speech-card {
+  flex: 1 1 auto;
+  min-height: 130px;
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.speech-en {
+  font-family: var(--font-en);
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--washi-12);
+  line-height: 1.2;
+}
+
+.speech-en.is-sentence {
+  font-size: 22px;
+}
+
+.speech-ipa {
+  font-size: 14px;
+  color: var(--washi-10);
+  font-weight: 600;
+}
+
+.speech-cn {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--accent-main);
+}
+
+.speech-feedback {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--washi-11);
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--washi-4);
+  flex-shrink: 0;
+}
+
+.speech-feedback.is-ok {
+  background: #ECFDF5;
+  color: #14532D;
+}
+
+.speech-feedback.is-warn {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.speech-mic-btn {
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-radius: 18px;
+  background: var(--accent-main);
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(200, 62, 43, 0.28);
+  transition: transform 0.14s var(--ease-damping), background 0.16s;
+}
+
+.speech-mic-btn.is-listening {
+  background: #15803D;
+  box-shadow: 0 0 0 6px rgba(21, 128, 61, 0.24);
+}
+
+.speech-fallback-row {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.speech-fallback-row > button {
+  flex: 1 1 0;
+}
+
+/* 剑术斩竹 */
+.bamboo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 14px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.bamboo-target-label {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--washi-12);
+}
+
+.bamboo-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dojo-bamboo-stage {
+  flex: 1 1 auto;
+  min-height: 220px;
+  border-radius: 18px;
+  border: 2px solid #15803D;
+  overflow: hidden;
+  background: #E8F3E6;
+}
+
+#dojo-bamboo-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* 茶道奉茶 */
+.tea-guest-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tea-guest-chip {
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--washi-6);
+  background: var(--washi-4);
+  color: var(--washi-10);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tea-guest-chip.is-cur {
+  border-color: var(--accent-main);
+  background: var(--accent-soft);
+  color: var(--accent-main);
+}
+
+.tea-guest-chip.is-done {
+  border-color: #15803D;
+  background: #ECFDF5;
+  color: #14532D;
+}
+
+.tea-room-card {
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-left: 4px solid #15803D;
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tea-guest-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--washi-4);
+  border: 1.5px solid var(--washi-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tea-guest-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tea-guest-emoji {
+  font-size: 28px;
+}
+
+.tea-guest-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tea-guest-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #15803D;
+}
+
+.tea-prompt-en {
+  font-family: var(--font-en);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--washi-12);
+  line-height: 1.25;
+}
+
+.tea-prompt-cn {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--washi-10);
+}
+
+.tea-room-card .build-slots {
+  justify-content: flex-start;
+}
+
+.tea-tray-grid {
+  flex: 1 1 auto;
+  min-height: 120px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(56px, 1fr));
+  gap: 10px;
+}
+
+.tea-tray-btn {
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--washi-12);
+  font-family: var(--font-en);
+  font-size: 16px;
+  font-weight: 800;
+  transition: transform 0.12s var(--ease-damping), background 0.14s, border-color 0.14s;
+}
+
+.tea-tray-btn:active {
+  transform: translateY(1px);
+}
+
+.tea-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.tea-tray-btn.is-correct {
+  background: #ECFDF5;
+  border-color: var(--type-skl);
+  color: #14532D;
+}
+
+.tea-tray-btn.is-wrong {
+  background: var(--accent-soft);
+  border-color: var(--accent-main);
+  color: #7F1D1D;
+}
+
+.tea-tray-btn.is-used {
+  opacity: 0.34;
+  background: var(--washi-4);
+  border-style: dashed;
+  cursor: default;
+}
+
+.tea-tray-btn.is-hidden-slot {
+  visibility: hidden;
+  pointer-events: none;
 }

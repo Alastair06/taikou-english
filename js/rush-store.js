@@ -221,23 +221,26 @@
     return { 1: 0, 2: 0, 3: 0, 4: 0 };
   }
 
-  // v51 正统《太阁立志传》道场技能段位
+  // v52 正统《太阁立志传》道场技能段位（六艺 + 30秒极速斩）
   window.TAIKOU_DOJO_TIERS = ['未入门', '初传', '中传', '皆传', '印可'];
   const DOJO_WIN_REQS = [0, 1, 3, 6, 10];
   const SWORD_KILL_REQS = [0, 5, 12, 20, 30];
 
   function makeEmptyDojoProgress() {
     return {
+      speech: { wins: 0, best: 0 },
       gun: { wins: 0, best: 0 },
       castle: { wins: 0, best: 0 },
       ninja: { wins: 0, best: 0 },
+      bamboo: { wins: 0, best: 0 },
+      tea: { wins: 0, best: 0 },
       sword: { wins: 0, best: 0 }
     };
   }
 
   function getDefaultState() {
     return {
-      version: 'v51',
+      version: 'v52',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
       unitCursorMap: makeEmptyUnitMap(),
@@ -309,7 +312,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v51';
+    st.version = 'v52';
     const validIds = getValidBookIds();
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
@@ -405,7 +408,7 @@
     if (!st.dojoProgress || typeof st.dojoProgress !== 'object') {
       st.dojoProgress = defDojo;
     } else {
-      ['gun', 'castle', 'ninja', 'sword'].forEach(k => {
+      ['speech', 'gun', 'castle', 'ninja', 'bamboo', 'tea', 'sword'].forEach(k => {
         const cur = st.dojoProgress[k];
         st.dojoProgress[k] = {
           wins: Math.max(0, Math.floor(Number(cur && cur.wins) || 0)),
@@ -800,13 +803,13 @@
     },
 
     getDojoSummaryBadge() {
-      const skills = ['gun', 'castle', 'ninja', 'sword'];
-      const tiers = skills.map(s => this.getDojoTier(s));
+      const sixArts = ['speech', 'gun', 'castle', 'ninja', 'bamboo', 'tea'];
+      const tiers = sixArts.map(s => this.getDojoTier(s));
       const inkaCount = tiers.filter(t => t.tierIdx >= 4).length;
-      const totalWins = tiers.reduce((sum, t) => sum + t.wins, 0);
-      if (inkaCount > 0) return `印可 ${inkaCount}/4`;
+      const totalWins = tiers.reduce((sum, t) => sum + t.wins, 0) + Number((this.state.dojoProgress?.sword?.wins) || 0);
+      if (inkaCount > 0) return `印可 ${inkaCount}/6`;
       if (totalWins > 0) return `修业 ${totalWins} 局`;
-      return '4项小游戏';
+      return '7项小游戏';
     },
 
     completeDojo({ skillId, score, metricVal, lowerIsBetter }) {
