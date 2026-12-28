@@ -26,7 +26,7 @@
       cost: 0,
       portrait: 'assets/portraits/tokichiro.jpg',
       sprite: 'assets/characters/tokichiro.png',
-      flipHero: false,
+      flipHero: true,
       weaponStyle: 'katana',
       calls: ['一闪！', '居合斩！', '燕返！'],
       desc: '织田家足轻起步，挥太刀斩出绯红剑气。'
