@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v53';
+const CACHE_NAME = 'taikou-english-v54';
 
 const PRECACHE_ASSETS = [
   './',
@@ -24,6 +24,9 @@ const PRECACHE_ASSETS = [
   'assets/characters/ninja.png',
   'assets/characters/general.png',
   'assets/portraits/tokichiro.jpg',
+  'assets/portraits/toshiie.jpg',
+  'assets/portraits/hanbei.jpg',
+  'assets/portraits/rikyu.jpg',
   'assets/portraits/nobunaga.jpg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',

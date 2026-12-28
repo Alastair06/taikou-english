@@ -10,8 +10,8 @@
   const TEA_GUESTS = [
     { id: 'nobunaga', name: '织田信长', title: '尾张霸主', avatar: 'assets/portraits/nobunaga.jpg', emoji: '🔥', praise: '甚好！果断如风！' },
     { id: 'tokichiro', name: '木下藤吉郎', title: '筑城巧匠', avatar: 'assets/portraits/tokichiro.jpg', emoji: '🐒', praise: '妙极！茶香四溢！' },
-    { id: 'toshiie', name: '前田利家', title: '枪之又左', avatar: '', emoji: '⚔️', praise: '痛快！正合吾意！' },
-    { id: 'rikyu', name: '千利休', title: '茶圣宗师', avatar: '', emoji: '🍵', praise: '侘寂之美，一期一会！' }
+    { id: 'toshiie', name: '前田利家', title: '枪之又左', avatar: 'assets/portraits/toshiie.jpg', emoji: '⚔️', praise: '痛快！正合吾意！' },
+    { id: 'rikyu', name: '千利休', title: '茶圣宗师', avatar: 'assets/portraits/rikyu.jpg', emoji: '🍵', praise: '侘寂之美，一期一会！' }
   ];
 
   const extraState = {

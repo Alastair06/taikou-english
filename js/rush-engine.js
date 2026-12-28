@@ -57,8 +57,14 @@
   }
 
   function getQuestionDuration() {
-    if (state.mode === 'learn') return Infinity;
-    return window.rushStore.getActiveGeneral().id === 'koroku' ? 13.0 : 10.0;
+    const isBoss = state.phase === 'boss';
+    const base = state.mode === 'learn'
+      ? (isBoss ? 16.0 : 12.0)
+      : (isBoss ? 13.0 : 9.0);
+    const bonus = window.rushStore && typeof window.rushStore.getTotalTimeBonus === 'function'
+      ? window.rushStore.getTotalTimeBonus()
+      : 0;
+    return base + bonus;
   }
 
   const assetPaths = {
@@ -419,7 +425,11 @@
       genSubEl.textContent = `${blade.name}${petPart}`;
     }
     const genCount = document.getElementById('home-gen-count');
-    if (genCount) genCount.textContent = '名将 · 装扮';
+    if (genCount) genCount.textContent = '名将 · 武器 · 战宠';
+    const armoryDot = document.getElementById('home-armory-dot');
+    if (armoryDot && typeof store.hasAffordableArmoryItem === 'function') {
+      armoryDot.classList.toggle('hidden', !store.hasAffordableArmoryItem());
+    }
   }
 
   function showBattleScreen() {
@@ -462,6 +472,7 @@
     state.isSiegeStage = mode === 'learn' && up.isSiegeNext && !up.isConquered;
     state.castleName = up.castleName || '';
     state.hp = state.maxHp;
+    state.hanbeiShieldLeft = store.getActiveGeneral().firstShield ? 1 : 0;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -520,6 +531,7 @@
     state.isSiegeStage = false;
     state.castleName = '';
     state.hp = state.maxHp;
+    state.hanbeiShieldLeft = store.getActiveGeneral().firstShield ? 1 : 0;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -1071,8 +1083,9 @@
       spawnBurst(tx, ty - 48, '#FACC15', 10);
     }
 
-    // 藤吉郎战法：每 3 连斩恢复 1 点体力（非极速模式）
-    if (state.phase !== 'blitz' && gen.id === 'tokichiro' && state.combo > 0 && state.combo % 3 === 0 && state.hp < state.maxHp) {
+    // 名将连斩回血战法（前田利家：每 3 连斩回复 1 点体力）
+    const healEvery = Number(gen.healEvery || 0);
+    if (state.phase !== 'blitz' && healEvery > 0 && state.combo > 0 && state.combo % healEvery === 0 && state.hp < state.maxHp) {
       state.hp += 1;
       spawnBurst(hx, hy - 42, '#1F7A5A', 12);
       state.callouts.push({
@@ -1118,6 +1131,24 @@
           tx, ty: ty - 46,
           t: -k * 0.045, dur: 0.13, combo: state.combo,
           color: slashColor
+        });
+      }
+    } else if (gen.weaponStyle === 'spear') {
+      state.projectiles.push({
+        style: 'spear',
+        sx: hx + 30, sy: hy - 44,
+        tx, ty: ty - 46,
+        t: 0, dur: 0.16, combo: state.combo,
+        color: slashColor
+      });
+    } else if (gen.weaponStyle === 'fan') {
+      for (let k = 0; k < 2; k++) {
+        state.projectiles.push({
+          style: 'fan',
+          sx: hx + 26, sy: hy - 42 + (k === 0 ? -12 : 12),
+          tx, ty: ty - 46,
+          t: -k * 0.05, dur: 0.21, combo: state.combo,
+          color: '#10B981'
         });
       }
     } else {
@@ -1187,15 +1218,17 @@
     if (clickedIdx >= 0 && btns[clickedIdx]) btns[clickedIdx].classList.add('is-wrong');
 
     if (state.currentItem && state.currentItem.kind === 'build') {
-      state.hp = Math.max(0, state.hp - 1);
+      const blocked = state.hanbeiShieldLeft > 0;
+      if (blocked) state.hanbeiShieldLeft -= 1;
+      else state.hp = Math.max(0, state.hp - 1);
       state.bossLunge = 0.85;
       state.callouts.push({
-        text: '顺序有误，重拼 -1',
+        text: blocked ? '军师识破·免伤！' : '顺序有误，重拼 -1',
         x: viewW * 0.25,
         y: viewH * 0.80 - 94,
         life: 0.9,
         maxLife: 0.9,
-        color: '#991B1B',
+        color: blocked ? '#0F766E' : '#991B1B',
         size: 22
       });
       spawnBurst(viewW * 0.19, viewH * 0.72, '#C83E2B', 10);
@@ -1246,7 +1279,9 @@
       return;
     }
 
-    state.hp = Math.max(0, state.hp - 1);
+    const blocked = state.hanbeiShieldLeft > 0;
+    if (blocked) state.hanbeiShieldLeft -= 1;
+    else state.hp = Math.max(0, state.hp - 1);
     state.options.forEach((opt, i) => {
       if (opt && opt.isCorrect && btns[i]) btns[i].classList.add('is-correct');
     });
@@ -1271,12 +1306,12 @@
     }
 
     state.callouts.push({
-      text: '遭敌反击 -1',
+      text: blocked ? '军师识破·免伤！' : '遭敌反击 -1',
       x: viewW * 0.22,
       y: viewH * 0.80 - 94,
       life: 0.9,
       maxLife: 0.9,
-      color: '#991B1B',
+      color: blocked ? '#0F766E' : '#991B1B',
       size: 23
     });
     spawnBurst(viewW * 0.19, viewH * 0.72, '#C83E2B', 10);
@@ -1400,7 +1435,7 @@
           maxCombo: state.maxCombo,
           missedWords: state.missedItems
         })
-      : { goldEarned: 15, meritEarned: 10, promotedRank: null, conqueredCastle: null, castleBonus: 0 };
+      : { goldEarned: 4, meritEarned: 6, promotedRank: null, conqueredCastle: null, castleBonus: 0 };
 
     if (!isWin) {
       window.rushStore.state.gold += reward.goldEarned;
@@ -1482,23 +1517,23 @@
         row.innerHTML = `
           <div class="cosmetic-swatch" style="background: linear-gradient(135deg, ${b.mainColor}, ${b.comboColor}); color:#FFFFFF;">⚔️</div>
           <div class="general-row-body">
-            <div class="general-row-name">${b.name}</div>
+            <div class="general-row-name">${b.name}${b.tierLabel ? `<span class="tier-tag">${b.tierLabel}</span>` : ''}</div>
             <div class="general-row-desc">${b.desc}</div>
           </div>
         `;
         const btn = document.createElement('button');
         btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
-        btn.textContent = isCurrent ? '装备中' : (unlocked ? '切换刀光' : `${b.cost} 贯解锁`);
+        btn.textContent = isCurrent ? '装备中' : (unlocked ? '切换武器' : `${b.cost} 贯解锁`);
         btn.onclick = () => {
           if (isCurrent) return;
           if (unlocked) {
             store.selectBlade(b.id);
-            showToast(`已切换刀光：${b.name}`);
+            showToast(`已切换武器：${b.name}`);
           } else {
             const res = store.unlockBlade(b.id);
             if (!res.ok) { showToast(res.error); return; }
             playSfx('victory');
-            showToast(`已解锁刀光：${b.name}`);
+            showToast(`已解锁武器：${b.name}`);
           }
           renderGeneralsList();
           renderHome();
@@ -1518,7 +1553,7 @@
         row.innerHTML = `
           <div class="cosmetic-swatch" style="background: ${p.bgColor};">${p.emoji}</div>
           <div class="general-row-body">
-            <div class="general-row-name">${p.name}</div>
+            <div class="general-row-name">${p.name}${p.tierLabel ? `<span class="tier-tag">${p.tierLabel}</span>` : ''}</div>
             <div class="general-row-desc">${p.desc}</div>
           </div>
         `;
@@ -1553,10 +1588,10 @@
       row.innerHTML = `
         <img src="${g.portrait}" class="general-row-avatar" alt="${g.name}">
         <div class="general-row-body">
-          <div class="general-row-name">${g.name}</div>
+          <div class="general-row-name">${g.name}${g.tierLabel ? `<span class="tier-tag">${g.tierLabel}</span>` : ''}</div>
           <div class="general-row-school">${g.school}</div>
           <div class="general-row-desc">${g.desc}</div>
-          ${g.perkTitle ? `<div class="general-perk-pill">战法 · ${g.perkTitle}：${g.perkDesc}</div>` : ''}
+          ${g.perkTitle ? `<div class="general-perk-pill">战法 · ${g.perkTitle}：${g.perkDesc}</div>` : `<div class="general-row-desc">${g.perkDesc}</div>`}
         </div>
       `;
       const btn = document.createElement('button');
@@ -1756,7 +1791,7 @@
   }
 
   function getFrontMonsterX(w) {
-    if (state.mode === 'review' && state.phase === 'running' && Number.isFinite(state.questionDuration)) {
+    if (state.phase === 'running' && Number.isFinite(state.questionDuration)) {
       const adv = Math.max(0, Math.min(1, 1 - state.timer / state.questionDuration));
       return w * (0.64 - adv * 0.33);
     }
@@ -1774,7 +1809,25 @@
     ctx.fill();
 
     ctx.translate(x, py - 18);
-    if (petId === 'shiba') {
+    if (petId === 'cat') {
+      // 村口小花猫（橘白）
+      const tailWag = Math.sin(now * 0.018) * 5;
+      ctx.strokeStyle = '#EA580C'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-12, 4); ctx.quadraticCurveTo(-22, -6 + tailWag, -16, -15); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-1, 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath(); ctx.ellipse(-5, 2, 6, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#78350F';
+      ctx.beginPath(); ctx.arc(9, -6, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#EA580C';
+      ctx.beginPath(); ctx.moveTo(1, -12); ctx.lineTo(3, -23); ctx.lineTo(8, -14); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(11, -14); ctx.lineTo(15, -22); ctx.lineTo(18, -11); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.arc(12, -7, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F472B6';
+      ctx.beginPath(); ctx.arc(16, -4, 1.6, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'shiba') {
       ctx.strokeStyle = '#D97706';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
@@ -2043,7 +2096,7 @@
     } else {
       const spacing = Math.min(115, w * 0.16);
       const frontX = getFrontMonsterX(w);
-      const adv = (state.mode === 'review' && state.phase === 'running' && Number.isFinite(state.questionDuration))
+      const adv = (state.phase === 'running' && Number.isFinite(state.questionDuration))
         ? Math.max(0, Math.min(1, 1 - state.timer / state.questionDuration))
         : 0;
       const visible = state.queue.slice(0, 4);
@@ -2136,6 +2189,35 @@
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.arc(px + 6, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.style === 'spear') {
+        ctx.strokeStyle = '#C83E2B';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - 42, py);
+        ctx.lineTo(px + 8, py);
+        ctx.stroke();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.moveTo(px + 18, py);
+        ctx.lineTo(px + 2, py - 6);
+        ctx.lineTo(px + 2, py + 6);
+        ctx.closePath();
+        ctx.fill();
+      } else if (pr.style === 'fan') {
+        ctx.translate(px, py);
+        ctx.rotate(p * 12);
+        ctx.strokeStyle = pr.color || '#10B981';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, -1.1, 1.1);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 14, -1.1, 1.1);
+        ctx.closePath();
         ctx.fill();
       } else {
         const bladeCol = pr.color || (pr.combo >= 3 ? '#F59E0B' : '#C83E2B');

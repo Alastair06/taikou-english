@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=53">
+  <link rel="stylesheet" href="css/v44-rush.css?v=54">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -79,7 +79,7 @@
               <span class="rank-badge" id="home-rank-badge">草鞋小厮</span>
             </div>
             <div class="hero-metrics num">
-              <span>金判 <strong id="home-gold-val">100</strong> 贯</span>
+              <span class="metric-link" onclick="window.rushApp.openGeneralsModal('blades')">金判 <strong id="home-gold-val">20</strong> 贯</span>
               <span>武勋 <strong id="home-merit-val">0</strong></span>
               <span>名城 <strong id="home-castle-val">0/32</strong></span>
               <span>出勤 <strong id="home-streak-val">1</strong> 天</span>
@@ -129,10 +129,13 @@
             <img id="home-gen-thumb" src="assets/portraits/tokichiro.jpg" class="general-entry-thumb" alt="出战名将">
             <div>
               <div class="general-entry-title" id="home-gen-title">木下藤吉郎</div>
-              <div class="general-entry-sub" id="home-gen-sub">新阴流 · 太刀</div>
+              <div class="general-entry-sub" id="home-gen-sub">竹木练习刀</div>
             </div>
           </div>
-          <span class="general-entry-right num" id="home-gen-count">名将 · 装扮</span>
+          <div class="general-entry-meta">
+            <span class="armory-red-dot hidden" id="home-armory-dot">可买新装</span>
+            <span class="general-entry-right num" id="home-gen-count">名将 · 武器 · 战宠</span>
+          </div>
         </button>
       </section>
     </div>
@@ -337,7 +340,7 @@
       </div>
       <div class="armory-tabs" id="armory-tabs">
         <button class="armory-tab is-active" data-armory="generals">名将</button>
-        <button class="armory-tab" data-armory="blades">刀光</button>
+        <button class="armory-tab" data-armory="blades">武器</button>
         <button class="armory-tab" data-armory="pets">战宠</button>
       </div>
       <div class="generals-list" id="generals-list"></div>
@@ -448,13 +451,13 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=53"></script>
-  <script src="js/speech.js?v=53"></script>
-  <script src="js/curriculum-extra.js?v=53"></script>
-  <script src="js/curriculum-data.js?v=53"></script>
-  <script src="js/rush-store.js?v=53"></script>
-  <script src="js/rush-engine.js?v=53"></script>
-  <script src="js/dojo-games.js?v=53"></script>
-  <script src="js/dojo-extra.js?v=53"></script>
+  <script src="js/words-data.js?v=54"></script>
+  <script src="js/speech.js?v=54"></script>
+  <script src="js/curriculum-extra.js?v=54"></script>
+  <script src="js/curriculum-data.js?v=54"></script>
+  <script src="js/rush-store.js?v=54"></script>
+  <script src="js/rush-engine.js?v=54"></script>
+  <script src="js/dojo-games.js?v=54"></script>
+  <script src="js/dojo-extra.js?v=54"></script>
 </body>
 </html>
