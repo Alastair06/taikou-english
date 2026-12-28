@@ -1231,23 +1231,23 @@ body.theme-dark .due-badge.is-blitz {
   cursor: pointer;
 }
 
-/* 名将 / 刀光 / 战宠 3 页签 */
+/* 名将 / 名刀 / 战宠 / 名将札 / 兑换 5 页签 */
 .armory-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--washi-4);
   padding: 4px;
   border-radius: 12px;
-  gap: 4px;
+  gap: 3px;
 }
 
 .armory-tab {
   border: none;
   background: transparent;
   color: var(--washi-10);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 7px 6px;
+  padding: 7px 2px;
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
@@ -1466,14 +1466,14 @@ body.theme-dark .due-badge.is-blitz {
   color: var(--type-skl);
 }
 
-/* 家长 4 件套 */
+/* 家长 5 件套 */
 .parent-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: var(--washi-4);
   padding: 4px;
   border-radius: 12px;
-  gap: 4px;
+  gap: 3px;
 }
 
 .parent-tab {
@@ -2408,4 +2408,294 @@ body.theme-dark .dojo-blitz-bar {
 .tea-tray-btn.is-hidden-slot {
   visibility: hidden;
   pointer-events: none;
+}
+
+
+/* ==========================================================================
+   v55 居城天守阁成长条 / 主动奥义 / 城主台词 / 名将札 / 乐市现实兑换
+   ========================================================================== */
+.home-castle-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #CFC6B4;
+  background: linear-gradient(135deg, #F3EDE0, #E5DBC8);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-damping);
+}
+
+.home-castle-strip:active {
+  transform: translateY(1px);
+}
+
+.home-castle-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-castle-icon {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.home-castle-body {
+  min-width: 0;
+}
+
+.home-castle-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1C1917;
+  line-height: 1.25;
+}
+
+.home-castle-hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: #57534E;
+  line-height: 1.25;
+}
+
+.home-castle-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.castle-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.18);
+  border: 1.5px solid rgba(28, 25, 23, 0.25);
+}
+
+.castle-dot.is-on {
+  background: #C83E2B;
+  border-color: #991B1B;
+}
+
+body.theme-dark .home-castle-strip {
+  filter: brightness(0.92);
+}
+
+/* 主动奥义按钮 */
+.battle-ult-btn {
+  position: absolute;
+  left: 12px;
+  bottom: 22px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(28, 25, 23, 0.72);
+  color: #FAF8F5;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: transform 0.14s var(--ease-damping), background 0.2s, box-shadow 0.2s;
+}
+
+.battle-ult-btn:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.battle-ult-btn.is-ready {
+  background: linear-gradient(135deg, #D97706, #C83E2B);
+  border-color: #FEF08A;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.42), 0 6px 18px rgba(200, 62, 43, 0.45);
+  animation: ultPulse 1.15s ease-in-out infinite alternate;
+}
+
+.battle-ult-btn.is-ready:active {
+  transform: scale(0.95);
+}
+
+@keyframes ultPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.ult-seal {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.ult-charge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #FEF08A;
+  font-size: 13px;
+}
+
+/* 攻城城门标识 & 城主登场台词 */
+.shield-pip.is-gate {
+  background: #B45309;
+  color: #FFFFFF;
+}
+
+.boss-taunt-banner {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  max-width: calc(100% - 24px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.88);
+  border: 1.5px solid #F59E0B;
+  color: #FEF3C7;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 利家朱枪挑飞错项 */
+.option-btn.is-eliminated {
+  opacity: 0.28;
+  text-decoration: line-through;
+  background: var(--washi-4);
+  border-style: dashed;
+  cursor: default;
+}
+
+/* 茶室 8 折券提示条 */
+.tea-discount-banner {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #FEF3C7;
+  border: 1.5px solid #D97706;
+  color: #92400E;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* 名将札图鉴 */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.taikou-card {
+  background: var(--washi-3);
+  border: 1.5px solid var(--washi-6);
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.taikou-card.is-owned {
+  border-color: #D97706;
+  cursor: pointer;
+}
+
+.taikou-card.is-locked .taikou-card-img,
+.taikou-card.is-locked .taikou-card-emoji {
+  filter: grayscale(1) opacity(0.32);
+}
+
+.taikou-card-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid var(--washi-5);
+}
+
+.taikou-card-emoji {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--washi-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+
+.taikou-card-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--washi-12);
+}
+
+.taikou-card-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--washi-10);
+}
+
+.taikou-card-quote {
+  font-size: 13px;
+  color: var(--accent-main);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 乐市兑换券 & 家长编辑区 */
+.voucher-row {
+  background: var(--washi-3);
+  border: 1.5px solid #F59E0B;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.parent-rewards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.parent-reward-edit-row {
+  display: grid;
+  grid-template-columns: 1fr 78px auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.parent-reward-title,
+.parent-reward-cost {
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--washi-6);
+  background: var(--washi-2);
+  color: var(--washi-12);
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
 }

@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=54">
+  <link rel="stylesheet" href="css/v44-rush.css?v=55">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -86,6 +86,21 @@
             </div>
           </div>
         </div>
+        <div class="home-castle-strip" id="home-castle-strip" onclick="window.rushApp.openDojoModal()">
+          <div class="home-castle-left">
+            <span class="home-castle-icon" id="home-castle-icon">🏚️</span>
+            <div class="home-castle-body">
+              <div class="home-castle-name" id="home-castle-name">我的居城 · 尾张草屋</div>
+              <div class="home-castle-hint" id="home-castle-hint">筑城初传或破2城升级</div>
+            </div>
+          </div>
+          <div class="home-castle-dots" id="home-castle-dots">
+            <span class="castle-dot is-on"></span>
+            <span class="castle-dot"></span>
+            <span class="castle-dot"></span>
+            <span class="castle-dot"></span>
+          </div>
+        </div>
         <div class="progress-box">
           <div class="progress-head">
             <div class="home-book-controls">
@@ -134,7 +149,7 @@
           </div>
           <div class="general-entry-meta">
             <span class="armory-red-dot hidden" id="home-armory-dot">可买新装</span>
-            <span class="general-entry-right num" id="home-gen-count">名将 · 武器 · 战宠</span>
+            <span class="general-entry-right num" id="home-gen-count">军备 · 名将札 · 兑换</span>
           </div>
         </button>
       </section>
@@ -161,9 +176,15 @@
     <div class="stage-wrap">
       <canvas id="rush-canvas"></canvas>
       <div class="boss-shield-bar hidden" id="boss-shield-bar">
-        <span>天守大将护盾</span>
+        <span id="boss-shield-label">天守大将护盾</span>
         <div class="shield-pips" id="boss-shield-pips"></div>
       </div>
+      <div class="boss-taunt-banner hidden" id="boss-taunt-banner"></div>
+      <button type="button" class="battle-ult-btn hidden" id="btn-battle-ult" onclick="window.rushApp.triggerUltimate()">
+        <span class="ult-seal" id="ult-seal">奥</span>
+        <span class="ult-label" id="ult-label">朱枪扫阵</span>
+        <span class="ult-charge num" id="ult-charge">0/3</span>
+      </button>
       <div class="stage-progress-track">
         <div class="stage-progress-fill" id="stage-progress-fill"></div>
       </div>
@@ -338,10 +359,13 @@
         </div>
         <button class="modal-close" onclick="window.rushApp.closeModal('modal-generals')">✕</button>
       </div>
+      <div class="tea-discount-banner hidden" id="tea-discount-banner">茶室雅赠生效中：下次购买任意军备享 8 折！</div>
       <div class="armory-tabs" id="armory-tabs">
         <button class="armory-tab is-active" data-armory="generals">名将</button>
-        <button class="armory-tab" data-armory="blades">武器</button>
+        <button class="armory-tab" data-armory="blades">名刀</button>
         <button class="armory-tab" data-armory="pets">战宠</button>
+        <button class="armory-tab" data-armory="cards">名将札</button>
+        <button class="armory-tab" data-armory="vouchers">兑换</button>
       </div>
       <div class="generals-list" id="generals-list"></div>
     </div>
@@ -398,6 +422,7 @@
         <button class="parent-tab is-active" data-tab="progress">进度对齐</button>
         <button class="parent-tab" data-tab="mastered">已掌握</button>
         <button class="parent-tab" data-tab="limit">护眼限额</button>
+        <button class="parent-tab" data-tab="rewards">现实奖励</button>
         <button class="parent-tab" data-tab="save">存档码</button>
       </div>
 
@@ -430,6 +455,14 @@
         </div>
       </div>
 
+      <div class="parent-pane hidden" id="parent-pane-rewards">
+        <div class="parent-box">
+          <div class="parent-label">自定义孩子可用金判兑换的现实奖励</div>
+          <div class="parent-rewards-list" id="parent-rewards-list"></div>
+          <button class="btn-solid" onclick="window.rushApp.saveParentRewards()">保存现实奖励</button>
+        </div>
+      </div>
+
       <div class="parent-pane hidden" id="parent-pane-save">
         <div class="parent-box">
           <div class="parent-label">一键存档码导出 / 导入（换设备不丢进度）</div>
@@ -451,13 +484,13 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=54"></script>
-  <script src="js/speech.js?v=54"></script>
-  <script src="js/curriculum-extra.js?v=54"></script>
-  <script src="js/curriculum-data.js?v=54"></script>
-  <script src="js/rush-store.js?v=54"></script>
-  <script src="js/rush-engine.js?v=54"></script>
-  <script src="js/dojo-games.js?v=54"></script>
-  <script src="js/dojo-extra.js?v=54"></script>
+  <script src="js/words-data.js?v=55"></script>
+  <script src="js/speech.js?v=55"></script>
+  <script src="js/curriculum-extra.js?v=55"></script>
+  <script src="js/curriculum-data.js?v=55"></script>
+  <script src="js/rush-store.js?v=55"></script>
+  <script src="js/rush-engine.js?v=55"></script>
+  <script src="js/dojo-games.js?v=55"></script>
+  <script src="js/dojo-extra.js?v=55"></script>
 </body>
 </html>

@@ -57,14 +57,33 @@
   }
 
   function getQuestionDuration() {
+    const store = window.rushStore;
+    const blade = store?.getActiveBlade?.() || {};
+    const perks = store?.getDojoPerks?.() || { blindExtraSec: 0 };
+    const front = (state.phase === 'running' && state.queue.length > 0) ? state.queue[0] : null;
     const isBoss = state.phase === 'boss';
-    const base = state.mode === 'learn'
-      ? (isBoss ? 16.0 : 12.0)
-      : (isBoss ? 13.0 : 9.0);
-    const bonus = window.rushStore && typeof window.rushStore.getTotalTimeBonus === 'function'
-      ? window.rushStore.getTotalTimeBonus()
-      : 0;
-    return base + bonus;
+    const isGate = state.phase === 'gate';
+    const isCavalry = front && front.enemyType === 'red_cavalry';
+    const isShadow = front && front.enemyType === 'shadow' && !state.revealWord;
+
+    let base;
+    if (isCavalry) {
+      base = state.mode === 'learn' ? 7.0 : 6.0;
+    } else if (isGate) {
+      base = state.mode === 'learn' ? 10.0 : 8.5;
+    } else if (isBoss) {
+      base = state.mode === 'learn' ? 15.0 : 12.5;
+    } else {
+      base = state.mode === 'learn' ? 11.5 : 9.0;
+    }
+
+    if (isShadow && perks.blindExtraSec) {
+      base += perks.blindExtraSec;
+    }
+    if (blade.timePenalty) {
+      base = Math.max(4.5, base - Number(blade.timePenalty));
+    }
+    return base;
   }
 
   const assetPaths = {
@@ -73,10 +92,13 @@
     sakura: 'assets/environment/sakura_tree.png',
     torii: 'assets/environment/torii_gate.png',
     lantern: 'assets/environment/stone_lantern.png',
+    castleGate: 'assets/environment/castle_gate.png',
+    stoneWall: 'assets/environment/stone_wall_block.png',
     tokichiro: 'assets/characters/tokichiro.png',
     ninja: 'assets/characters/ninja.png',
     general: 'assets/characters/general.png',
-    goblin: 'assets/characters/goblin.png'
+    goblin: 'assets/characters/goblin.png',
+    shiba: 'assets/characters/shiba.png'
   };
 
   const assets = {};
@@ -89,7 +111,7 @@
   const state = {
     screen: 'home', // home | battle
     mode: 'idle', // idle | learn | review | blitz
-    phase: 'idle', // idle | warmup | running | boss | summary | blitz
+    phase: 'idle', // idle | warmup | running | gate | boss | summary | blitz
     hp: 5,
     maxHp: 5,
     combo: 0,
@@ -97,6 +119,23 @@
     score: 0,
     isSiegeStage: false,
     castleName: '',
+    castleLord: null,
+    gateHp: 3,
+    gateMaxHp: 3,
+    gateQueue: [],
+    gateHitAnim: 0,
+    castleStampAnim: 0,
+    ultCharge: 0,
+    ultMax: 3,
+    freezeLeft: 0,
+    hanbeiWard: 0,
+    tenkaShotsLeft: 0,
+    mikazukiReady: false,
+    shibaRescueLeft: 1,
+    catBagsLooted: 0,
+    catBagAnim: null,
+    stageExtraGold: 0,
+    critFlash: 0,
     blitzTimeLeft: 30.0,
     blitzKills: 0,
     buildTargetChunks: [],
@@ -425,10 +464,34 @@
       genSubEl.textContent = `${blade.name}${petPart}`;
     }
     const genCount = document.getElementById('home-gen-count');
-    if (genCount) genCount.textContent = '名将 · 武器 · 战宠';
+    if (genCount) {
+      const cardCnt = typeof store.getCollectedCardCount === 'function' ? store.getCollectedCardCount() : 0;
+      genCount.textContent = `名将札 ${cardCnt}/${(window.TAIKOU_CARDS || []).length}`;
+    }
     const armoryDot = document.getElementById('home-armory-dot');
     if (armoryDot && typeof store.hasAffordableArmoryItem === 'function') {
-      armoryDot.classList.toggle('hidden', !store.hasAffordableArmoryItem());
+      const hasCoupon = !!store.state.teaDiscountActive;
+      armoryDot.textContent = hasCoupon ? '茶券8折' : '可买新装';
+      armoryDot.classList.toggle('hidden', !hasCoupon && !store.hasAffordableArmoryItem());
+    }
+
+    // v55 居城天守阁成长条
+    const castleStrip = document.getElementById('home-castle-strip');
+    if (castleStrip && typeof store.getDojoPerks === 'function') {
+      const perks = store.getDojoPerks();
+      const info = perks.homeCastleInfo;
+      castleStrip.style.background = info.bg;
+      castleStrip.style.borderColor = info.border;
+      const iconEl = document.getElementById('home-castle-icon');
+      if (iconEl) iconEl.textContent = info.icon;
+      const nameEl = document.getElementById('home-castle-name');
+      if (nameEl) nameEl.textContent = `我的居城 · ${info.name}`;
+      const hintEl = document.getElementById('home-castle-hint');
+      if (hintEl) hintEl.textContent = info.hint;
+      const dotsEl = document.getElementById('home-castle-dots');
+      if (dotsEl) {
+        dotsEl.innerHTML = [0, 1, 2, 3].map(i => `<span class="castle-dot${i <= perks.homeCastleTier ? ' is-on' : ''}"></span>`).join('');
+      }
     }
   }
 
@@ -466,13 +529,31 @@
     const unitIndex = words[0]?.unitIndex || 1;
     const up = store.getUnitProgress(unitIndex, bookId);
     const dialogues = window.curriculumStore.getStageDialogues(bookId, unitIndex, BOSS_SHIELDS_MAX);
+    const castleName = up.castleName || '';
+    const castleLord = typeof store.getCastleLord === 'function' ? store.getCastleLord(castleName, unitIndex) : null;
 
     state.mode = mode;
     state.unitThemeIndex = unitIndex;
     state.isSiegeStage = mode === 'learn' && up.isSiegeNext && !up.isConquered;
-    state.castleName = up.castleName || '';
+    state.castleName = castleName;
+    state.castleLord = castleLord;
+    state.gateHp = 3;
+    state.gateMaxHp = 3;
+    state.gateQueue = [];
+    state.gateHitAnim = 0;
+    state.castleStampAnim = 0;
     state.hp = state.maxHp;
-    state.hanbeiShieldLeft = store.getActiveGeneral().firstShield ? 1 : 0;
+    state.hanbeiShieldLeft = 0;
+    state.hanbeiWard = 0;
+    state.ultCharge = 0;
+    state.freezeLeft = 0;
+    state.tenkaShotsLeft = 0;
+    state.mikazukiReady = false;
+    state.shibaRescueLeft = store.getActivePet().id === 'shiba' ? 1 : 0;
+    state.catBagsLooted = 0;
+    state.catBagAnim = null;
+    state.stageExtraGold = 0;
+    state.critFlash = 0;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -481,20 +562,77 @@
     state.buildProgress = 0;
     state.waveWords = words;
     state.waveDialogues = dialogues;
-    state.queue = words.map((w, idx) => {
-      const isBlind = mode === 'review' && (
-        words.length >= 5 ? (idx === 2 || idx === 4) : idx === Math.min(1, words.length - 1)
-      );
-      const canSpell = /^[a-zA-Z]{3,12}$/.test(String(w.en || '').trim());
-      const isSpell = !isBlind && canSpell && (idx === 2 || idx === 4 || (mode === 'learn' && idx === 3 && words.length >= 4 && !/^[a-zA-Z]{3,12}$/.test(String(words[2]?.en || '').trim())));
+
+    // v55 五大兵种绑定英语考法（ashigaru / armored / shadow / red_cavalry / bounty）
+    const bountyList = typeof store.getBountyWords === 'function' ? store.getBountyWords(1) : [];
+    const queueWords = words.slice();
+    let bountyIdx = -1;
+    if (bountyList.length > 0 && queueWords.length >= 2) {
+      const bw = bountyList[0];
+      const existing = queueWords.findIndex(x => String(x.en).toLowerCase() === String(bw.en).toLowerCase());
+      if (existing >= 0) {
+        bountyIdx = existing;
+      } else {
+        bountyIdx = Math.min(4, queueWords.length - 1);
+        queueWords[bountyIdx] = bw;
+      }
+    }
+
+    const canSpellAt = i => /^[a-zA-Z]{3,12}$/.test(String(queueWords[i]?.en || '').trim());
+    let cavalryIdx = -1;
+    if (queueWords.length >= 4) {
+      cavalryIdx = bountyIdx === 3 ? 4 : 3;
+    }
+
+    const blindSet = new Set();
+    if (queueWords.length >= 3) {
+      const firstBlind = [2, 1, 4].find(i => i < queueWords.length && i !== bountyIdx && i !== cavalryIdx);
+      if (firstBlind !== undefined) blindSet.add(firstBlind);
+      if (mode === 'review' && queueWords.length >= 5) {
+        const secondBlind = [4, 5, 1].find(i => i < queueWords.length && !blindSet.has(i) && i !== bountyIdx && i !== cavalryIdx);
+        if (secondBlind !== undefined) blindSet.add(secondBlind);
+      }
+    }
+
+    const spellSet = new Set();
+    for (let i = 1; i < queueWords.length; i++) {
+      if (spellSet.size >= (mode === 'learn' ? 2 : 1)) break;
+      if (i !== bountyIdx && i !== cavalryIdx && !blindSet.has(i) && canSpellAt(i)) {
+        spellSet.add(i);
+      }
+    }
+
+    state.queue = queueWords.map((w, idx) => {
+      let enemyType = 'ashigaru';
+      let sprite = 'goblin';
+      let isBlindListen = false;
+      let questionMode = 'word';
+
+      if (idx === bountyIdx) {
+        enemyType = 'bounty';
+        sprite = 'ninja';
+      } else if (idx === cavalryIdx) {
+        enemyType = 'red_cavalry';
+        sprite = 'goblin';
+      } else if (blindSet.has(idx)) {
+        enemyType = 'shadow';
+        sprite = 'ninja';
+        isBlindListen = true;
+      } else if (spellSet.has(idx)) {
+        enemyType = 'armored';
+        sprite = 'general';
+        questionMode = 'spell';
+      }
       return {
         data: w,
-        sprite: idx % 2 === 0 ? 'goblin' : 'ninja',
+        enemyType,
+        sprite,
         isRetry: false,
-        isBlindListen: isBlind,
-        questionMode: isSpell ? 'spell' : 'word'
+        isBlindListen,
+        questionMode
       };
     });
+
     state.clearedCount = 0;
     state.missedMap = new Map();
     state.missedItems = [];
@@ -530,8 +668,21 @@
     state.unitThemeIndex = store.getActiveUnitIndex();
     state.isSiegeStage = false;
     state.castleName = '';
+    state.castleLord = null;
+    state.gateHp = 0;
+    state.gateQueue = [];
     state.hp = state.maxHp;
-    state.hanbeiShieldLeft = store.getActiveGeneral().firstShield ? 1 : 0;
+    state.hanbeiShieldLeft = 0;
+    state.hanbeiWard = 0;
+    state.ultCharge = 0;
+    state.freezeLeft = 0;
+    state.tenkaShotsLeft = 0;
+    state.mikazukiReady = false;
+    state.shibaRescueLeft = 0;
+    state.catBagsLooted = 0;
+    state.catBagAnim = null;
+    state.stageExtraGold = 0;
+    state.critFlash = 0;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -662,16 +813,63 @@
     loadNextQuestion();
   }
 
+  function enterGatePhase() {
+    state.phase = 'gate';
+    state.gateHp = 3;
+    state.gateMaxHp = 3;
+    state.callouts = [];
+    const pool = (state.waveWords && state.waveWords.length >= 3)
+      ? state.waveWords.slice()
+      : window.rushStore.getActiveUnitWordPool();
+    state.gateQueue = shuffle(pool).slice(0, 3).map(w => ({
+      data: w,
+      enemyType: 'gate',
+      sprite: 'goblin',
+      isRetry: false,
+      isBlindListen: false,
+      questionMode: 'word'
+    }));
+    const tauntEl = document.getElementById('boss-taunt-banner');
+    if (tauntEl) {
+      tauntEl.textContent = `攻城战打响！连答 3 题撞开${state.castleName || '城'}大手门`;
+      tauntEl.classList.remove('hidden');
+      setTimeout(() => {
+        if (state.phase === 'gate') tauntEl.classList.add('hidden');
+      }, 2400);
+    }
+    state.callouts.push({
+      text: `叩响${state.castleName || '名城'}大手门！`,
+      x: viewW * 0.48,
+      y: viewH * 0.42,
+      life: 1.3,
+      maxLife: 1.3,
+      color: '#B45309',
+      size: 28
+    });
+    playSfx('drum');
+    loadNextQuestion();
+  }
+
   function enterBossPhase() {
     state.phase = 'boss';
     state.bossShields = BOSS_SHIELDS_MAX;
     if (state.bossQueue.length === 0) {
       state.bossQueue = state.waveDialogues.slice();
     }
+    const lord = state.castleLord || window.rushStore.getCastleLord(state.castleName, state.unitThemeIndex);
+    state.castleLord = lord;
+    const tauntEl = document.getElementById('boss-taunt-banner');
+    if (tauntEl && lord) {
+      tauntEl.textContent = `${lord.lordTitle} · ${lord.lordName}：「${lord.taunt}」`;
+      tauntEl.classList.remove('hidden');
+      setTimeout(() => {
+        if (state.phase === 'boss') tauntEl.classList.add('hidden');
+      }, 3000);
+    }
     state.callouts.push({
-      text: state.isSiegeStage && state.castleName ? `${state.castleName}守将登场！` : '天守大将登场！',
+      text: state.isSiegeStage && lord ? `${lord.lordName}登场！` : '天守大将登场！',
       x: viewW * 0.48,
-      y: viewH * 0.45,
+      y: viewH * 0.44,
       life: 1.25,
       maxLife: 1.25,
       color: '#C83E2B',
@@ -753,8 +951,6 @@
     state.locked = false;
     state.revealCn = false;
     state.elapsed = 0;
-    state.questionDuration = state.phase === 'blitz' ? Infinity : getQuestionDuration();
-    state.timer = state.questionDuration;
     state.buildTargetChunks = [];
     state.buildProgress = 0;
 
@@ -763,17 +959,22 @@
       if (state.queue.length === 0) {
         if (state.phase === 'blitz') {
           finishBlitz();
+        } else if (state.isSiegeStage) {
+          enterGatePhase();
         } else {
           enterBossPhase();
         }
         return;
       }
       const front = state.queue[0];
-      const spellInfo = front.questionMode === 'spell' ? createSpellChallenge(front.data) : null;
+      const ignoreArmor = state.tenkaShotsLeft > 0 || state.mikazukiReady;
+      const spellInfo = (!ignoreArmor && front.questionMode === 'spell') ? createSpellChallenge(front.data) : null;
+      const effectiveBlind = !ignoreArmor && !!front.isBlindListen;
       if (spellInfo) {
         state.revealWord = true;
         state.currentItem = {
           kind: 'spell',
+          enemyType: front.enemyType || 'armored',
           data: front.data,
           isRetry: front.isRetry,
           isBlindListen: false,
@@ -781,15 +982,31 @@
         };
         state.options = spellInfo.options;
       } else {
-        state.revealWord = !front.isBlindListen;
+        state.revealWord = !effectiveBlind;
         state.currentItem = {
           kind: 'word',
+          enemyType: front.enemyType || 'ashigaru',
           data: front.data,
           isRetry: front.isRetry,
-          isBlindListen: !!front.isBlindListen
+          isBlindListen: effectiveBlind
         };
         state.options = buildWordOptions(front.data);
       }
+    } else if (state.phase === 'gate') {
+      if (state.gateHp <= 0 || state.gateQueue.length === 0) {
+        enterBossPhase();
+        return;
+      }
+      const front = state.gateQueue[0];
+      state.revealWord = true;
+      state.currentItem = {
+        kind: 'word',
+        enemyType: 'gate',
+        data: front.data,
+        isRetry: false,
+        isBlindListen: false
+      };
+      state.options = buildWordOptions(front.data);
     } else if (state.phase === 'boss') {
       if (state.bossShields <= 0) {
         finishStage(true);
@@ -819,6 +1036,8 @@
       return;
     }
 
+    state.questionDuration = state.phase === 'blitz' ? Infinity : getQuestionDuration();
+    state.timer = state.questionDuration;
     renderCommandDock();
     updateBattleHud();
     speakCurrentPrompt();
@@ -857,14 +1076,25 @@
     const isBuild = item.kind === 'build';
     const isQa = item.kind === 'qa' || item.kind === 'blank' || isBuild;
     const isBlindHidden = item.kind === 'word' && item.isBlindListen && !state.revealWord;
+    const eType = item.enemyType || 'ashigaru';
+    const activePet = window.rushStore.getActivePet();
     const card = document.getElementById('prompt-card');
     card.classList.toggle('is-retry', !!item.isRetry);
     card.classList.toggle('is-boss', state.phase === 'boss');
     card.classList.toggle('is-blind', isBlindHidden);
 
+    const tagMap = {
+      bounty: '悬赏逃犯 +6贯',
+      red_cavalry: '赤备快马 +5贯',
+      armored: '重甲补拼',
+      shadow: '影忍盲听',
+      gate: '撞击大手门'
+    };
     document.getElementById('prompt-tag').textContent = state.phase === 'boss'
-      ? (isBuild ? '积木拼句破盾' : (item.kind === 'blank' ? '大将填空破盾' : '大将问答破盾'))
-      : (isSpell ? '缺字补拼' : (item.isBlindListen ? '听音盲斩' : (item.isRetry ? '错词重战' : (state.phase === 'blitz' ? '极速连斩' : '单词斩击'))));
+      ? (isBuild ? '积木拼句破盾' : (item.kind === 'blank' ? '城主填空破盾' : '城主问答破盾'))
+      : (state.phase === 'gate'
+        ? '撞击大手门'
+        : (tagMap[eType] || (isSpell ? '缺字补拼' : (item.isBlindListen ? '影忍盲听' : (item.isRetry ? '错词重战' : (state.phase === 'blitz' ? '极速连斩' : '足轻斩击'))))));
 
     const mainEl = document.getElementById('prompt-main');
     mainEl.classList.toggle('is-qa', isQa || isBlindHidden);
@@ -887,13 +1117,19 @@
     }
 
     const subEl = document.getElementById('prompt-sub');
+    const firstLetter = isBlindHidden ? String(item.data.en || '').trim().charAt(0).toUpperCase() : '';
+    const kuromaruHint = (isBlindHidden && activePet.id === 'kuromaru' && firstLetter)
+      ? `🐺 黑丸嗅出首字母：${firstLetter}___`
+      : '';
     subEl.textContent = isBuild
       ? (state.revealCn ? `${item.data.promptCn} · ${item.data.answerCn}` : '按顺序点击右侧词块拼出应答')
       : (isQa
         ? (state.revealCn ? item.data.promptCn : '点击可听原句并看中文提示')
         : (isSpell
-          ? `${item.data.emoji} ${item.data.cn} · 补全缺少的字母`
-          : (isBlindHidden ? '点击重播或查看拼写' : (item.data.ipa || item.data.unitName))));
+          ? `${item.data.emoji} ${item.data.cn} · 补全字母破甲`
+          : (isBlindHidden
+            ? (kuromaruHint || '点击重播或查看拼写')
+            : (state.mikazukiReady ? '🌙 三日月月牙蓄势（双倍得分）' : (state.tenkaShotsLeft > 0 ? `🔥 三段铁炮余 ${state.tenkaShotsLeft} 题（双倍钱）` : (item.data.ipa || item.data.unitName))))));
 
     const timerWrap = card.querySelector('.prompt-timer');
     if (timerWrap) {
@@ -909,7 +1145,7 @@
     const btns = document.querySelectorAll('#options-grid .option-btn');
     btns.forEach((btn, idx) => {
       const opt = state.options[idx];
-      btn.classList.remove('is-correct', 'is-wrong', 'is-used', 'is-hidden-slot');
+      btn.classList.remove('is-correct', 'is-wrong', 'is-used', 'is-hidden-slot', 'is-eliminated');
       btn.classList.toggle('is-qa', isQa);
       btn.classList.toggle('is-spell', isSpell);
       if (!opt) {
@@ -918,7 +1154,10 @@
         btn.querySelector('.option-text').textContent = '';
         return;
       }
-      if (isBuild && opt.used) {
+      if (opt.eliminated) {
+        btn.classList.add('is-eliminated');
+        btn.disabled = true;
+      } else if (isBuild && opt.used) {
         btn.classList.add('is-used');
         btn.disabled = true;
       } else {
@@ -942,12 +1181,21 @@
       progEl.classList.add(t <= 8 ? 'is-blitz-danger' : 'is-blitz');
       document.getElementById('stage-progress-fill').style.width = `${Math.round((t / 30.0) * 100)}%`;
     } else {
-      const total = state.waveWords.length + BOSS_SHIELDS_MAX;
-      const done = state.phase === 'boss'
-        ? state.waveWords.length + (BOSS_SHIELDS_MAX - state.bossShields)
-        : state.clearedCount;
-      if (state.phase === 'boss') {
-        progEl.textContent = state.isSiegeStage && state.castleName ? `${state.castleName}守将` : '天守大将';
+      const gateExtra = state.isSiegeStage ? state.gateMaxHp : 0;
+      const total = state.waveWords.length + gateExtra + BOSS_SHIELDS_MAX;
+      let done = state.clearedCount;
+      if (state.phase === 'gate') {
+        done = state.waveWords.length + (state.gateMaxHp - state.gateHp);
+      } else if (state.phase === 'boss') {
+        done = state.waveWords.length + gateExtra + (BOSS_SHIELDS_MAX - state.bossShields);
+      }
+
+      if (state.phase === 'gate') {
+        progEl.textContent = `${state.castleName || '名城'}城门`;
+      } else if (state.phase === 'boss') {
+        progEl.textContent = state.isSiegeStage && state.castleLord
+          ? `${state.castleLord.lordName}`
+          : '天守大将';
       } else {
         const shown = Math.min(state.waveWords.length, state.clearedCount + 1);
         progEl.textContent = window.innerWidth <= 480 ? `${shown}/${state.waveWords.length}` : `第 ${shown}/${state.waveWords.length} 敌`;
@@ -956,8 +1204,25 @@
     }
 
     const bossBar = document.getElementById('boss-shield-bar');
-    bossBar.classList.toggle('hidden', state.phase !== 'boss');
-    if (state.phase === 'boss') {
+    const bossLbl = document.getElementById('boss-shield-label');
+    const showBar = state.phase === 'boss' || state.phase === 'gate';
+    bossBar.classList.toggle('hidden', !showBar);
+    if (state.phase === 'gate') {
+      if (bossLbl) bossLbl.textContent = `${state.castleName || '城'}大手门耐久`;
+      const pips = document.getElementById('boss-shield-pips');
+      pips.innerHTML = '';
+      for (let i = 0; i < state.gateMaxHp; i++) {
+        const s = document.createElement('span');
+        s.className = 'shield-pip is-gate' + (i >= state.gateHp ? ' is-broken' : '');
+        s.textContent = '门';
+        pips.appendChild(s);
+      }
+    } else if (state.phase === 'boss') {
+      if (bossLbl) {
+        bossLbl.textContent = (state.isSiegeStage && state.castleLord)
+          ? `${state.castleLord.lordTitle} · ${state.castleLord.lordName}`
+          : '天守大将护盾';
+      }
       const pips = document.getElementById('boss-shield-pips');
       pips.innerHTML = '';
       for (let i = 0; i < BOSS_SHIELDS_MAX; i++) {
@@ -967,6 +1232,91 @@
         pips.appendChild(s);
       }
     }
+
+    // v55 主动奥义按钮
+    const ultBtn = document.getElementById('btn-battle-ult');
+    if (ultBtn) {
+      const gen = window.rushStore.getActiveGeneral();
+      const canShow = !!gen.ultId && (state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss');
+      ultBtn.classList.toggle('hidden', !canShow);
+      if (canShow) {
+        const ready = state.ultCharge >= state.ultMax;
+        ultBtn.classList.toggle('is-ready', ready);
+        ultBtn.disabled = !ready;
+        const lbl = document.getElementById('ult-label');
+        const chg = document.getElementById('ult-charge');
+        if (lbl) lbl.textContent = gen.ultName;
+        if (chg) chg.textContent = ready ? '点击释放' : `${state.ultCharge}/${state.ultMax}`;
+      }
+    }
+  }
+
+  function triggerUltimate() {
+    if (state.locked || (state.phase !== 'running' && state.phase !== 'gate' && state.phase !== 'boss')) return;
+    const gen = window.rushStore.getActiveGeneral();
+    if (!gen.ultId || state.ultCharge < state.ultMax) return;
+
+    state.ultCharge = 0;
+    state.shake = 10;
+    playSfx('drum');
+    const hx = viewW * 0.19;
+    const hy = viewH * 0.72;
+
+    if (gen.ultId === 'spear_sweep') {
+      if (state.currentItem && state.currentItem.kind === 'build') {
+        const nextIdx = state.options.findIndex(o => o && o.targetIdx === state.buildProgress && !o.used);
+        if (nextIdx >= 0) {
+          state.options[nextIdx].used = true;
+          state.buildProgress++;
+          renderCommandDock();
+          if (state.buildProgress >= state.buildTargetChunks.length) {
+            state.locked = true;
+            triggerCorrectHit(nextIdx);
+          }
+        }
+        state.callouts.push({ text: '朱枪扫阵 · 破一词！', x: viewW * 0.5, y: hy - 36, life: 1.0, maxLife: 1.0, color: '#C83E2B', size: 26 });
+      } else {
+        let removed = 0;
+        for (let i = 0; i < state.options.length && removed < 2; i++) {
+          const o = state.options[i];
+          if (o && !o.isCorrect && !o.eliminated) {
+            o.eliminated = true;
+            removed++;
+          }
+        }
+        renderCommandDock();
+        state.callouts.push({ text: '朱枪扫阵 · 挑飞2错项！', x: viewW * 0.5, y: hy - 36, life: 1.0, maxLife: 1.0, color: '#C83E2B', size: 26 });
+      }
+      spawnBurst(viewW * 0.52, hy, '#C83E2B', 18);
+    } else if (gen.ultId === 'smoke_freeze') {
+      state.freezeLeft = 5.0;
+      if (state.currentItem && state.currentItem.isBlindListen && !state.revealWord) {
+        state.revealWord = true;
+      }
+      if (state.currentItem && (state.currentItem.kind === 'qa' || state.currentItem.kind === 'blank' || state.currentItem.kind === 'build')) {
+        state.revealCn = true;
+      }
+      renderCommandDock();
+      const origRate = window.audioEngine?.speechRate || 1.0;
+      try {
+        if (window.audioEngine) window.audioEngine.speechRate = 0.75;
+        speakCurrentPrompt();
+        setTimeout(() => { if (window.audioEngine) window.audioEngine.speechRate = origRate; }, 900);
+      } catch (e) {}
+      spawnBurst(hx + 80, hy, '#64748B', 22);
+      state.callouts.push({ text: '忍法烟玉 · 定身5秒！', x: viewW * 0.48, y: hy - 36, life: 1.1, maxLife: 1.1, color: '#334155', size: 26 });
+    } else if (gen.ultId === 'strategy_ward') {
+      state.hanbeiWard += 1;
+      spawnBurst(hx, hy, '#10B981', 20);
+      state.callouts.push({ text: '今孔明策 · 八卦护阵！', x: hx + 48, y: hy - 38, life: 1.1, maxLife: 1.1, color: '#0F766E', size: 26 });
+    } else if (gen.ultId === 'tenka_musket') {
+      state.tenkaShotsLeft = 3;
+      spawnBurst(hx + 40, hy, '#F59E0B', 24);
+      state.callouts.push({ text: '三段铁炮 · 3题双倍钱！', x: viewW * 0.48, y: hy - 38, life: 1.15, maxLife: 1.15, color: '#D97706', size: 28 });
+      renderCommandDock();
+    }
+
+    updateBattleHud();
   }
 
   function spawnBurst(x, y, color, count) {
@@ -986,9 +1336,9 @@
   }
 
   function selectOption(idx) {
-    if (state.locked || (state.phase !== 'running' && state.phase !== 'boss' && state.phase !== 'blitz')) return;
+    if (state.locked || (state.phase !== 'running' && state.phase !== 'gate' && state.phase !== 'boss' && state.phase !== 'blitz')) return;
     const opt = state.options[idx];
-    if (!opt || !state.currentItem) return;
+    if (!opt || opt.eliminated || !state.currentItem) return;
 
     // 积木拼句分步判定
     if (state.currentItem.kind === 'build') {
@@ -1021,34 +1371,95 @@
 
   function triggerCorrectHit(idx) {
     const btns = document.querySelectorAll('#options-grid .option-btn');
-    const gen = window.rushStore.getActiveGeneral();
-    const blade = window.rushStore.getActiveBlade();
+    const store = window.rushStore;
+    const gen = store.getActiveGeneral();
+    const blade = store.getActiveBlade();
+    const pet = store.getActivePet();
+    const perks = store.getDojoPerks();
     const isWord = state.currentItem.kind === 'word' || state.currentItem.kind === 'spell';
+    const frontEnemy = state.phase === 'running' ? state.queue[0] : null;
+    const eType = state.currentItem.enemyType || (frontEnemy && frontEnemy.enemyType) || 'ashigaru';
 
     if (btns[idx]) btns[idx].classList.add('is-correct');
-    if (isWord) window.rushStore.recordWordResult(state.currentItem.data.en, true);
+    if (isWord) {
+      if (eType === 'bounty') {
+        const bountyGold = store.claimBountyWord(state.currentItem.data.en);
+        state.stageExtraGold += bountyGold;
+        state.callouts.push({ text: `缉拿悬赏 +${bountyGold}贯！`, x: viewW * 0.56, y: viewH * 0.34, life: 1.15, maxLife: 1.15, color: '#D97706', size: 25 });
+      } else {
+        store.recordWordResult(state.currentItem.data.en, true);
+      }
+    }
 
     if (state.currentItem.kind === 'spell') {
       const mainEl = document.getElementById('prompt-main');
       if (mainEl) mainEl.textContent = state.currentItem.data.en;
+      // 备前长船：补拼答对回 1 血，满血则 +3 贯
+      if (blade.spellHealOrGold && state.phase !== 'blitz') {
+        if (state.hp < state.maxHp) {
+          state.hp += 1;
+          state.callouts.push({ text: '长船回血 +1', x: viewW * 0.22, y: viewH * 0.42, life: 0.95, maxLife: 0.95, color: '#1F7A5A', size: 21 });
+        } else {
+          state.stageExtraGold += blade.spellHealOrGold;
+          state.callouts.push({ text: `长船赏金 +${blade.spellHealOrGold}贯`, x: viewW * 0.22, y: viewH * 0.42, life: 0.95, maxLife: 0.95, color: '#D97706', size: 21 });
+        }
+      }
+    }
+
+    // 3 秒会心一闪（剑术道场初传放宽至 3.5 秒）
+    const isCrit = state.phase !== 'blitz' && state.elapsed <= (perks.critWindow || 3.0);
+    if (isCrit) {
+      state.critFlash = 1.0;
+      if (gen.ultId) state.ultCharge = Math.min(state.ultMax, state.ultCharge + 2);
+      if (blade.critGold) {
+        state.stageExtraGold += blade.critGold;
+      }
+    } else if (gen.ultId && state.phase !== 'blitz') {
+      state.ultCharge = Math.min(state.ultMax, state.ultCharge + 1);
+    }
+
+    // 赤备骑兵奖励
+    if (eType === 'red_cavalry' && state.phase === 'running') {
+      state.stageExtraGold += 5;
+      state.callouts.push({ text: '斩赤备 +5贯！', x: viewW * 0.56, y: viewH * 0.34, life: 1.15, maxLife: 1.15, color: '#DC2626', size: 26 });
+    }
+
+    // 信长三段铁炮增益
+    if (state.tenkaShotsLeft > 0) {
+      state.stageExtraGold += 4;
+      state.tenkaShotsLeft -= 1;
     }
 
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
     if (state.phase === 'blitz') state.blitzKills++;
 
+    const usedMikazuki = state.mikazukiReady;
+    if (usedMikazuki) {
+      state.mikazukiReady = false;
+    }
     const speedRatio = Number.isFinite(state.questionDuration)
       ? (state.timer / state.questionDuration)
       : Math.max(0, 1 - state.elapsed / 10);
     const speedBonus = Math.round(speedRatio * 40);
-    state.score += 100 + speedBonus + state.combo * 20;
+    const basePts = 100 + speedBonus + state.combo * 20 + (isCrit ? 60 : 0);
+    state.score += usedMikazuki ? basePts * 2 : basePts;
     state.heroDash = 1.0;
+
+    // 尾张三花猫：第 2、5 题路边扑钱袋（2~5 贯）
+    if (pet.id === 'cat' && state.phase === 'running' && state.catBagsLooted < 2 && (state.clearedCount === 1 || state.clearedCount === 4)) {
+      const bagGold = state.catBagsLooted === 0 ? 2 : 3;
+      state.catBagsLooted += 1;
+      state.stageExtraGold += bagGold;
+      state.catBagAnim = { x: viewW * 0.28, y: viewH * 0.72, life: 1.0, gold: bagGold };
+      state.callouts.push({ text: `三花扑钱袋 +${bagGold}贯`, x: viewW * 0.28, y: viewH * 0.56, life: 1.0, maxLife: 1.0, color: '#EA580C', size: 20 });
+    }
 
     const hx = viewW * 0.19;
     const hy = viewH * 0.80;
-    const tx = state.phase === 'boss' ? viewW * 0.72 : getFrontMonsterX(viewW);
+    const tx = (state.phase === 'boss' || state.phase === 'gate') ? viewW * 0.72 : getFrontMonsterX(viewW);
     const ty = viewH * 0.80;
-    const slashColor = state.combo >= 3 ? blade.comboColor : blade.mainColor;
+    const slashColor = isCrit ? '#FACC15' : (state.combo >= 3 ? blade.comboColor : blade.mainColor);
 
     // 冲刺残影与刀光斩痕（读取当前装备刀光色）
     for (let g = 0; g < 3; g++) {
@@ -1065,9 +1476,29 @@
       angle: -0.65 + (Math.random() - 0.5) * 0.4,
       color: slashColor,
       fxType: blade.fxType,
-      life: 0.28,
-      maxLife: 0.28
+      isCrit,
+      isMoon: usedMikazuki,
+      life: isCrit || usedMikazuki ? 0.34 : 0.28,
+      maxLife: isCrit || usedMikazuki ? 0.34 : 0.28
     });
+    if (isCrit) {
+      state.slashMarks.push({
+        x: tx,
+        y: ty - 48,
+        angle: 0.72,
+        color: '#FEF08A',
+        fxType: blade.fxType,
+        isCrit: true,
+        life: 0.30,
+        maxLife: 0.30
+      });
+    }
+
+    // 三日月宗近：每 4 连斩触发月牙斩蓄势
+    if (blade.moonSlashEvery && state.phase !== 'blitz' && state.combo > 0 && state.combo % blade.moonSlashEvery === 0) {
+      state.mikazukiReady = true;
+      state.callouts.push({ text: '月牙斩就绪！', x: hx + 28, y: hy - 110, life: 1.0, maxLife: 1.0, color: '#D97706', size: 22 });
+    }
 
     if (blade.fxType === 'thunder') {
       state.lightningBolts.push({
@@ -1078,25 +1509,9 @@
         color: blade.comboColor
       });
     } else if (blade.fxType === 'sakura') {
-      spawnBurst(tx, ty - 50, '#F9A8D4', 10);
+      spawnBurst(tx, ty - 50, '#93C5FD', 10);
     } else if (blade.fxType === 'flame') {
       spawnBurst(tx, ty - 48, '#FACC15', 10);
-    }
-
-    // 名将连斩回血战法（前田利家：每 3 连斩回复 1 点体力）
-    const healEvery = Number(gen.healEvery || 0);
-    if (state.phase !== 'blitz' && healEvery > 0 && state.combo > 0 && state.combo % healEvery === 0 && state.hp < state.maxHp) {
-      state.hp += 1;
-      spawnBurst(hx, hy - 42, '#1F7A5A', 12);
-      state.callouts.push({
-        text: '连斩回血 +1',
-        x: hx + 16,
-        y: hy - 104,
-        life: 0.95,
-        maxLife: 0.95,
-        color: '#1F7A5A',
-        size: 22
-      });
     }
 
     // 盲斩答对后揭示拼写
@@ -1105,12 +1520,17 @@
       renderCommandDock();
     }
 
-    // 三系正统名将专属弹道与音效
     const callIdx = Math.min(gen.calls.length - 1, state.combo >= 4 ? 2 : (state.combo >= 2 ? 1 : 0));
-    const callText = state.phase === 'boss'
-      ? (state.currentItem.kind === 'build' ? '拼句破盾！' : '破盾斩！')
-      : (state.currentItem.kind === 'spell' ? '补拼一闪！' : gen.calls[callIdx]);
-    playSfx(state.phase === 'boss' ? 'shield' : gen.weaponStyle);
+    const callText = usedMikazuki
+      ? '新月双倍斩！'
+      : (isCrit
+        ? (blade.critGold ? `会心一闪 +${blade.critGold}贯！` : '会心一闪！')
+        : (state.phase === 'gate'
+          ? '撞击城门！'
+          : (state.phase === 'boss'
+            ? (state.currentItem.kind === 'build' ? '拼句破盾！' : '破盾斩！')
+            : (state.currentItem.kind === 'spell' ? '破甲补拼！' : gen.calls[callIdx]))));
+    playSfx(state.phase === 'boss' || state.phase === 'gate' ? 'shield' : gen.weaponStyle);
 
     if (gen.weaponStyle === 'shuriken') {
       for (let k = 0; k < 3; k++) {
@@ -1164,34 +1584,60 @@
     state.callouts.push({
       text: callText,
       x: tx - 8,
-      y: ty - 96,
-      life: 0.95,
-      maxLife: 0.95,
+      y: ty - 98,
+      life: isCrit ? 1.1 : 0.95,
+      maxLife: isCrit ? 1.1 : 0.95,
       color: slashColor,
-      size: state.combo >= 3 ? 33 : 28
+      size: isCrit ? 34 : (state.combo >= 3 ? 32 : 27)
     });
 
-    if (state.phase === 'boss') {
+    if (state.phase === 'gate') {
+      state.gateHp = Math.max(0, state.gateHp - 1);
+      state.gateHitAnim = 1.0;
+      state.gateQueue.shift();
+      state.hitStop = isCrit ? 0.085 : 0.06;
+      state.shake = 12;
+      spawnBurst(tx, ty - 54, '#B45309', 22);
+      spawnBurst(tx, ty - 44, '#FDE68A', 12);
+      updateBattleHud();
+      nextQuestionTimer = setTimeout(() => {
+        if (state.gateHp <= 0) {
+          state.callouts.push({ text: '大手门轰然倒塌！', x: viewW * 0.52, y: viewH * 0.40, life: 1.2, maxLife: 1.2, color: '#DC2626', size: 30 });
+          enterBossPhase();
+        } else {
+          loadNextQuestion();
+        }
+      }, 650);
+    } else if (state.phase === 'boss') {
       const replySpeech = state.currentItem.data.answerEn;
       setTimeout(() => speakText(replySpeech), 160);
-      state.bossShields = Math.max(0, state.bossShields - 1);
+      let shieldDmg = 1;
+      if (isCrit && blade.bossDoubleBreak && state.bossShields >= 2 && Math.random() < 0.5) {
+        shieldDmg = 2;
+        state.callouts.push({ text: '压切破双盾！', x: tx, y: ty - 134, life: 1.15, maxLife: 1.15, color: '#2563EB', size: 24 });
+      }
+      state.bossShields = Math.max(0, state.bossShields - shieldDmg);
       state.bossHurt = 0.85;
       state.bossFlash = 1.0;
       state.bossQueue.shift();
-      state.hitStop = 0.06;
-      state.shake = 9;
+      state.hitStop = isCrit ? 0.085 : 0.06;
+      state.shake = isCrit ? 12 : 9;
       spawnBurst(tx, ty - 52, '#2B5B84', 20);
-      spawnBurst(tx, ty - 52, blade.comboColor, 14);
+      spawnBurst(tx, ty - 52, slashColor, 14);
       updateBattleHud();
       nextQuestionTimer = setTimeout(() => {
-        if (state.bossShields <= 0) finishStage(true);
-        else loadNextQuestion();
+        if (state.bossShields <= 0) {
+          if (state.isSiegeStage) state.castleStampAnim = 1.0;
+          finishStage(true);
+        } else {
+          loadNextQuestion();
+        }
       }, 1050);
     } else {
-      state.hitStop = state.phase === 'blitz' ? 0.035 : 0.055;
-      state.shake = 7;
+      state.hitStop = state.phase === 'blitz' ? 0.035 : (isCrit ? 0.085 : 0.055);
+      state.shake = isCrit ? 11 : 7;
       spawnBurst(tx, ty - 44, blade.burstColor, 16);
-      spawnBurst(tx, ty - 44, blade.comboColor, 10);
+      spawnBurst(tx, ty - 44, slashColor, 10);
       const defeated = state.queue.shift();
       if (defeated) {
         state.flyingEnemies.push({
@@ -1203,12 +1649,52 @@
         });
         state.clearedCount++;
       }
+
+      // 放生月毛：满 5 连斩上马冲锋，撞飞下一只小怪
+      if (pet.id === 'tsukige' && state.phase === 'running' && state.combo === 5 && state.queue.length > 0) {
+        const rammed = state.queue.shift();
+        if (rammed) {
+          store.recordWordResult(rammed.data.en, true);
+          state.flyingEnemies.push({
+            sprite: rammed.sprite,
+            x: tx + 70, y: ty,
+            vx: 460, vy: -340,
+            rot: 0, vr: 11, life: 0.9
+          });
+          state.clearedCount++;
+          state.callouts.push({ text: '放生月毛冲锋！', x: viewW * 0.44, y: viewH * 0.36, life: 1.15, maxLife: 1.15, color: '#D97706', size: 25 });
+        }
+      }
+
       updateBattleHud();
       nextQuestionTimer = setTimeout(loadNextQuestion, state.phase === 'blitz' ? 220 : 440);
     }
   }
 
   function handleWrong(clickedIdx) {
+    // 竹中半兵卫主动八卦阵：免伤并自动反击破敌！
+    if (state.hanbeiWard > 0 && state.phase !== 'blitz') {
+      state.hanbeiWard -= 1;
+      state.callouts.push({ text: '八卦阵 · 反击！', x: viewW * 0.25, y: viewH * 0.56, life: 1.05, maxLife: 1.05, color: '#0F766E', size: 25 });
+      if (state.currentItem && state.currentItem.kind === 'build') {
+        const nextIdx = state.options.findIndex(o => o && o.targetIdx === state.buildProgress && !o.used);
+        if (nextIdx >= 0) {
+          state.options[nextIdx].used = true;
+          state.buildProgress++;
+          renderCommandDock();
+          if (state.buildProgress >= state.buildTargetChunks.length) {
+            triggerCorrectHit(nextIdx);
+          } else {
+            state.locked = false;
+          }
+          return;
+        }
+      }
+      const rightIdx = state.options.findIndex(o => o && o.isCorrect);
+      triggerCorrectHit(rightIdx >= 0 ? rightIdx : 0);
+      return;
+    }
+
     playSfx('hit');
     state.combo = 0;
     state.heroHurt = 0.85;
@@ -1433,9 +1919,10 @@
           words: state.waveWords,
           score: state.score,
           maxCombo: state.maxCombo,
-          missedWords: state.missedItems
+          missedWords: state.missedItems,
+          extraGold: state.stageExtraGold
         })
-      : { goldEarned: 4, meritEarned: 6, promotedRank: null, conqueredCastle: null, castleBonus: 0 };
+      : { goldEarned: 4, extraGold: 0, meritEarned: 6, promotedRank: null, conqueredCastle: null, castleBonus: 0, droppedCard: null, teaCouponGranted: false };
 
     if (!isWin) {
       window.rushStore.state.gold += reward.goldEarned;
@@ -1445,9 +1932,9 @@
 
     const grade = !isWin ? '丙' : (state.missedItems.length === 0 ? '甲' : (state.missedItems.length <= 2 ? '乙' : '丙'));
     document.getElementById('summary-title').textContent = isWin ? `战役大捷 · 评级「${grade}」` : '暂避锋芒 · 休整再战';
-    document.getElementById('summary-sub').textContent = isWin ? '本关单词与大将问答全部通过' : '点击下方错题听清发音后再战';
-    document.getElementById('stat-gold').textContent = (reward.goldBonus > 0 || reward.castleBonus > 0)
-      ? `+${reward.goldEarned} 贯（含赏赐）`
+    document.getElementById('summary-sub').textContent = isWin ? '本关单词与守将问答全部通过' : '点击下方错题听清发音后再战';
+    document.getElementById('stat-gold').textContent = (reward.goldBonus > 0 || reward.castleBonus > 0 || reward.extraGold > 0)
+      ? `+${reward.goldEarned} 贯（含赏）`
       : `+${reward.goldEarned} 贯`;
     document.getElementById('stat-merit').textContent = `+${reward.meritEarned}`;
     document.getElementById('stat-combo').textContent = `x${state.maxCombo}`;
@@ -1457,7 +1944,10 @@
     const castleBanner = document.getElementById('summary-castle-banner');
     if (castleBanner) {
       if (reward.conqueredCastle) {
-        castleBanner.textContent = `攻克名城：${reward.conqueredCastle.castleName}！获赠朱印 +${reward.castleBonus} 贯`;
+        const parts = [`攻克${reward.conqueredCastle.castleName}！+45贯`];
+        if (reward.droppedCard) parts.push(`掉名将札「${reward.droppedCard.name}」`);
+        if (reward.teaCouponGranted) parts.push('获茶室8折券');
+        castleBanner.textContent = parts.join(' · ');
         castleBanner.classList.remove('hidden');
       } else {
         castleBanner.classList.add('hidden');
@@ -1502,11 +1992,20 @@
   function renderGeneralsList() {
     const store = window.rushStore;
     document.getElementById('generals-gold-text').textContent = `当前军资：${store.state.gold} 贯`;
+    const couponBanner = document.getElementById('tea-discount-banner');
+    if (couponBanner) {
+      couponBanner.classList.toggle('hidden', !store.state.teaDiscountActive);
+    }
     document.querySelectorAll('#armory-tabs .armory-tab').forEach(tabBtn => {
       tabBtn.classList.toggle('is-active', tabBtn.dataset.armory === state.armoryTab);
     });
     const list = document.getElementById('generals-list');
     list.innerHTML = '';
+
+    const fmtBuyBtn = (kind, item) => {
+      const price = store.getEffectiveCost(kind, item);
+      return price.discounted ? `${price.finalCost}贯 (${price.reason})` : `${price.finalCost} 贯解锁`;
+    };
 
     if (state.armoryTab === 'blades') {
       window.TAIKOU_BLADES.forEach(b => {
@@ -1523,17 +2022,17 @@
         `;
         const btn = document.createElement('button');
         btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
-        btn.textContent = isCurrent ? '装备中' : (unlocked ? '切换武器' : `${b.cost} 贯解锁`);
+        btn.textContent = isCurrent ? '装备中' : (unlocked ? '切换名刀' : fmtBuyBtn('blade', b));
         btn.onclick = () => {
           if (isCurrent) return;
           if (unlocked) {
             store.selectBlade(b.id);
-            showToast(`已切换武器：${b.name}`);
+            showToast(`已换刀：${b.name}`);
           } else {
             const res = store.unlockBlade(b.id);
             if (!res.ok) { showToast(res.error); return; }
             playSfx('victory');
-            showToast(`已解锁武器：${b.name}`);
+            showToast(res.usedCoupon ? `茶券8折购得：${b.name}` : `已购得名刀：${b.name}`);
           }
           renderGeneralsList();
           renderHome();
@@ -1559,18 +2058,73 @@
         `;
         const btn = document.createElement('button');
         btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
-        btn.textContent = isCurrent ? '同行中' : (unlocked ? '带它出战' : `${p.cost} 贯解锁`);
+        btn.textContent = isCurrent ? '同行中' : (unlocked ? '带它出战' : fmtBuyBtn('pet', p));
         btn.onclick = () => {
           if (isCurrent) return;
           if (unlocked) {
             store.selectPet(p.id);
-            showToast(p.id === 'none' ? '已设为单骑出阵' : `已带上战宠：${p.name}`);
+            showToast(p.id === 'none' ? '已设为单骑出阵' : `已带上伙伴：${p.name}`);
           } else {
             const res = store.unlockPet(p.id);
             if (!res.ok) { showToast(res.error); return; }
             playSfx('victory');
-            showToast(`已解锁战宠：${p.name}`);
+            showToast(res.usedCoupon ? `茶券8折招募：${p.name}` : `已招募伙伴：${p.name}`);
           }
+          renderGeneralsList();
+          renderHome();
+        };
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+      return;
+    }
+
+    if (state.armoryTab === 'cards') {
+      const grid = document.createElement('div');
+      grid.className = 'cards-grid';
+      const ownedMap = store.state.collectedCards || {};
+      (window.TAIKOU_CARDS || []).forEach(c => {
+        const owned = !!ownedMap[c.id];
+        const cardEl = document.createElement('div');
+        cardEl.className = 'taikou-card' + (owned ? ' is-owned' : ' is-locked');
+        const thumb = c.portrait
+          ? `<img src="${c.portrait}" class="taikou-card-img" alt="${c.name}">`
+          : `<div class="taikou-card-emoji">${c.emoji || '印'}</div>`;
+        cardEl.innerHTML = `
+          ${thumb}
+          <div class="taikou-card-name">${owned ? c.name : '未获得'}</div>
+          <div class="taikou-card-sub">${owned ? c.title : c.unlockHint}</div>
+          ${owned ? `<div class="taikou-card-quote">「${c.quote}」</div>` : ''}
+        `;
+        if (owned) {
+          cardEl.onclick = () => showToast(`${c.name}：「${c.quote}」`);
+        }
+        grid.appendChild(cardEl);
+      });
+      list.appendChild(grid);
+      return;
+    }
+
+    if (state.armoryTab === 'vouchers') {
+      const rewards = store.getParentRewards();
+      rewards.forEach(rw => {
+        const row = document.createElement('div');
+        row.className = 'voucher-row';
+        row.innerHTML = `
+          <div class="cosmetic-swatch" style="background: #FEF3C7;">🎁</div>
+          <div class="general-row-body">
+            <div class="general-row-name">${rw.title}</div>
+            <div class="general-row-desc num">需要 ${rw.cost} 贯 · 已兑 ${rw.redeemed || 0} 次（找家长核销）</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.className = 'general-row-btn';
+        btn.textContent = `${rw.cost} 贯兑换`;
+        btn.onclick = () => {
+          const res = store.redeemParentReward(rw.id);
+          if (!res.ok) { showToast(res.error); return; }
+          playSfx('victory');
+          showToast(`兑换成功：${rw.title}！快给家长看看`);
           renderGeneralsList();
           renderHome();
         };
@@ -1591,17 +2145,17 @@
           <div class="general-row-name">${g.name}${g.tierLabel ? `<span class="tier-tag">${g.tierLabel}</span>` : ''}</div>
           <div class="general-row-school">${g.school}</div>
           <div class="general-row-desc">${g.desc}</div>
-          ${g.perkTitle ? `<div class="general-perk-pill">战法 · ${g.perkTitle}：${g.perkDesc}</div>` : `<div class="general-row-desc">${g.perkDesc}</div>`}
+          ${g.perkTitle ? `<div class="general-perk-pill">奥义 · ${g.perkTitle}：${g.ultDesc}</div>` : `<div class="general-row-desc">${g.perkDesc}</div>`}
         </div>
       `;
       const btn = document.createElement('button');
       btn.className = 'general-row-btn' + (isCurrent ? ' is-current' : (unlocked ? ' is-select' : ''));
-      btn.textContent = isCurrent ? '出战中' : (unlocked ? '选为出战' : `${g.cost} 贯解锁`);
+      btn.textContent = isCurrent ? '出战中' : (unlocked ? '选为出战' : fmtBuyBtn('general', g));
       btn.onclick = () => {
         if (isCurrent) return;
         if (unlocked) {
           store.selectGeneral(g.id);
-          showToast(`已切换出战名将：${g.name}`);
+          showToast(`已切换名将：${g.name}`);
         } else {
           const res = store.unlockGeneral(g.id);
           if (!res.ok) {
@@ -1609,7 +2163,7 @@
             return;
           }
           playSfx('victory');
-          showToast(`已招募名将：${g.name}`);
+          showToast(res.usedCoupon ? `茶券折扣招募：${g.name}` : `已招募名将：${g.name}`);
         }
         renderGeneralsList();
         renderHome();
@@ -1635,7 +2189,7 @@
     document.querySelectorAll('.parent-tab').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.tab === state.parentTab);
     });
-    ['progress', 'mastered', 'limit', 'save'].forEach(t => {
+    ['progress', 'mastered', 'limit', 'rewards', 'save'].forEach(t => {
       const pane = document.getElementById(`parent-pane-${t}`);
       if (pane) pane.classList.toggle('hidden', t !== state.parentTab);
     });
@@ -1729,6 +2283,43 @@
       document.getElementById('btn-toggle-limit').textContent = enabled ? '关闭限额' : '开启限额';
       document.getElementById('btn-override-today').textContent = store.state.dailyOverride ? '已特许今日继续' : '特许今日多玩';
     }
+
+    // Tab 4: 现实奖励兑换券设置
+    if (state.parentTab === 'rewards') {
+      const box = document.getElementById('parent-rewards-list');
+      if (box) {
+        box.innerHTML = '';
+        store.getParentRewards().forEach(rw => {
+          const row = document.createElement('div');
+          row.className = 'parent-reward-edit-row';
+          row.dataset.rwid = rw.id;
+          row.innerHTML = `
+            <input type="text" class="parent-reward-title" value="${rw.title.replace(/"/g, '&quot;')}" maxlength="24" aria-label="奖励名称">
+            <input type="number" class="parent-reward-cost num" value="${rw.cost}" min="20" max="9999" aria-label="所需贯数">
+            <button type="button" class="master-toggle-btn" onclick="window.rushApp.clearParentReward('${rw.id}')">${rw.redeemed > 0 ? `核销(${rw.redeemed})` : '未兑'}</button>
+          `;
+          box.appendChild(row);
+        });
+      }
+    }
+  }
+
+  function saveParentRewards() {
+    const store = window.rushStore;
+    document.querySelectorAll('.parent-reward-edit-row').forEach(row => {
+      const id = row.dataset.rwid;
+      const title = row.querySelector('.parent-reward-title')?.value;
+      const cost = row.querySelector('.parent-reward-cost')?.value;
+      store.updateParentReward(id, title, cost);
+    });
+    showToast('已保存现实奖励兑换券');
+    renderParentModal();
+  }
+
+  function clearParentReward(id) {
+    window.rushStore.clearParentRewardRedeemed(id);
+    showToast('已核销该奖励兑换次数');
+    renderParentModal();
   }
 
   function applyParentCursor() {
@@ -1808,115 +2399,103 @@
     ctx.ellipse(x, groundY + 4, 16, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    if (petId === 'shiba' && assets.shiba && assets.shiba.complete && assets.shiba.naturalWidth > 0) {
+      drawImageSafe(assets.shiba, x - 26, py - 48, 52, 52, 1, true);
+      ctx.restore();
+      return;
+    }
+
     ctx.translate(x, py - 18);
     if (petId === 'cat') {
-      // 村口小花猫（橘白）
+      // 尾张三花猫
       const tailWag = Math.sin(now * 0.018) * 5;
       ctx.strokeStyle = '#EA580C'; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-12, 4); ctx.quadraticCurveTo(-22, -6 + tailWag, -16, -15); ctx.stroke();
       ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#78350F'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(-1, 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#FDBA74';
-      ctx.beginPath(); ctx.ellipse(-5, 2, 6, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#EA580C';
+      ctx.beginPath(); ctx.ellipse(-6, 1, 6, 4.5, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.ellipse(2, 6, 4.5, 3.5, -0.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#78350F';
       ctx.beginPath(); ctx.arc(9, -6, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#EA580C';
       ctx.beginPath(); ctx.moveTo(1, -12); ctx.lineTo(3, -23); ctx.lineTo(8, -14); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(11, -14); ctx.lineTo(15, -22); ctx.lineTo(18, -11); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.moveTo(11, -14); ctx.lineTo(15, -22); ctx.lineTo(18, -11); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(12, -7, 1.8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#F472B6';
       ctx.beginPath(); ctx.arc(16, -4, 1.6, 0, Math.PI * 2); ctx.fill();
     } else if (petId === 'shiba') {
-      ctx.strokeStyle = '#D97706';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-14, 0, 6, 0.4, 3.8);
-      ctx.stroke();
+      // 柴犬小丸矢量兜底
+      ctx.strokeStyle = '#D97706'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(-14, 0, 6, 0.4, 3.8); ctx.stroke();
       ctx.fillStyle = '#F59E0B';
-      ctx.beginPath();
-      ctx.ellipse(-2, 4, 15, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2, 4, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#FEF3C7';
-      ctx.beginPath();
-      ctx.ellipse(3, 6, 10, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(3, 6, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#F59E0B';
-      ctx.beginPath();
-      ctx.arc(10, -7, 11, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(2, -13); ctx.lineTo(5, -25); ctx.lineTo(10, -15); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(11, -15); ctx.lineTo(16, -24); ctx.lineTo(19, -12); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -7, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2, -13); ctx.lineTo(5, -25); ctx.lineTo(10, -15); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(11, -15); ctx.lineTo(16, -24); ctx.lineTo(19, -12); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.ellipse(12, -3, 7, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12, -3, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1C1917';
       ctx.beginPath(); ctx.arc(13, -8, 2, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(17, -4, 2, 0, Math.PI * 2); ctx.fill();
-    } else if (petId === 'panda') {
-      ctx.fillStyle = '#1C1917';
-      ctx.beginPath(); ctx.arc(2, -17, 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(16, -16, 5.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#1C1917';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(-1, 5, 14, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(9, -7, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1C1917';
-      ctx.beginPath(); ctx.ellipse(7, -8, 3.8, 4.5, -0.25, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(14, -8, 3.2, 4.2, 0.25, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath(); ctx.arc(8, -8, 1.3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(13, -8, 1.3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1C1917';
-      ctx.beginPath(); ctx.arc(12, -3, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(-6, 15, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(6, 15, 4.5, 0, Math.PI * 2); ctx.fill();
-    } else if (petId === 'rabbit') {
-      const earWag = Math.sin(now * 0.018) * 0.16;
-      ctx.save();
-      ctx.translate(6, -15);
-      ctx.rotate(-0.2 + earWag);
-      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(0, -10, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F9A8D4';
-      ctx.beginPath(); ctx.ellipse(0, -10, 2, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.save();
-      ctx.translate(12, -15);
-      ctx.rotate(0.18 - earWag);
-      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(0, -10, 4, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F9A8D4';
-      ctx.beginPath(); ctx.ellipse(0, -10, 2, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#D6D3D1'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(-14, 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(0, 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(9, -6, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#C83E2B';
-      ctx.beginPath(); ctx.arc(13, -7, 2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#F472B6';
-      ctx.beginPath(); ctx.arc(16, -4, 1.8, 0, Math.PI * 2); ctx.fill();
-    } else if (petId === 'horse') {
+    } else if (petId === 'kuromaru') {
+      // 黑丸忍犬（黑毛 + 朱红忍巾）
+      ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(-15, -2, 6, 0.5, 3.6); ctx.stroke();
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath(); ctx.ellipse(-2, 4, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -7, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(2, -13); ctx.lineTo(4, -26); ctx.lineTo(9, -15); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(11, -15); ctx.lineTo(16, -25); ctx.lineTo(19, -12); ctx.closePath(); ctx.fill();
+      // 朱红忍巾飘带
+      ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(14, 1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(-10, -6 + Math.sin(now * 0.02) * 3); ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.arc(13, -8, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#94A3B8';
+      ctx.beginPath(); ctx.ellipse(15, -3, 4.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'tsukige') {
+      // 放生月毛（雪白名马 + 金鞍）
       const legSwing = Math.sin(now * 0.02) * 6;
-      ctx.strokeStyle = '#78350F'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 4; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-8, 10); ctx.lineTo(-10 - legSwing, 20); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(6, 10); ctx.lineTo(8 + legSwing, 20); ctx.stroke();
-      ctx.fillStyle = '#9A3412';
-      ctx.beginPath(); ctx.ellipse(-2, 4, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(14, -17); ctx.lineTo(19, -11); ctx.lineTo(12, 5); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(17, -13, 8, 5.5, 0.35, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#451A03';
-      ctx.beginPath(); ctx.moveTo(-16, 2); ctx.quadraticCurveTo(-26, 6, -22, 16); ctx.stroke();
-      ctx.fillStyle = '#451A03';
+      ctx.fillStyle = '#F8FAFC'; ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-2, 4, 16, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, -1); ctx.lineTo(14, -17); ctx.lineTo(19, -11); ctx.lineTo(12, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(17, -13, 8, 5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#D97706';
+      ctx.beginPath(); ctx.roundRect(-8, -5, 11, 8, 3); ctx.fill();
+      ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-17, 2); ctx.quadraticCurveTo(-26, 6, -22, 16); ctx.stroke();
+      ctx.fillStyle = '#1C1917';
       ctx.beginPath(); ctx.arc(17, -14, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FDE68A';
-      ctx.beginPath(); ctx.arc(10, -19, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (petId === 'matsukaze') {
+      // 名马·松风（枣红骏马 + 赤金马铠）
+      const legSwing = Math.sin(now * 0.022) * 7;
+      ctx.strokeStyle = '#451A03'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-9, 10); ctx.lineTo(-12 - legSwing, 21); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, 10); ctx.lineTo(9 + legSwing, 21); ctx.stroke();
+      ctx.fillStyle = '#7C2D12';
+      ctx.beginPath(); ctx.ellipse(-2, 3, 18, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(6, -2); ctx.lineTo(15, -19); ctx.lineTo(20, -12); ctx.lineTo(12, 5); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(18, -14, 8.5, 5.5, 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath(); ctx.roundRect(-9, -6, 13, 9, 3); ctx.fill();
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 2;
+      ctx.strokeRect(-9, -6, 13, 9);
+      ctx.strokeStyle = '#1C1917'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-19, 1); ctx.quadraticCurveTo(-30, 5, -26, 17); ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.arc(16, -20, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.arc(18, -15, 1.8, 0, Math.PI * 2); ctx.fill();
     }
     if (dashBoost > 0.25) {
       ctx.fillStyle = '#FACC15';
@@ -2059,8 +2638,80 @@
     ctx.translate(hx, groundY - bob + 4);
     ctx.rotate(state.heroDash > 0.1 ? 0.12 : 0.04 + runCycle * 0.03);
     ctx.scale(1 + Math.abs(runCycle) * 0.03, 1 - Math.abs(runCycle) * 0.03);
+
+    // v55 5名将专属战场披风/武器标识，彻底消除撞脸
+    if (gen.id === 'toshiie') {
+      ctx.fillStyle = '#C83E2B';
+      ctx.beginPath();
+      ctx.moveTo(-10, -heroSize * 0.65);
+      ctx.lineTo(-heroSize * 0.56, -heroSize * 0.18 + Math.sin(now * 0.02) * 5);
+      ctx.lineTo(-14, -heroSize * 0.14);
+      ctx.closePath();
+      ctx.fill();
+    } else if (gen.id === 'koroku') {
+      ctx.fillStyle = '#4C1D95';
+      ctx.beginPath();
+      ctx.moveTo(-8, -heroSize * 0.68);
+      ctx.lineTo(-heroSize * 0.58, -heroSize * 0.22 + Math.sin(now * 0.022) * 6);
+      ctx.lineTo(-12, -heroSize * 0.12);
+      ctx.closePath();
+      ctx.fill();
+    } else if (gen.id === 'hanbei') {
+      ctx.fillStyle = '#0F766E';
+      ctx.beginPath();
+      ctx.moveTo(-8, -heroSize * 0.62);
+      ctx.lineTo(-heroSize * 0.52, -heroSize * 0.18);
+      ctx.lineTo(-8, -heroSize * 0.14);
+      ctx.closePath();
+      ctx.fill();
+    } else if (gen.id === 'nobunaga') {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, -heroSize * 0.48, heroSize * 0.46, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     drawImageSafe(heroImg, -heroSize * 0.5, -heroSize + 4, heroSize, heroSize, state.heroHurt > 0.2 ? 0.72 : 1, gen.flipHero);
+
+    // 前置专属兵器装饰
+    if (gen.id === 'toshiie') {
+      // 朱红长枪
+      ctx.strokeStyle = '#991B1B'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(-18, -heroSize * 0.36); ctx.lineTo(heroSize * 0.56, -heroSize * 0.54); ctx.stroke();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.beginPath(); ctx.moveTo(heroSize * 0.72, -heroSize * 0.59); ctx.lineTo(heroSize * 0.52, -heroSize * 0.60); ctx.lineTo(heroSize * 0.54, -heroSize * 0.46); ctx.closePath(); ctx.fill();
+    } else if (gen.id === 'hanbei') {
+      // 翡翠军扇
+      ctx.fillStyle = '#10B981'; ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, -heroSize * 0.42); ctx.arc(14, -heroSize * 0.42, 18, -0.9, 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (gen.id === 'koroku') {
+      // 金色护额区分敌方忍者
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(-10, -heroSize * 0.78, 28, 6);
+    }
     ctx.restore();
+
+    // 半兵卫八卦护阵光环
+    if (state.hanbeiWard > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(hx, groundY - heroSize * 0.44, heroSize * 0.54, now * 0.005, now * 0.005 + Math.PI * 1.65);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 三花猫路边扑钱袋动画
+    if (state.catBagAnim && state.catBagAnim.life > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, state.catBagAnim.life);
+      ctx.font = '900 22px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💰', state.catBagAnim.x, state.catBagAnim.y - (1 - state.catBagAnim.life) * 28);
+      ctx.restore();
+    }
 
     // 跟跑小战宠
     const activePet = window.rushStore.getActivePet();
@@ -2068,8 +2719,136 @@
       drawCompanionPet(activePet.id, hx - heroSize * 0.62, groundY, now, Math.sin(state.heroDash * Math.PI));
     }
 
-    // 7. 敌军或天守大将
-    if (state.phase === 'boss') {
+    // 7. 大手门攻城阶段 / 天守城主 / 五大兵种敌军
+    if (state.phase === 'gate') {
+      const gx = w * 0.72 + (state.gateHitAnim > 0 ? Math.sin(now * 0.08) * 10 : 0);
+      const wallH = Math.min(182, h * 0.56);
+      const wallW = 166;
+      const topY = groundY - wallH;
+      ctx.save();
+
+      // 两侧红幡旗
+      [-1, 1].forEach(side => {
+        const fx = gx + side * (wallW * 0.58);
+        const sway = Math.sin(now * 0.008 + side) * 4;
+        ctx.strokeStyle = '#451A03'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(fx, groundY + 4); ctx.lineTo(fx, topY - 12); ctx.stroke();
+        ctx.fillStyle = '#B91C1C';
+        ctx.beginPath();
+        ctx.moveTo(fx, topY - 10);
+        ctx.lineTo(fx + side * 26 + sway, topY - 4);
+        ctx.lineTo(fx + side * 24 + sway, topY + 34);
+        ctx.lineTo(fx, topY + 28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(fx + side * 12 + sway * 0.4, topY + 12, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 地面厚阴影
+      ctx.fillStyle = 'rgba(28, 25, 23, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(gx, groundY + 6, wallW * 0.62, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 石垣梯形底座（斜石垣）
+      ctx.fillStyle = '#78716C';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(gx - wallW * 0.56, groundY + 6);
+      ctx.lineTo(gx - wallW * 0.48, topY + 28);
+      ctx.lineTo(gx + wallW * 0.48, topY + 28);
+      ctx.lineTo(gx + wallW * 0.56, groundY + 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 石垣砖缝
+      ctx.strokeStyle = 'rgba(41, 37, 36, 0.45)';
+      ctx.lineWidth = 1.6;
+      for (let row = 1; row <= 4; row++) {
+        const ry = topY + 28 + (groundY - topY - 22) * (row / 5);
+        const span = wallW * (0.48 + row * 0.015);
+        ctx.beginPath(); ctx.moveTo(gx - span, ry); ctx.lineTo(gx + span, ry); ctx.stroke();
+        const off = row % 2 === 0 ? 18 : 0;
+        for (let bx = gx - span + 22 + off; bx < gx + span - 14; bx += 34) {
+          ctx.beginPath(); ctx.moveTo(bx, ry - 18); ctx.lineTo(bx, ry); ctx.stroke();
+        }
+      }
+
+      // 白漆城楼上层
+      ctx.fillStyle = '#F5F0E6';
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(gx - wallW * 0.46, topY + 4, wallW * 0.92, 34);
+      ctx.strokeRect(gx - wallW * 0.46, topY + 4, wallW * 0.92, 34);
+
+      // 曲檐黑瓦顶（破风）
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.moveTo(gx - wallW * 0.68, topY + 12);
+      ctx.quadraticCurveTo(gx - wallW * 0.45, topY - 4, gx, topY - 26);
+      ctx.quadraticCurveTo(gx + wallW * 0.45, topY - 4, gx + wallW * 0.68, topY + 12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // 金色脊梁与鯱饰
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(gx - 38, topY - 12); ctx.lineTo(gx + 38, topY - 12); ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.arc(gx - 40, topY - 16, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(gx + 40, topY - 16, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // 大手双开木门 + 铜钉横梁
+      const doorW = 86;
+      const doorH = Math.min(108, wallH * 0.58);
+      ctx.fillStyle = state.gateHitAnim > 0.15 ? '#C2410C' : '#6B3410';
+      ctx.fillRect(gx - doorW / 2, groundY - doorH + 4, doorW, doorH);
+      ctx.strokeStyle = '#292524'; ctx.lineWidth = 3;
+      ctx.strokeRect(gx - doorW / 2, groundY - doorH + 4, doorW, doorH);
+      // 中缝与横梁
+      ctx.beginPath(); ctx.moveTo(gx, groundY - doorH + 4); ctx.lineTo(gx, groundY + 4); ctx.stroke();
+      ctx.fillStyle = '#451A03';
+      ctx.fillRect(gx - doorW / 2 + 2, groundY - doorH * 0.72, doorW - 4, 9);
+      ctx.fillRect(gx - doorW / 2 + 2, groundY - doorH * 0.34, doorW - 4, 9);
+      // 铜钉
+      ctx.fillStyle = '#F59E0B';
+      for (let d = -30; d <= 30; d += 20) {
+        ctx.beginPath(); ctx.arc(gx + d, groundY - doorH * 0.68, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(gx + d, groundY - doorH * 0.30, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 两侧暖光灯笼
+      [-1, 1].forEach(side => {
+        const lx = gx + side * (doorW / 2 + 16);
+        const ly = groundY - doorH + 14;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.32)';
+        ctx.beginPath(); ctx.arc(lx, ly, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FEF3C7'; ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(lx, ly, 7, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // 裂痕
+      if (state.gateHp < 3) {
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(gx - 14, groundY - doorH * 0.72);
+        ctx.lineTo(gx + 10, groundY - doorH * 0.44);
+        if (state.gateHp === 1) ctx.lineTo(gx - 16, groundY - doorH * 0.14);
+        ctx.stroke();
+      }
+
+      // 城额牌匾
+      ctx.fillStyle = '#1C1917';
+      ctx.beginPath(); ctx.roundRect(gx - 54, topY + 9, 108, 24, 6); ctx.fill();
+      ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#FEF3C7';
+      ctx.font = '900 13px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${state.castleName || '名城'} · ${state.gateHp}/${state.gateMaxHp}`, gx, topY + 21);
+      ctx.restore();
+    } else if (state.phase === 'boss') {
       const bossSize = Math.min(156, h * 0.6);
       const bx = w * 0.72 - Math.sin(state.bossLunge * Math.PI) * 100 + (state.bossHurt > 0 ? Math.sin(now * 0.06) * 8 : 0);
       const by = groundY - Math.abs(Math.sin(now * 0.005)) * 7;
@@ -2102,9 +2881,10 @@
       const visible = state.queue.slice(0, 4);
       for (let i = visible.length - 1; i >= 0; i--) {
         const item = visible[i];
+        const eType = item.enemyType || 'ashigaru';
         const eSize = i === 0 ? Math.min(104, h * 0.4) : Math.min(82, h * 0.31);
         const ex = i === 0 ? frontX : Math.max(frontX + i * spacing * 0.86, w * 0.58 + i * spacing * 0.85);
-        const eBob = Math.abs(Math.sin(now * 0.009 + i * 1.4)) * 7;
+        const eBob = Math.abs(Math.sin(now * (eType === 'red_cavalry' ? 0.018 : 0.009) + i * 1.4)) * 7;
 
         // 逼近危急赤圈
         if (i === 0 && adv > 0.72) {
@@ -2117,6 +2897,43 @@
           ctx.restore();
         }
 
+        // 兵种光环特效
+        if (eType === 'shadow') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(76, 29, 149, 0.24)';
+          ctx.beginPath();
+          ctx.ellipse(ex, groundY - eSize * 0.42, eSize * 0.48, eSize * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (eType === 'red_cavalry') {
+          ctx.save();
+          ctx.fillStyle = '#B91C1C';
+          ctx.beginPath();
+          ctx.ellipse(ex + 6, groundY - 22, eSize * 0.46, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FEF08A';
+          ctx.beginPath();
+          ctx.arc(ex - eSize * 0.12, groundY - eSize * 0.78, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (eType === 'bounty') {
+          ctx.save();
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(ex, groundY - eSize * 0.45, eSize * 0.44, eSize * 0.46, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (eType === 'armored') {
+          ctx.save();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(ex - eSize * 0.38, groundY - eSize * 0.8, eSize * 0.76, eSize * 0.72, 14);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         ctx.fillStyle = 'rgba(28, 25, 23, 0.32)';
         ctx.beginPath();
         ctx.ellipse(ex, groundY + 4, eSize * 0.32, 8, 0, 0, Math.PI * 2);
@@ -2125,21 +2942,28 @@
 
         if (i === 0 && state.currentItem && (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell')) {
           ctx.save();
-          ctx.font = '800 14px "PingFang SC", sans-serif';
+          ctx.font = '800 13px "PingFang SC", sans-serif';
           const isSpell = state.currentItem.kind === 'spell';
           const isHidden = !isSpell && state.currentItem.isBlindListen && !state.revealWord;
+          let prefix = '';
+          if (eType === 'bounty') prefix = '悬赏+6贯 · ';
+          else if (eType === 'red_cavalry') prefix = '赤备+5贯 · ';
+          else if (eType === 'armored') prefix = '重甲 · ';
           const label = isSpell
-            ? state.currentItem.spellInfo.masked
-            : (isHidden ? '🔊 ???' : (item.isRetry ? `重战 · ${item.data.en}` : item.data.en));
+            ? `${prefix}${state.currentItem.spellInfo.masked}`
+            : (isHidden ? '🔊 影忍听音' : `${prefix}${item.isRetry ? `重战 · ${item.data.en}` : item.data.en}`);
           const tw = ctx.measureText(label).width + 18;
-          ctx.fillStyle = isSpell ? '#7C3AED' : (isHidden ? '#3B5B92' : (item.isRetry ? '#B47218' : 'rgba(28, 25, 23, 0.86)'));
+          const badgeColor = eType === 'bounty' ? '#B45309'
+            : (eType === 'red_cavalry' ? '#DC2626'
+              : (isSpell ? '#475569' : (isHidden ? '#4C1D95' : (item.isRetry ? '#B47218' : 'rgba(28, 25, 23, 0.86)'))));
+          ctx.fillStyle = badgeColor;
           ctx.beginPath();
-          ctx.roundRect(ex - tw / 2, groundY - eBob - eSize - 22, tw, 24, 999);
+          ctx.roundRect(ex - tw / 2, groundY - eBob - eSize - 24, tw, 24, 999);
           ctx.fill();
           ctx.fillStyle = '#FFFFFF';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(label, ex, groundY - eBob - eSize - 10);
+          ctx.fillText(label, ex, groundY - eBob - eSize - 12);
           ctx.restore();
         }
       }
@@ -2310,6 +3134,16 @@
       ctx.restore();
     });
 
+    // 11.5 烟玉定身微光 / 会心一闪金光
+    if (state.freezeLeft > 0) {
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+    }
+    if (state.critFlash > 0.05) {
+      ctx.fillStyle = `rgba(250, 204, 21, ${state.critFlash * 0.24})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
     ctx.restore();
   }
 
@@ -2320,14 +3154,21 @@
     if (state.hitStop > 0) {
       state.hitStop -= rawDt;
     } else if (state.screen === 'battle') {
-      const speed = state.phase === 'blitz' ? 225 : ((state.phase === 'running' || state.phase === 'boss') ? 165 : 80);
+      const speed = state.freezeLeft > 0 ? 15 : (state.phase === 'blitz' ? 225 : ((state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss') ? 165 : 80));
       state.scrollX += speed * rawDt;
       state.heroDash = Math.max(0, state.heroDash - rawDt * 3.8);
       state.heroHurt = Math.max(0, state.heroHurt - rawDt * 2.4);
       state.bossLunge = Math.max(0, state.bossLunge - rawDt * 2.5);
       state.bossHurt = Math.max(0, state.bossHurt - rawDt * 2.5);
       state.bossFlash = Math.max(0, state.bossFlash - rawDt * 6.5);
+      state.gateHitAnim = Math.max(0, state.gateHitAnim - rawDt * 4.0);
+      state.critFlash = Math.max(0, state.critFlash - rawDt * 3.5);
+      state.castleStampAnim = Math.max(0, state.castleStampAnim - rawDt * 1.4);
       state.shake = Math.max(0, state.shake - rawDt * 28);
+      if (state.catBagAnim) {
+        state.catBagAnim.life -= rawDt * 1.25;
+        if (state.catBagAnim.life <= 0) state.catBagAnim = null;
+      }
 
       state.afterimages.forEach(ai => { ai.life -= rawDt; });
       state.afterimages = state.afterimages.filter(ai => ai.life > 0);
@@ -2382,20 +3223,31 @@
         if (state.blitzTimeLeft <= 0) {
           finishBlitz();
         }
-      } else if ((state.phase === 'running' || state.phase === 'boss') && !state.locked) {
-        state.elapsed += rawDt;
-        if (Number.isFinite(state.questionDuration)) {
-          state.timer = Math.max(0, state.timer - rawDt);
-          const pct = (state.timer / state.questionDuration) * 100;
-          const bar = document.getElementById('prompt-timer-fill');
-          if (bar) {
-            bar.style.width = `${pct}%`;
-            bar.classList.toggle('is-warn', pct < 50 && pct >= 25);
-            bar.classList.toggle('is-danger', pct < 25);
-          }
-          if (state.timer <= 0) {
-            state.locked = true;
-            handleWrong(-1);
+      } else if ((state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss') && !state.locked) {
+        if (state.freezeLeft > 0) {
+          state.freezeLeft = Math.max(0, state.freezeLeft - rawDt);
+        } else {
+          state.elapsed += rawDt;
+          if (Number.isFinite(state.questionDuration)) {
+            state.timer = Math.max(0, state.timer - rawDt);
+            // 柴犬小丸：快超时前咬住敌人救场 +4 秒
+            if (state.timer <= 1.2 && state.shibaRescueLeft > 0 && window.rushStore.getActivePet().id === 'shiba') {
+              state.shibaRescueLeft = 0;
+              state.timer = Math.min(state.questionDuration, state.timer + 4.0);
+              playSfx('shield');
+              state.callouts.push({ text: '柴丸咬住敌人 +4s！', x: viewW * 0.42, y: viewH * 0.36, life: 1.25, maxLife: 1.25, color: '#D97706', size: 25 });
+            }
+            const pct = (state.timer / state.questionDuration) * 100;
+            const bar = document.getElementById('prompt-timer-fill');
+            if (bar) {
+              bar.style.width = `${pct}%`;
+              bar.classList.toggle('is-warn', pct < 50 && pct >= 25);
+              bar.classList.toggle('is-danger', pct < 25);
+            }
+            if (state.timer <= 0) {
+              state.locked = true;
+              handleWrong(-1);
+            }
           }
         }
       }
@@ -2454,12 +3306,12 @@
     const grid = document.getElementById('dojo-menu-grid');
     if (grid) {
       const defs = [
-        { id: 'speech', icon: '🗣️', title: '辩才道场', school: '辩才术', desc: '开口跟读 4词+2句', metricFmt: (b, w) => w > 0 ? `已修 ${w} 局` : '练开口发音', action: 'window.dojoExtra.startSpeech()' },
-        { id: 'gun', icon: '🔫', title: '铁炮打靶', school: '铁炮术', desc: '听音射击移动木靶', metricFmt: b => b > 0 ? `最佳 ${b}/8 靶` : '练听力反应', action: 'window.dojoApp.startGun()' },
-        { id: 'castle', icon: '🏯', title: '墨俣筑城', school: '筑城术', desc: '点石砖全拼单词', metricFmt: (b, w) => w > 0 ? `筑成 ${w} 城` : '练完整拼写', action: 'window.dojoApp.startCastle()' },
-        { id: 'ninja', icon: '🥷', title: '忍术翻牌', school: '忍术', desc: '4×3 和风词义配对', metricFmt: b => b > 0 ? `最少 ${b} 步` : '练词义速记', action: 'window.dojoApp.startNinja()' },
-        { id: 'bamboo', icon: '🎋', title: '剑术斩竹', school: '剑术', desc: '划屏劈抛物线竹筒', metricFmt: b => b > 0 ? `最佳 ${b}/8 根` : '联动装备刀光', action: 'window.dojoExtra.startBamboo()' },
-        { id: 'tea', icon: '🍵', title: '茶道奉茶', school: '茶道', desc: '和风茶室名将对答', metricFmt: (b, w) => w > 0 ? `已款待 ${w} 席` : '练情景应答', action: 'window.dojoExtra.startTea()' }
+        { id: 'speech', icon: '🗣️', title: '辩才道场', school: '辩才术', desc: '开口跟读 · 初传每关+2贯', metricFmt: (b, w) => w > 0 ? `已修 ${w} 局` : '练开口发音', action: 'window.dojoExtra.startSpeech()' },
+        { id: 'gun', icon: '🔫', title: '铁炮打靶', school: '铁炮术', desc: '听音打靶 · 初传信长8折', metricFmt: b => b > 0 ? `最佳 ${b}/8 靶` : '练听力反应', action: 'window.dojoApp.startGun()' },
+        { id: 'castle', icon: '🏯', title: '墨俣筑城', school: '筑城术', desc: '石砖全拼 · 升首页居城', metricFmt: (b, w) => w > 0 ? `筑成 ${w} 城` : '练完整拼写', action: 'window.dojoApp.startCastle()' },
+        { id: 'ninja', icon: '🥷', title: '忍术翻牌', school: '忍术', desc: '词义配对 · 初传盲听+1.5s', metricFmt: b => b > 0 ? `最少 ${b} 步` : '练词义速记', action: 'window.dojoApp.startNinja()' },
+        { id: 'bamboo', icon: '🎋', title: '剑术斩竹', school: '剑术', desc: '划屏斩竹 · 初传一闪3.5s', metricFmt: b => b > 0 ? `最佳 ${b}/8 根` : '联动装备刀光', action: 'window.dojoExtra.startBamboo()' },
+        { id: 'tea', icon: '🍵', title: '茶道奉茶', school: '茶道', desc: '名将对答 · 破城送8折券', metricFmt: (b, w) => w > 0 ? `已款待 ${w} 席` : '练情景应答', action: 'window.dojoExtra.startTea()' }
       ];
       grid.innerHTML = defs.map(d => {
         const tier = store.getDojoTier(d.id);
@@ -2594,12 +3446,15 @@
     retreatToHome,
     cycleSpeed,
     handlePromptClick,
+    triggerUltimate,
     openGeneralsModal,
     openParentModal,
     closeModal,
     applyParentCursor,
     toggleDailyLimit,
     toggleDailyOverride,
+    saveParentRewards,
+    clearParentReward,
     exportSaveVault,
     importSaveVault,
     nextStageFromSummary() {
@@ -2666,7 +3521,7 @@
       if (idx >= 0) selectOption(idx);
     },
     jumpToBoss() {
-      if (state.phase !== 'running' && state.phase !== 'boss') startLearn(true);
+      if (state.phase !== 'running' && state.phase !== 'gate' && state.phase !== 'boss') startLearn(true);
       state.queue = [];
       state.clearedCount = state.waveWords.length;
       enterBossPhase();
@@ -2696,6 +3551,18 @@
       }
       loadNextQuestion();
     },
+    jumpToGate() {
+      if (state.phase !== 'running' && state.phase !== 'gate' && state.phase !== 'boss') startLearn(true);
+      state.isSiegeStage = true;
+      state.queue = [];
+      state.clearedCount = state.waveWords.length;
+      enterGatePhase();
+    },
+    fillUltimate() {
+      state.ultCharge = state.ultMax;
+      updateBattleHud();
+    },
+    triggerUltimate,
     getState: () => state
   };
 

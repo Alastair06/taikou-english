@@ -1,5 +1,5 @@
 /**
- * 太阁英语立志传 v44 · 精简存档层、遗忘曲线复习与正统名将名册
+ * 太阁英语立志传 v55 · 精简存档层、正统名将名刀坐骑、道场特权、名将札与现实兑换券
  * 完全向后兼容旧版 taikou_english_progress_v2 / taikou_english_hero_v2 / TAIKOU1: 存档码
  */
 
@@ -16,14 +16,18 @@
     { id: 'r9', title: '太阁', reqMerit: 6000 }
   ];
 
+  // v55 正统《太阁立志传》五阶名将（去除被动叠秒数，改为主动奥义 + 简洁战国短句）
   window.TAIKOU_GENERALS = [
     {
       id: 'tokichiro',
       name: '木下藤吉郎',
       tierLabel: '一阶 · 足轻',
-      school: '草鞋足轻 · 练习太刀',
+      school: '草鞋足轻 · 练刀',
       perkTitle: '',
-      perkDesc: '草鞋起步，无额外战法加成',
+      perkDesc: '草鞋起步，一刀一刀练熟单词',
+      ultId: '',
+      ultName: '',
+      ultDesc: '无大招，一刀一刀练熟单词',
       cost: 0,
       timeBonus: 0,
       healEvery: 0,
@@ -33,88 +37,100 @@
       sprite: 'assets/characters/tokichiro.png',
       flipHero: true,
       weaponStyle: 'katana',
-      calls: ['斩击！', '快斩！', '奋力一击！'],
-      desc: '织田家草鞋小厮起步，靠勤练一步步升迁。'
+      calls: ['斩！', '快斩！', '漂亮！'],
+      desc: '草鞋起步，纯练基本功。'
     },
     {
       id: 'toshiie',
       name: '前田利家',
       tierLabel: '二阶 · 侍大将',
-      school: '枪之又左 · 朱枪',
-      perkTitle: '枪阵回血',
-      perkDesc: '答题 +1 秒 · 每 3 连斩回 1 血',
-      cost: 180,
-      timeBonus: 1.0,
-      healEvery: 3,
+      school: '枪之又左 · 赤枪',
+      perkTitle: '朱枪扫阵',
+      perkDesc: '3连斩蓄满：挑飞 2 个错项',
+      ultId: 'spear_sweep',
+      ultName: '朱枪扫阵',
+      ultDesc: '挑飞 2 个错误选项',
+      cost: 160,
+      timeBonus: 0,
+      healEvery: 0,
       firstShield: false,
       goldBonusRate: 0,
       portrait: 'assets/portraits/toshiie.jpg',
       sprite: 'assets/characters/tokichiro.png',
       flipHero: true,
       weaponStyle: 'spear',
-      calls: ['突刺！', '长枪破！', '枪之又左！'],
-      desc: '尾张枪术名将，连斩稳扎稳打回复体力。'
+      calls: ['刺！', '长枪破！', '枪之又左！'],
+      desc: '赤枪又左，一枪挑飞两个假选项。'
     },
     {
       id: 'koroku',
       name: '蜂须贺小六',
-      tierLabel: '三阶 · 忍众',
-      school: '川并众 · 忍具',
-      perkTitle: '疾行延时',
-      perkDesc: '全模式每题倒计时 +2.5 秒',
-      cost: 460,
-      timeBonus: 2.5,
+      tierLabel: '三阶 · 川并众',
+      school: '墨俣先锋 · 忍具',
+      perkTitle: '忍法烟玉',
+      perkDesc: '3连斩蓄满：定住时间 5 秒并慢读',
+      ultId: 'smoke_freeze',
+      ultName: '忍法烟玉',
+      ultDesc: '定住时间 5 秒并慢读提示',
+      cost: 380,
+      timeBonus: 0,
       healEvery: 0,
       firstShield: false,
       goldBonusRate: 0,
-      portrait: 'assets/characters/ninja.png',
+      portrait: 'assets/portraits/hidenaga.jpg',
       sprite: 'assets/characters/ninja.png',
       flipHero: true,
       weaponStyle: 'shuriken',
-      calls: ['手里剑！', '影斩！', '火遁爆破！'],
-      desc: '墨俣奇谋先锋，三连手里剑并宽裕答题时间。'
+      calls: ['飞镖！', '影斩！', '烟玉！'],
+      desc: '川并众首领，扔颗烟玉定住全场。'
     },
     {
       id: 'hanbei',
       name: '竹中半兵卫',
       tierLabel: '四阶 · 军师',
       school: '今孔明 · 军扇',
-      perkTitle: '十面埋伏',
-      perkDesc: '答题 +2 秒 · 每关首次答错免扣血',
-      cost: 880,
-      timeBonus: 2.0,
+      perkTitle: '今孔明策',
+      perkDesc: '3连斩蓄满：八卦阵挡 1 次错并反击',
+      ultId: 'strategy_ward',
+      ultName: '今孔明策',
+      ultDesc: '护盾挡 1 次答错并自动反击',
+      cost: 750,
+      timeBonus: 0,
       healEvery: 0,
-      firstShield: true,
+      firstShield: false,
       goldBonusRate: 0,
       portrait: 'assets/portraits/hanbei.jpg',
       sprite: 'assets/characters/tokichiro.png',
       flipHero: true,
       weaponStyle: 'fan',
-      calls: ['风刃！', '奇策！', '今孔明！'],
-      desc: '战国天才军师，挥军扇挡下每关首次失误。'
+      calls: ['破！', '奇策！', '看穿了！'],
+      desc: '天才军师，一张八卦阵挡下失误。'
     },
     {
       id: 'nobunaga',
       name: '织田信长',
       tierLabel: '五阶 · 大名',
       school: '种子岛 · 铁炮',
-      perkTitle: '乐市布武',
-      perkDesc: '答题 +1.5 秒 · 通关金判 +25%',
-      cost: 1500,
-      timeBonus: 1.5,
+      perkTitle: '三段铁炮',
+      perkDesc: '3连斩蓄满：下 3 题双倍钱且破甲',
+      ultId: 'tenka_musket',
+      ultName: '三段铁炮',
+      ultDesc: '下 3 题双倍金判且无视重甲',
+      cost: 1350,
+      timeBonus: 0,
       healEvery: 0,
       firstShield: false,
-      goldBonusRate: 0.25,
+      goldBonusRate: 0,
       portrait: 'assets/portraits/nobunaga.jpg',
       sprite: 'assets/characters/general.png',
       flipHero: true,
       weaponStyle: 'musket',
-      calls: ['狙击！', '三段击！', '天下布武！'],
-      desc: '织田家家督，铁炮三段击烈焰破阵并增产金判。'
+      calls: ['开火！', '三段击！', '天下布武！'],
+      desc: '尾张大傻瓜，三段铁炮轰穿一切。'
     }
   ];
 
-  // v54 六阶进阶武器刀光目录（凡品竹木刀 -> 良工 -> 名物 -> 秘传）
+  // v55 正统《太阁立志传》六把历史名刀（独立战斗机制，零被动加秒数）
   window.TAIKOU_BLADES = [
     {
       id: 'wood',
@@ -127,76 +143,82 @@
       fxType: 'wood',
       timeBonus: 0,
       goldFlat: 0,
-      desc: '入门练习竹刀，无额外加成。'
+      desc: '入门练习木刀，无特殊效果。'
     },
     {
-      id: 'iron',
-      name: '足轻铁刀',
+      id: 'uchigatana',
+      name: '足轻打刀',
       tierLabel: '良工',
-      cost: 90,
+      cost: 70,
       mainColor: '#64748B',
       comboColor: '#94A3B8',
       burstColor: '#CBD5E1',
       fxType: 'classic',
+      critGold: 1,
       timeBonus: 0,
-      goldFlat: 2,
-      desc: '钢刃微光 · 每关结算 +2 贯。'
+      goldFlat: 0,
+      desc: '3 秒内触发一闪，额外掉 +1 贯。'
     },
     {
-      id: 'crimson',
-      name: '朱印绯斩刀',
-      tierLabel: '良工',
-      cost: 240,
+      id: 'bizen',
+      name: '备前长船',
+      tierLabel: '名刀',
+      cost: 200,
       mainColor: '#C83E2B',
       comboColor: '#F59E0B',
       burstColor: '#C83E2B',
       fxType: 'classic',
-      timeBonus: 0.5,
-      goldFlat: 4,
-      desc: '答题 +0.5 秒 · 每关 +4 贯。'
+      spellHealOrGold: 3,
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '补拼答对回 1 血，满血则 +3 贯。'
     },
     {
-      id: 'sakura',
-      name: '樱吹雪名刀',
+      id: 'heshikiri',
+      name: '压切长谷部',
       tierLabel: '名物',
-      cost: 520,
-      mainColor: '#EC4899',
-      comboColor: '#F472B6',
-      burstColor: '#F9A8D4',
-      fxType: 'sakura',
-      timeBonus: 1.0,
-      goldFlat: 7,
-      desc: '答题 +1 秒 · 每关 +7 贯。'
-    },
-    {
-      id: 'thunder',
-      name: '紫电雷切丸',
-      tierLabel: '名物',
-      cost: 920,
+      cost: 450,
       mainColor: '#2563EB',
-      comboColor: '#38BDF8',
-      burstColor: '#60A5FA',
-      fxType: 'thunder',
-      timeBonus: 1.5,
-      goldFlat: 10,
-      desc: '答题 +1.5 秒 · 每关 +10 贯。'
+      comboColor: '#60A5FA',
+      burstColor: '#93C5FD',
+      fxType: 'sakura',
+      bossDoubleBreak: true,
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '打城主 3 秒快答，50% 概率一刀碎 2 盾。'
     },
     {
-      id: 'goldflame',
-      name: '金焰天翔刀',
-      tierLabel: '秘传',
-      cost: 1500,
+      id: 'muramasa',
+      name: '妖刀村正',
+      tierLabel: '妖刀',
+      cost: 780,
+      mainColor: '#991B1B',
+      comboColor: '#EF4444',
+      burstColor: '#DC2626',
+      fxType: 'thunder',
+      timePenalty: 1.5,
+      goldMultiplier: 1.5,
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '限时减 1.5 秒，全关金判多赚 50%！'
+    },
+    {
+      id: 'mikazuki',
+      name: '三日月宗近',
+      tierLabel: '国宝',
+      cost: 1300,
       mainColor: '#D97706',
       comboColor: '#FACC15',
       burstColor: '#F59E0B',
       fxType: 'flame',
-      timeBonus: 2.0,
-      goldFlat: 15,
-      desc: '答题 +2 秒 · 每关 +15 贯。'
+      moonSlashEvery: 4,
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '每 4 连斩触发月牙斩，下题双倍得分并破雾破甲。'
     }
   ];
 
-  // v54 六阶进阶跟跑战宠目录（无宠 -> 入门 -> 良伴 -> 珍兽 -> 灵兽 -> 名马）
+  // v55 六位纯正战国伙伴与名马（去除熊猫/玉兔/三国赤兔）
   window.TAIKOU_PETS = [
     {
       id: 'none',
@@ -207,64 +229,145 @@
       bgColor: '#ECE9E0',
       timeBonus: 0,
       goldFlat: 0,
-      desc: '独自冲阵，无额外加成。'
+      desc: '独自赶路，全靠自己。'
     },
     {
       id: 'cat',
-      name: '村口小花猫',
-      tierLabel: '入门',
-      cost: 80,
+      name: '尾张三花猫',
+      tierLabel: '乡野',
+      cost: 60,
       emoji: '🐱',
       bgColor: '#FFEDD5',
       timeBonus: 0,
-      goldFlat: 2,
-      desc: '软萌橘白小猫 · 每关 +2 贯。'
+      goldFlat: 0,
+      desc: '爱追钱袋，每关路边顺手扑 2~5 贯。'
     },
     {
       id: 'shiba',
-      name: '忠犬柴丸',
-      tierLabel: '良伴',
-      cost: 220,
+      name: '柴犬小丸',
+      tierLabel: '忠犬',
+      cost: 180,
       emoji: '🐕',
       bgColor: '#FDE68A',
-      timeBonus: 0.5,
-      goldFlat: 4,
-      desc: '答题 +0.5 秒 · 每关 +4 贯。'
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '快超时前冲出咬住敌人，每关救场 +4 秒 1 次。'
     },
     {
-      id: 'panda',
-      name: '团子熊猫',
-      tierLabel: '珍兽',
-      cost: 480,
-      emoji: '🐼',
-      bgColor: '#E5E7EB',
-      timeBonus: 1.0,
-      goldFlat: 7,
-      desc: '答题 +1 秒 · 每关 +7 贯。'
+      id: 'kuromaru',
+      name: '黑丸忍犬',
+      tierLabel: '忍犬',
+      cost: 420,
+      emoji: '🐺',
+      bgColor: '#E2E8F0',
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '遇听音盲斩怪时，自动嗅出首字母提示。'
     },
     {
-      id: 'rabbit',
-      name: '玉兔白雪',
-      tierLabel: '灵兽',
-      cost: 860,
-      emoji: '🐰',
-      bgColor: '#FCE7F3',
-      timeBonus: 1.5,
-      goldFlat: 10,
-      desc: '答题 +1.5 秒 · 每关 +10 贯。'
-    },
-    {
-      id: 'horse',
-      name: '赤兔名驹',
+      id: 'tsukige',
+      name: '放生月毛',
       tierLabel: '名马',
-      cost: 1400,
+      cost: 760,
       emoji: '🐎',
+      bgColor: '#FEF3C7',
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '满 5 连斩上马冲锋，直接撞飞 1 只小怪。'
+    },
+    {
+      id: 'matsukaze',
+      name: '名马·松风',
+      tierLabel: '天下名马',
+      cost: 1250,
+      emoji: '🏇',
       bgColor: '#FED7AA',
-      timeBonus: 2.0,
-      goldFlat: 14,
-      desc: '答题 +2 秒 · 每关 +14 贯。'
+      timeBonus: 0,
+      goldFlat: 0,
+      desc: '攻城胜利必掉名将札，武勋额外 +40%。'
     }
   ];
+
+  // v55 战国名将札收藏目录（12 张）
+  window.TAIKOU_CARDS = [
+    { id: 'c_tokichiro', name: '木下藤吉郎', title: '草鞋足轻', portrait: 'assets/portraits/tokichiro.jpg', quote: '先把眼前这一步走稳。', unlockHint: '攻克任意名城获取' },
+    { id: 'c_nobunaga', name: '织田信长', title: '尾张霸主', portrait: 'assets/portraits/nobunaga.jpg', quote: '慢吞吞的可赢不了我！', unlockHint: '攻克清洲城或名城掉落' },
+    { id: 'c_toshiie', name: '前田利家', title: '枪之又左', portrait: 'assets/portraits/toshiie.jpg', quote: '有我赤枪在，放心往前冲。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_hanbei', name: '竹中半兵卫', title: '今孔明', portrait: 'assets/portraits/hanbei.jpg', quote: '急什么，先看清破绽。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_hidenaga', name: '羽柴秀长', title: '大和大纳言', portrait: 'assets/portraits/hidenaga.jpg', quote: '打仗要猛，管账要稳。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_rikyu', name: '千利休', title: '天下茶圣', portrait: 'assets/portraits/rikyu.jpg', quote: '好茶一口，神清气爽。', unlockHint: '茶道修业或攻城掉落' },
+    { id: 'c_sokyu', name: '津田宗及', title: '界港豪商', portrait: 'assets/portraits/sokyu.jpg', quote: '钱要花在刀刃上。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_shingen', name: '武田信玄', title: '甲斐之虎', portrait: 'assets/portraits/shingen.jpg', quote: '不动如山，疾如风。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_masamune', name: '伊达政宗', title: '独眼龙', portrait: 'assets/portraits/masamune.jpg', quote: '再来晚点，天下都要被抢光啦。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_muramasa', name: '妖刀村正札', title: '秘传名物', portrait: '', emoji: '⚡', quote: '快刀斩乱麻，越快越赚！', unlockHint: '攻克名城随机掉落' },
+    { id: 'c_mikazuki', name: '三日月宗近札', title: '天下五剑', portrait: '', emoji: '🌙', quote: '刀锋一弯，如新月挂天。', unlockHint: '攻克名城随机掉落' },
+    { id: 'c_matsukaze', name: '名马松风札', title: '天下第一骏马', portrait: '', emoji: '🏇', quote: '风追不上它，怪也追不上你。', unlockHint: '攻克名城随机掉落' }
+  ];
+
+  // v55 32 城专属城主与登场短台词
+  window.TAIKOU_CASTLE_LORDS = {
+    '清洲城': { lordName: '织田信广', lordTitle: '清洲城主', portrait: 'assets/portraits/nobunaga.jpg', taunt: '想过清洲城，先接我三招！' },
+    '墨俣城': { lordName: '斋藤守将', lordTitle: '墨俣猛将', portrait: 'assets/portraits/shingen.jpg', taunt: '一夜造城？看你撑不撑得住！' },
+    '岐阜城': { lordName: '斋藤龙兴', lordTitle: '稻叶山城主', portrait: 'assets/portraits/masamune.jpg', taunt: '天险山城，别想轻易破门！' },
+    '小谷城': { lordName: '浅井长政', lordTitle: '北近江大名', portrait: 'assets/portraits/toshiie.jpg', taunt: '近江男儿，绝不后退！' },
+    '安土城': { lordName: '织田信长', lordTitle: '天下人试炼', portrait: 'assets/portraits/nobunaga.jpg', taunt: '亮出你的真本事吧！' },
+    '长浜城': { lordName: '羽柴秀长', lordTitle: '长浜守将', portrait: 'assets/portraits/hidenaga.jpg', taunt: '这关的问答可不简单。' },
+    '姬路城': { lordName: '黑田守将', lordTitle: '播磨智将', portrait: 'assets/portraits/hanbei.jpg', taunt: '白鹭城前，动动脑筋再出刀！' },
+    '大坂城': { lordName: '丰臣守将', lordTitle: '黄金天守主', portrait: 'assets/portraits/tokichiro.jpg', taunt: '黄金大坂，谁能连破三盾？' },
+    '伏见城': { lordName: '伏见奉行', lordTitle: '桃山城主', portrait: 'assets/portraits/sokyu.jpg', taunt: '桃山重地，先过我这关！' },
+    '聚乐第': { lordName: '聚乐守将', lordTitle: '京畿大将', portrait: 'assets/portraits/rikyu.jpg', taunt: '话都说不利索，可进不了聚乐第。' },
+    '二条城': { lordName: '二条守将', lordTitle: '幕府重臣', portrait: 'assets/portraits/hanbei.jpg', taunt: '二条城门，凭实力敲开！' },
+    '彦根城': { lordName: '井伊直政', lordTitle: '赤鬼城主', portrait: 'assets/portraits/shingen.jpg', taunt: '赤鬼守城，准备接招！' },
+    '冈山城': { lordName: '宇喜多秀家', lordTitle: '乌城城主', portrait: 'assets/portraits/toshiie.jpg', taunt: '黑乌城前，别手软！' },
+    '广岛城': { lordName: '毛利辉元', lordTitle: '安艺大名', portrait: 'assets/portraits/hidenaga.jpg', taunt: '中国霸主在此，放马过来！' },
+    '松山城': { lordName: '加藤嘉明', lordTitle: '伊予城主', portrait: 'assets/portraits/toshiie.jpg', taunt: '登山攻城，可没那么容易。' },
+    '熊本城': { lordName: '加藤清正', lordTitle: '筑城名将', portrait: 'assets/portraits/shingen.jpg', taunt: '我筑的城墙，你撞得开吗？' },
+    '松本城': { lordName: '石川数正', lordTitle: '乌城守将', portrait: 'assets/portraits/hanbei.jpg', taunt: '信浓黑漆天守，严阵以待！' },
+    '上田城': { lordName: '真田昌幸', lordTitle: '上田军师', portrait: 'assets/portraits/hanbei.jpg', taunt: '来了上田，小心掉进计策里！' },
+    '春日山城': { lordName: '上杉守将', lordTitle: '越后之龙', portrait: 'assets/portraits/toshiie.jpg', taunt: '越后军势，迎战！' },
+    '金泽城': { lordName: '前田利家', lordTitle: '加贺百万石', portrait: 'assets/portraits/toshiie.jpg', taunt: '看你枪快还是嘴快！' },
+    '小田原城': { lordName: '北条氏政', lordTitle: '相模狮子', portrait: 'assets/portraits/shingen.jpg', taunt: '天下第一坚城，来攻吧！' },
+    '江户城': { lordName: '德川守将', lordTitle: '关东幕府', portrait: 'assets/portraits/hidenaga.jpg', taunt: '忍得住，才能赢到底！' },
+    '骏府城': { lordName: '今川守将', lordTitle: '东海大将', portrait: 'assets/portraits/sokyu.jpg', taunt: '骏府门前，报上名来！' },
+    '滨松城': { lordName: '德川老臣', lordTitle: '远江猛将', portrait: 'assets/portraits/shingen.jpg', taunt: '别大意，这三招不好接！' },
+    '仙台城': { lordName: '伊达政宗', lordTitle: '奥州独眼龙', portrait: 'assets/portraits/masamune.jpg', taunt: '想赢独眼龙，拿出真功夫！' },
+    '会津若松城': { lordName: '蒲生氏乡', lordTitle: '奥州智将', portrait: 'assets/portraits/hanbei.jpg', taunt: '风雪鹤城，准备迎敌！' },
+    '盛冈城': { lordName: '南部守将', lordTitle: '北陆城主', portrait: 'assets/portraits/hidenaga.jpg', taunt: '北部名城，休想轻易拿下！' },
+    '弘前城': { lordName: '津轻守将', lordTitle: '津轻大将', portrait: 'assets/portraits/masamune.jpg', taunt: '樱花城下，比拼真刀真枪！' },
+    '名护屋城': { lordName: '西国守将', lordTitle: '海港大将', portrait: 'assets/portraits/nobunaga.jpg', taunt: '海风呼啸，大军压境！' },
+    '福冈城': { lordName: '黑田长政', lordTitle: '筑前城主', portrait: 'assets/portraits/hanbei.jpg', taunt: '舞鹤城前，看你如何应答！' },
+    '鹿儿岛城': { lordName: '岛津守将', lordTitle: '萨摩猛虎', portrait: 'assets/portraits/shingen.jpg', taunt: '萨摩隼人，正面硬拼！' },
+    '高知城': { lordName: '长宗我部元亲', lordTitle: '土佐霸主', portrait: 'assets/portraits/masamune.jpg', taunt: '南海终战，敢不敢接招！' }
+  };
+
+  const BLADE_LEGACY_MAP = {
+    iron: 'uchigatana',
+    crimson: 'bizen',
+    sakura: 'heshikiri',
+    thunder: 'muramasa',
+    goldflame: 'mikazuki'
+  };
+
+  const PET_LEGACY_MAP = {
+    panda: 'kuromaru',
+    rabbit: 'tsukige',
+    horse: 'matsukaze'
+  };
+
+  window.TAIKOU_HOME_CASTLES = [
+    { tier: 0, name: '尾张草屋', icon: '🏚️', hint: '筑城初传或破2城升级', bg: 'linear-gradient(135deg, #F3EDE0, #E5DBC8)', border: '#CFC6B4' },
+    { tier: 1, name: '墨俣一夜城', icon: '🛖', hint: '筑城中传或破4城升级', bg: 'linear-gradient(135deg, #FDE8C8, #F4C892)', border: '#D97706' },
+    { tier: 2, name: '岐阜石垣城', icon: '🏯', hint: '筑城皆传或破6城升级', bg: 'linear-gradient(135deg, #DDE8F2, #BACFE4)', border: '#2B5B84' },
+    { tier: 3, name: '安土金天守', icon: '👑', hint: '天下名城已落成！', bg: 'linear-gradient(135deg, #FEF3C7, #F5C542)', border: '#B45309' }
+  ];
+
+  function getDefaultParentRewards() {
+    return [
+      { id: 'rw1', title: '看 20 分钟动画片', cost: 150, redeemed: 0 },
+      { id: 'rw2', title: '周末选一家餐厅', cost: 300, redeemed: 0 },
+      { id: 'rw3', title: '挑一个小玩具', cost: 600, redeemed: 0 }
+    ];
+  }
 
   const STORE_KEY = 'taikou_rush_v44';
   const LEGACY_PROGRESS_KEY = 'taikou_english_progress_v2';
@@ -357,7 +460,7 @@
 
   function getDefaultState() {
     return {
-      version: 'v54',
+      version: 'v55',
       activeBookId: 'minjiao-3a',
       activeUnitIndex: 1,
       unitCursorMap: makeEmptyUnitMap(),
@@ -368,6 +471,10 @@
       },
       bookCursorMap: { 'minjiao-3a': 0, 'minjiao-3b': 0 },
       conqueredCastles: {},
+      collectedCards: {},
+      teaDiscountActive: false,
+      parentRewards: getDefaultParentRewards(),
+      bountyClearedMap: {},
       activeBladeId: 'wood',
       unlockedBlades: ['wood'],
       activePetId: 'none',
@@ -429,7 +536,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v54';
+    st.version = 'v55';
     const validIds = getValidBookIds();
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
@@ -504,17 +611,45 @@
     if (!st.conqueredCastles || typeof st.conqueredCastles !== 'object') {
       st.conqueredCastles = {};
     }
+    if (!st.collectedCards || typeof st.collectedCards !== 'object') {
+      st.collectedCards = {};
+    }
+    if (!st.bountyClearedMap || typeof st.bountyClearedMap !== 'object') {
+      st.bountyClearedMap = {};
+    }
+    st.teaDiscountActive = !!st.teaDiscountActive;
+    if (!Array.isArray(st.parentRewards) || st.parentRewards.length === 0) {
+      st.parentRewards = getDefaultParentRewards();
+    } else {
+      const defRw = getDefaultParentRewards();
+      st.parentRewards = defRw.map((d, idx) => {
+        const cur = st.parentRewards[idx] || d;
+        return {
+          id: cur.id || d.id,
+          title: String(cur.title || d.title).trim().slice(0, 24) || d.title,
+          cost: Math.max(20, Math.min(9999, Math.floor(Number(cur.cost) || d.cost))),
+          redeemed: Math.max(0, Math.floor(Number(cur.redeemed) || 0))
+        };
+      });
+    }
+
+    // v55 无损迁移旧武器/战宠 ID
     if (!Array.isArray(st.unlockedBlades) || st.unlockedBlades.length === 0) {
       st.unlockedBlades = ['wood'];
     }
+    st.unlockedBlades = Array.from(new Set(st.unlockedBlades.map(id => BLADE_LEGACY_MAP[id] || id)));
     if (!st.unlockedBlades.includes('wood')) st.unlockedBlades.unshift('wood');
+    st.activeBladeId = BLADE_LEGACY_MAP[st.activeBladeId] || st.activeBladeId;
     if (!window.TAIKOU_BLADES.some(b => b.id === st.activeBladeId) || !st.unlockedBlades.includes(st.activeBladeId)) {
       st.activeBladeId = 'wood';
     }
+
     if (!Array.isArray(st.unlockedPets) || st.unlockedPets.length === 0) {
       st.unlockedPets = ['none'];
     }
+    st.unlockedPets = Array.from(new Set(st.unlockedPets.map(id => PET_LEGACY_MAP[id] || id)));
     if (!st.unlockedPets.includes('none')) st.unlockedPets.unshift('none');
+    st.activePetId = PET_LEGACY_MAP[st.activePetId] || st.activePetId;
     if (!window.TAIKOU_PETS.some(p => p.id === st.activePetId) || !st.unlockedPets.includes(st.activePetId)) {
       st.activePetId = 'none';
     }
@@ -754,18 +889,72 @@
       return this.state.unlockedGenerals.includes(id);
     },
 
+    getDojoPerks() {
+      const gunTier = this.getDojoTier('gun').tierIdx;
+      const castleTier = this.getDojoTier('castle').tierIdx;
+      const ninjaTier = this.getDojoTier('ninja').tierIdx;
+      const speechTier = this.getDojoTier('speech').tierIdx;
+      const bambooTier = this.getDojoTier('bamboo').tierIdx;
+      const teaTier = this.getDojoTier('tea').tierIdx;
+      const conquered = this.getConqueredCastleCount();
+      const homeCastleTier = Math.min(3, Math.max(Math.min(3, castleTier), Math.floor(conquered / 2)));
+      return {
+        gunDiscount: gunTier >= 1,
+        critWindow: bambooTier >= 1 ? 3.5 : 3.0,
+        blindExtraSec: ninjaTier >= 1 ? 1.5 : 0,
+        speechBonusGold: speechTier >= 1 ? 2 : 0,
+        teaDiscountReady: teaTier >= 1,
+        homeCastleTier,
+        homeCastleInfo: window.TAIKOU_HOME_CASTLES[homeCastleTier] || window.TAIKOU_HOME_CASTLES[0]
+      };
+    },
+
+    getCastleLord(castleName, unitIndex) {
+      const lords = window.TAIKOU_CASTLE_LORDS || {};
+      if (castleName && lords[castleName]) return lords[castleName];
+      const fallback = [
+        { lordName: '织田守将', lordTitle: '尾张城主', portrait: 'assets/portraits/nobunaga.jpg', taunt: '敢来叩门，先接我三招！' },
+        { lordName: '斋藤猛将', lordTitle: '美浓守将', portrait: 'assets/portraits/shingen.jpg', taunt: '破了城门，别想赢我！' },
+        { lordName: '近江智将', lordTitle: '山城军师', portrait: 'assets/portraits/hanbei.jpg', taunt: '看清破绽再出刀！' },
+        { lordName: '战国大名', lordTitle: '天守霸主', portrait: 'assets/portraits/masamune.jpg', taunt: '亮出你的真本事！' }
+      ];
+      return fallback[Math.max(0, (Number(unitIndex) || 1) - 1) % fallback.length];
+    },
+
+    getEffectiveCost(kind, item) {
+      const raw = Math.max(0, Math.floor(Number(item && item.cost) || 0));
+      if (raw <= 0) return { finalCost: 0, baseCost: 0, discounted: false, useTeaCoupon: false, reason: '' };
+      const perks = this.getDojoPerks();
+      const gunNobunaga = kind === 'general' && item.id === 'nobunaga' && perks.gunDiscount;
+      const teaCoupon = !!this.state.teaDiscountActive;
+      if (teaCoupon || gunNobunaga) {
+        const factor = (teaCoupon && gunNobunaga) ? 0.65 : 0.8;
+        const reason = (teaCoupon && gunNobunaga) ? '茶券+铁炮折' : (teaCoupon ? '茶室8折' : '铁炮8折');
+        return {
+          finalCost: Math.max(10, Math.round(raw * factor)),
+          baseCost: raw,
+          discounted: true,
+          useTeaCoupon: teaCoupon,
+          reason
+        };
+      }
+      return { finalCost: raw, baseCost: raw, discounted: false, useTeaCoupon: false, reason: '' };
+    },
+
     unlockGeneral(id) {
       const gen = window.TAIKOU_GENERALS.find(g => g.id === id);
       if (!gen) return { ok: false, error: '未找到该名将' };
       if (this.isGeneralUnlocked(id)) return { ok: true, already: true };
-      if (this.state.gold < gen.cost) {
-        return { ok: false, error: `金判不足，还差 ${gen.cost - this.state.gold} 贯` };
+      const price = this.getEffectiveCost('general', gen);
+      if (this.state.gold < price.finalCost) {
+        return { ok: false, error: `金判不足，还差 ${price.finalCost - this.state.gold} 贯` };
       }
-      this.state.gold -= gen.cost;
+      this.state.gold -= price.finalCost;
+      if (price.useTeaCoupon) this.state.teaDiscountActive = false;
       this.state.unlockedGenerals.push(id);
       this.state.activeGeneralId = id;
       this.save();
-      return { ok: true, general: gen };
+      return { ok: true, general: gen, paid: price.finalCost, usedCoupon: price.useTeaCoupon };
     },
 
     selectGeneral(id) {
@@ -785,16 +974,18 @@
 
     unlockBlade(id) {
       const blade = window.TAIKOU_BLADES.find(b => b.id === id);
-      if (!blade) return { ok: false, error: '未找到该刀光' };
+      if (!blade) return { ok: false, error: '未找到该名刀' };
       if (this.isBladeUnlocked(id)) return { ok: true, already: true };
-      if (this.state.gold < blade.cost) {
-        return { ok: false, error: `金判不足，还差 ${blade.cost - this.state.gold} 贯` };
+      const price = this.getEffectiveCost('blade', blade);
+      if (this.state.gold < price.finalCost) {
+        return { ok: false, error: `金判不足，还差 ${price.finalCost - this.state.gold} 贯` };
       }
-      this.state.gold -= blade.cost;
+      this.state.gold -= price.finalCost;
+      if (price.useTeaCoupon) this.state.teaDiscountActive = false;
       this.state.unlockedBlades.push(id);
       this.state.activeBladeId = id;
       this.save();
-      return { ok: true, blade };
+      return { ok: true, blade, paid: price.finalCost, usedCoupon: price.useTeaCoupon };
     },
 
     selectBlade(id) {
@@ -814,16 +1005,18 @@
 
     unlockPet(id) {
       const pet = window.TAIKOU_PETS.find(p => p.id === id);
-      if (!pet) return { ok: false, error: '未找到该战宠' };
+      if (!pet) return { ok: false, error: '未找到该伙伴' };
       if (this.isPetUnlocked(id)) return { ok: true, already: true };
-      if (this.state.gold < pet.cost) {
-        return { ok: false, error: `金判不足，还差 ${pet.cost - this.state.gold} 贯` };
+      const price = this.getEffectiveCost('pet', pet);
+      if (this.state.gold < price.finalCost) {
+        return { ok: false, error: `金判不足，还差 ${price.finalCost - this.state.gold} 贯` };
       }
-      this.state.gold -= pet.cost;
+      this.state.gold -= price.finalCost;
+      if (price.useTeaCoupon) this.state.teaDiscountActive = false;
       this.state.unlockedPets.push(id);
       this.state.activePetId = id;
       this.save();
-      return { ok: true, pet };
+      return { ok: true, pet, paid: price.finalCost, usedCoupon: price.useTeaCoupon };
     },
 
     selectPet(id) {
@@ -834,24 +1027,112 @@
     },
 
     getTotalTimeBonus() {
-      const g = this.getActiveGeneral();
-      const b = this.getActiveBlade();
-      const p = this.getActivePet();
-      return Number(g.timeBonus || 0) + Number(b.timeBonus || 0) + Number(p.timeBonus || 0);
+      return 0;
     },
 
     getEquipFlatGoldBonus() {
-      const b = this.getActiveBlade();
-      const p = this.getActivePet();
-      return Number(b.goldFlat || 0) + Number(p.goldFlat || 0);
+      return 0;
     },
 
     hasAffordableArmoryItem() {
       const gold = Number(this.state.gold || 0);
-      if (window.TAIKOU_GENERALS.some(g => !this.isGeneralUnlocked(g.id) && g.cost > 0 && gold >= g.cost)) return true;
-      if (window.TAIKOU_BLADES.some(b => !this.isBladeUnlocked(b.id) && b.cost > 0 && gold >= b.cost)) return true;
-      if (window.TAIKOU_PETS.some(p => !this.isPetUnlocked(p.id) && p.cost > 0 && gold >= p.cost)) return true;
+      if (window.TAIKOU_GENERALS.some(g => !this.isGeneralUnlocked(g.id) && g.cost > 0 && gold >= this.getEffectiveCost('general', g).finalCost)) return true;
+      if (window.TAIKOU_BLADES.some(b => !this.isBladeUnlocked(b.id) && b.cost > 0 && gold >= this.getEffectiveCost('blade', b).finalCost)) return true;
+      if (window.TAIKOU_PETS.some(p => !this.isPetUnlocked(p.id) && p.cost > 0 && gold >= this.getEffectiveCost('pet', p).finalCost)) return true;
       return false;
+    },
+
+    getBountyWords(limit = 1) {
+      const bookId = this.getActiveBookId();
+      const words = window.curriculumStore.getFlatWords(bookId);
+      const out = [];
+      for (const w of words) {
+        const key = String(w.en || '').trim().toLowerCase();
+        if (!key || this.isMastered(key)) continue;
+        const srs = this.state.srsMap[key];
+        if (srs && (srs.wrong || 0) > 0 && (srs.box || 0) === 0 && !this.state.bountyClearedMap[key]) {
+          out.push(w);
+        }
+      }
+      out.sort((a, b) => {
+        const sa = this.state.srsMap[String(a.en).toLowerCase()] || {};
+        const sb = this.state.srsMap[String(b.en).toLowerCase()] || {};
+        return (sb.wrong || 0) - (sa.wrong || 0);
+      });
+      return out.slice(0, limit);
+    },
+
+    claimBountyWord(en) {
+      const key = String(en || '').trim().toLowerCase();
+      if (!key) return 0;
+      const cur = this.state.srsMap[key] || { box: 0, nextReviewDate: getTodayStr(), right: 0, wrong: 0 };
+      cur.right = (cur.right || 0) + 1;
+      cur.box = Math.max(1, cur.box || 0);
+      cur.nextReviewDate = addDaysStr(getTodayStr(), SRS_DAYS[cur.box]);
+      this.state.srsMap[key] = cur;
+      this.state.bountyClearedMap[key] = getTodayStr();
+      this.save();
+      return 6;
+    },
+
+    getCollectedCardCount() {
+      if (!this.state.collectedCards || typeof this.state.collectedCards !== 'object') return 0;
+      return Object.keys(this.state.collectedCards).length;
+    },
+
+    grantRandomCard(source = 'siege') {
+      if (!this.state.collectedCards || typeof this.state.collectedCards !== 'object') {
+        this.state.collectedCards = {};
+      }
+      const unowned = window.TAIKOU_CARDS.filter(c => !this.state.collectedCards[c.id]);
+      if (unowned.length === 0) {
+        this.state.gold += 15;
+        this.save();
+        return { alreadyFull: true, bonusGold: 15 };
+      }
+      const pick = unowned[Math.floor(Math.random() * unowned.length)];
+      this.state.collectedCards[pick.id] = { acquiredAt: getTodayStr(), source };
+      this.save();
+      return { card: pick, alreadyFull: false, bonusGold: 0 };
+    },
+
+    getParentRewards() {
+      if (!Array.isArray(this.state.parentRewards) || this.state.parentRewards.length === 0) {
+        this.state.parentRewards = getDefaultParentRewards();
+      }
+      return this.state.parentRewards;
+    },
+
+    updateParentReward(id, title, cost) {
+      const list = this.getParentRewards();
+      const target = list.find(r => r.id === id);
+      if (!target) return false;
+      target.title = String(title || '').trim().slice(0, 24) || target.title;
+      target.cost = Math.max(20, Math.min(9999, Math.floor(Number(cost) || target.cost)));
+      this.save();
+      return true;
+    },
+
+    redeemParentReward(id) {
+      const list = this.getParentRewards();
+      const target = list.find(r => r.id === id);
+      if (!target) return { ok: false, error: '未找到该兑换券' };
+      if (this.state.gold < target.cost) {
+        return { ok: false, error: `金判不足，还差 ${target.cost - this.state.gold} 贯` };
+      }
+      this.state.gold -= target.cost;
+      target.redeemed = (target.redeemed || 0) + 1;
+      this.save();
+      return { ok: true, reward: target };
+    },
+
+    clearParentRewardRedeemed(id) {
+      const list = this.getParentRewards();
+      const target = list.find(r => r.id === id);
+      if (!target) return false;
+      target.redeemed = 0;
+      this.save();
+      return true;
     },
 
     getBlitzWordPool() {
@@ -1113,6 +1394,9 @@
         cur.wrong = (cur.wrong || 0) + 1;
         cur.box = 0;
         cur.nextReviewDate = today;
+        if (this.state.bountyClearedMap && this.state.bountyClearedMap[key]) {
+          delete this.state.bountyClearedMap[key];
+        }
       }
       this.state.srsMap[key] = cur;
       this.save();
@@ -1128,7 +1412,7 @@
       return this.state.todayStagesDone >= (this.state.dailyMaxStages || 2);
     },
 
-    completeStage({ mode, words, score, maxCombo, missedWords }) {
+    completeStage({ mode, words, score, maxCombo, missedWords, extraGold }) {
       const oldRank = this.getCurrentRank();
       const bookId = this.getActiveBookId();
       const totalWords = window.curriculumStore.getFlatWords(bookId).length;
@@ -1167,18 +1451,39 @@
         }
       }
 
-      const gen = this.getActiveGeneral();
+      const blade = this.getActiveBlade();
+      const pet = this.getActivePet();
+      const perks = this.getDojoPerks();
       const missCount = Array.isArray(missedWords) ? missedWords.length : 0;
       const gradeBonus = missCount === 0 ? 8 : (missCount <= 2 ? 4 : 1);
       const comboBonus = Math.min(6, Number(maxCombo) || 0);
-      const equipGold = this.getEquipFlatGoldBonus();
-      const baseGold = 16 + gradeBonus + comboBonus + equipGold;
-      const goldBonus = gen.goldBonusRate ? Math.round(baseGold * gen.goldBonusRate) : 0;
-      const goldEarned = baseGold + goldBonus + castleBonus;
-      const meritEarned = 20 + (missCount === 0 ? 15 : 6) + (conqueredCastle ? 25 : 0);
+      const inStageExtra = Math.max(0, Math.floor(Number(extraGold) || 0));
+      const baseGold = 16 + gradeBonus + comboBonus + perks.speechBonusGold + inStageExtra;
+      const mult = Number(blade.goldMultiplier || 1);
+      const multipliedGold = Math.round(baseGold * mult);
+      const goldBonus = Math.max(0, multipliedGold - baseGold) + perks.speechBonusGold;
+      const goldEarned = multipliedGold + castleBonus;
+
+      const rawMerit = 20 + (missCount === 0 ? 15 : 6) + (conqueredCastle ? 25 : 0);
+      const meritEarned = pet.id === 'matsukaze' ? Math.round(rawMerit * 1.4) : rawMerit;
       this.state.gold += goldEarned;
       this.state.merit += meritEarned;
       this.state.totalStagesWon = (this.state.totalStagesWon || 0) + 1;
+
+      let droppedCard = null;
+      let teaCouponGranted = false;
+      if (conqueredCastle) {
+        if (perks.teaDiscountReady) {
+          this.state.teaDiscountActive = true;
+          teaCouponGranted = true;
+        }
+        const drop = this.grantRandomCard(conqueredCastle.castleName);
+        if (drop && drop.card) droppedCard = drop.card;
+        if (pet.id === 'matsukaze') {
+          const bonusDrop = this.grantRandomCard('matsukaze');
+          if (bonusDrop && bonusDrop.card && !droppedCard) droppedCard = bonusDrop.card;
+        }
+      }
 
       const today = getTodayStr();
       if (this.state.todayDate !== today) {
@@ -1196,8 +1501,11 @@
       return {
         goldEarned,
         goldBonus,
+        extraGold: inStageExtra,
         castleBonus,
         conqueredCastle,
+        droppedCard,
+        teaCouponGranted,
         meritEarned,
         promotedRank: newRank.id !== oldRank.id ? newRank : null
       };

@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v54';
+const CACHE_NAME = 'taikou-english-v55';
 
 const PRECACHE_ASSETS = [
   './',
@@ -19,13 +19,20 @@ const PRECACHE_ASSETS = [
   'assets/environment/sakura_tree.png',
   'assets/environment/torii_gate.png',
   'assets/environment/stone_lantern.png',
+  'assets/environment/castle_gate.png',
+  'assets/environment/stone_wall_block.png',
   'assets/characters/tokichiro.png',
   'assets/characters/goblin.png',
   'assets/characters/ninja.png',
   'assets/characters/general.png',
+  'assets/characters/shiba.png',
   'assets/portraits/tokichiro.jpg',
   'assets/portraits/toshiie.jpg',
   'assets/portraits/hanbei.jpg',
+  'assets/portraits/hidenaga.jpg',
+  'assets/portraits/masamune.jpg',
+  'assets/portraits/shingen.jpg',
+  'assets/portraits/sokyu.jpg',
   'assets/portraits/rikyu.jpg',
   'assets/portraits/nobunaga.jpg',
   'assets/icons/icon-192.png',
