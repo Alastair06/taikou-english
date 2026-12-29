@@ -495,8 +495,16 @@
       dailyMaxStages: 2,
       todayDate: getTodayStr(),
       todayStagesDone: 0,
+      todayFreeDojoCount: 0,
       dailyOverride: false,
-      totalStagesWon: 0
+      totalStagesWon: 0,
+      storyChapter: 1,
+      storyBeat: 0,
+      completedChapters: {},
+      currentCityId: 'kiyosu',
+      unlockedDojos: [],
+      bondDiscounts: {},
+      recentStoryWords: []
     };
   }
 
@@ -536,8 +544,26 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v55';
+    st.version = 'v56';
     const validIds = getValidBookIds();
+
+    st.storyChapter = Math.max(1, Math.min(33, Math.floor(Number(st.storyChapter) || 1)));
+    st.storyBeat = Math.max(0, Math.min(3, Math.floor(Number(st.storyBeat) || 0)));
+    if (!st.completedChapters || typeof st.completedChapters !== 'object') st.completedChapters = {};
+    if (!st.currentCityId || typeof st.currentCityId !== 'string') st.currentCityId = 'kiyosu';
+    if (!Array.isArray(st.unlockedDojos)) st.unlockedDojos = [];
+    if (!st.bondDiscounts || typeof st.bondDiscounts !== 'object') st.bondDiscounts = {};
+    if (!Array.isArray(st.recentStoryWords)) st.recentStoryWords = [];
+    st.todayFreeDojoCount = Math.max(0, Math.floor(Number(st.todayFreeDojoCount) || 0));
+
+    // 老存档兼容：已经赢过的道场项目自动保持解锁
+    if (st.dojoProgress && typeof st.dojoProgress === 'object') {
+      ['speech', 'gun', 'castle', 'ninja', 'bamboo', 'tea'].forEach(sk => {
+        if (Number(st.dojoProgress[sk]?.wins || 0) > 0 && !st.unlockedDojos.includes(sk)) {
+          st.unlockedDojos.push(sk);
+        }
+      });
+    }
 
     if (!st.bookCursorMap || typeof st.bookCursorMap !== 'object') {
       st.bookCursorMap = {};
@@ -672,6 +698,7 @@
     if (st.todayDate !== getTodayStr()) {
       st.todayDate = getTodayStr();
       st.todayStagesDone = 0;
+      st.todayFreeDojoCount = 0;
       st.dailyOverride = false;
     }
     st.streakDays = calcStreak(st.attendanceDays);
@@ -881,8 +908,166 @@
       return idx >= 0 && idx < window.TAIKOU_RANKS.length - 1 ? window.TAIKOU_RANKS[idx + 1] : null;
     },
 
+    getProtagonistStage(chapterNum) {
+      const ch = Math.max(1, Number(chapterNum || this.state.storyChapter || 1));
+      const stages = window.TAIKOU_LIFE_STAGES || [];
+      if (stages.length === 0) return { stageIdx: 0, name: '木下藤吉郎', tierLabel: '草鞋足轻', ultId: '', ultName: '', ultDesc: '' };
+      return stages.find(s => ch >= s.startChapter && ch <= s.endChapter) || stages[stages.length - 1];
+    },
+
+    getCurrentChapter() {
+      const list = window.TAIKOU_CHRONICLE || [];
+      const num = Math.max(1, Number(this.state.storyChapter || 1));
+      if (num > list.length) return null;
+      return list.find(c => c.id === num) || list[0] || null;
+    },
+
+    getCurrentBeat() {
+      const ch = this.getCurrentChapter();
+      if (!ch || !Array.isArray(ch.beats)) return null;
+      const idx = Math.max(0, Math.min(ch.beats.length - 1, Number(this.state.storyBeat || 0)));
+      return ch.beats[idx] || ch.beats[0];
+    },
+
+    isRegionUnlocked(regionId) {
+      const reg = (window.TAIKOU_MAP_REGIONS || []).find(r => r.id === regionId);
+      if (!reg) return true;
+      return Number(this.state.storyChapter || 1) >= reg.unlockChapter;
+    },
+
+    isCityUnlocked(cityId) {
+      const city = (window.TAIKOU_MAP_CITIES || []).find(c => c.id === cityId);
+      if (!city) return false;
+      return this.isRegionUnlocked(city.region);
+    },
+
+    setCurrentCity(cityId) {
+      if (!this.isCityUnlocked(cityId)) return false;
+      this.state.currentCityId = cityId;
+      this.save();
+      return true;
+    },
+
+    isDojoUnlocked(skillId) {
+      if (skillId === 'sword') return true;
+      if (Array.isArray(this.state.unlockedDojos) && this.state.unlockedDojos.includes(skillId)) return true;
+      return Number(this.state.dojoProgress?.[skillId]?.wins || 0) > 0;
+    },
+
+    setStoryWordContext(words, activeDojo = false) {
+      this._storyDojoActive = !!activeDojo;
+      this._storyDojoWords = Array.isArray(words) ? words.slice() : [];
+    },
+
+    isStoryDojoActive() {
+      return !!this._storyDojoActive;
+    },
+
+    getStoryWordPool() {
+      if (!this._storyDojoActive) return null;
+      if (Array.isArray(this._storyDojoWords) && this._storyDojoWords.length >= 6) {
+        return this._storyDojoWords.slice();
+      }
+      if (Array.isArray(this.state.recentStoryWords) && this.state.recentStoryWords.length >= 6) {
+        return this.state.recentStoryWords.slice();
+      }
+      return null;
+    },
+
+    advanceStoryBeat({ learnedWords, unlockedSkill } = {}) {
+      const ch = this.getCurrentChapter();
+      if (!ch) return null;
+      const beatIdx = Math.max(0, Math.min(3, Number(this.state.storyBeat || 0)));
+      const beat = ch.beats[beatIdx];
+      let newlyUnlockedDojo = null;
+      let completedChapter = null;
+      let newLifeStage = null;
+      let newRegion = null;
+      let bondGranted = null;
+      let storyGoldBonus = 0;
+
+      if (beatIdx <= 1 && Array.isArray(learnedWords) && learnedWords.length > 0) {
+        const merged = (this.state.recentStoryWords || []).slice();
+        const seen = new Set(merged.map(w => String(w.en || '').toLowerCase()));
+        learnedWords.forEach(w => {
+          const k = String(w && w.en || '').toLowerCase();
+          if (k && !seen.has(k)) {
+            seen.add(k);
+            merged.push(w);
+          }
+        });
+        this.state.recentStoryWords = merged.slice(-12);
+      }
+
+      if (unlockedSkill && unlockedSkill !== 'sword' && !this.state.unlockedDojos.includes(unlockedSkill)) {
+        this.state.unlockedDojos.push(unlockedSkill);
+        newlyUnlockedDojo = unlockedSkill;
+      }
+
+      if (beatIdx < 3) {
+        this.state.storyBeat = beatIdx + 1;
+      } else {
+        const prevStage = this.getProtagonistStage(ch.id);
+        this.state.completedChapters[ch.id] = getTodayStr();
+        completedChapter = ch;
+        storyGoldBonus = 15;
+        this.state.gold += storyGoldBonus;
+
+        // 结缘名将札 + 招募 7 折
+        if (ch.bondReward) {
+          if (ch.bondReward.cardId) {
+            if (!this.state.collectedCards || typeof this.state.collectedCards !== 'object') {
+              this.state.collectedCards = {};
+            }
+            this.state.collectedCards[ch.bondReward.cardId] = { acquiredAt: getTodayStr(), source: `第${ch.id}幕` };
+          }
+          if (ch.bondReward.generalId) {
+            this.state.bondDiscounts[ch.bondReward.generalId] = 0.7;
+          }
+          bondGranted = ch.bondReward;
+        }
+
+        const nextChNum = Math.min(33, ch.id + 1);
+        this.state.storyChapter = nextChNum;
+        this.state.storyBeat = 0;
+        this.state.recentStoryWords = [];
+
+        const nextStage = this.getProtagonistStage(nextChNum);
+        if (nextStage.stageIdx > prevStage.stageIdx) {
+          newLifeStage = nextStage;
+        }
+        const unlockedReg = (window.TAIKOU_MAP_REGIONS || []).find(r => r.unlockChapter === nextChNum);
+        if (unlockedReg) newRegion = unlockedReg;
+      }
+
+      this.save();
+      return {
+        chapter: ch,
+        beat,
+        beatIdx,
+        newlyUnlockedDojo,
+        completedChapter,
+        storyGoldBonus,
+        newLifeStage,
+        newRegion,
+        bondGranted
+      };
+    },
+
     getActiveGeneral() {
-      return window.TAIKOU_GENERALS.find(g => g.id === this.state.activeGeneralId) || window.TAIKOU_GENERALS[0];
+      const base = window.TAIKOU_GENERALS.find(g => g.id === this.state.activeGeneralId) || window.TAIKOU_GENERALS[0];
+      if (base.id !== 'tokichiro') return base;
+      const stg = this.getProtagonistStage();
+      return {
+        ...base,
+        name: stg.name,
+        tierLabel: stg.tierLabel,
+        ultId: stg.ultId || '',
+        ultName: stg.ultName || '',
+        ultDesc: stg.ultDesc || '无大招，先把基本功练扎实',
+        perkTitle: stg.ultName || '',
+        perkDesc: stg.ultName ? `3连斩蓄满：${stg.ultDesc}` : '草鞋起步，一刀一刀练熟单词'
+      };
     },
 
     isGeneralUnlocked(id) {
@@ -902,7 +1087,7 @@
         gunDiscount: gunTier >= 1,
         critWindow: bambooTier >= 1 ? 3.5 : 3.0,
         blindExtraSec: ninjaTier >= 1 ? 1.5 : 0,
-        speechBonusGold: speechTier >= 1 ? 2 : 0,
+        speechBonusGold: speechTier >= 1 ? 1 : 0,
         teaDiscountReady: teaTier >= 1,
         homeCastleTier,
         homeCastleInfo: window.TAIKOU_HOME_CASTLES[homeCastleTier] || window.TAIKOU_HOME_CASTLES[0]
@@ -925,16 +1110,43 @@
       const raw = Math.max(0, Math.floor(Number(item && item.cost) || 0));
       if (raw <= 0) return { finalCost: 0, baseCost: 0, discounted: false, useTeaCoupon: false, reason: '' };
       const perks = this.getDojoPerks();
+      const bondRate = (kind === 'general' && this.state.bondDiscounts && this.state.bondDiscounts[item.id])
+        ? Number(this.state.bondDiscounts[item.id])
+        : 0;
       const gunNobunaga = kind === 'general' && item.id === 'nobunaga' && perks.gunDiscount;
       const teaCoupon = !!this.state.teaDiscountActive;
-      if (teaCoupon || gunNobunaga) {
-        const factor = (teaCoupon && gunNobunaga) ? 0.65 : 0.8;
-        const reason = (teaCoupon && gunNobunaga) ? '茶券+铁炮折' : (teaCoupon ? '茶室8折' : '铁炮8折');
+
+      let bestFactor = 1.0;
+      let reason = '';
+      let useTeaCoupon = false;
+      if (bondRate > 0 && bondRate < bestFactor) {
+        bestFactor = bondRate;
+        reason = '结缘7折';
+      }
+      if (teaCoupon && 0.8 < bestFactor) {
+        bestFactor = 0.8;
+        reason = '茶室8折';
+        useTeaCoupon = true;
+      } else if (gunNobunaga && 0.8 < bestFactor) {
+        bestFactor = 0.8;
+        reason = '铁炮8折';
+      }
+      if (teaCoupon && bondRate > 0) {
+        bestFactor = 0.65;
+        reason = '结缘+茶券';
+        useTeaCoupon = true;
+      } else if (teaCoupon && gunNobunaga) {
+        bestFactor = 0.65;
+        reason = '茶券+铁炮折';
+        useTeaCoupon = true;
+      }
+
+      if (bestFactor < 1.0) {
         return {
-          finalCost: Math.max(10, Math.round(raw * factor)),
+          finalCost: Math.max(10, Math.round(raw * bestFactor)),
           baseCost: raw,
           discounted: true,
-          useTeaCoupon: teaCoupon,
+          useTeaCoupon,
           reason
         };
       }
@@ -1072,7 +1284,7 @@
       this.state.srsMap[key] = cur;
       this.state.bountyClearedMap[key] = getTodayStr();
       this.save();
-      return 6;
+      return 3;
     },
 
     getCollectedCardCount() {
@@ -1161,11 +1373,10 @@
       if (isNewRecord) this.state.blitzBestKills = k;
       if (mc > (this.state.blitzBestCombo || 0)) this.state.blitzBestCombo = mc;
 
-      const gen = this.getActiveGeneral();
-      const baseGold = 5 + Math.min(20, Math.round(k * 1.2)) + Math.round(this.getEquipFlatGoldBonus() * 0.5);
-      const goldBonus = gen.goldBonusRate ? Math.round(baseGold * gen.goldBonusRate) : 0;
-      const goldEarned = baseGold + goldBonus;
-      const meritEarned = 10 + Math.min(25, k * 2);
+      const baseGold = 2 + Math.min(6, Math.floor(k / 2));
+      const goldBonus = 0;
+      const goldEarned = baseGold;
+      const meritEarned = 8 + Math.min(18, k);
       this.state.gold += goldEarned;
       this.state.merit += meritEarned;
 
@@ -1232,7 +1443,7 @@
       return '7项小游戏';
     },
 
-    completeDojo({ skillId, score, metricVal, lowerIsBetter }) {
+    completeDojo({ skillId, score, metricVal, lowerIsBetter, isStoryBeat }) {
       const oldRank = this.getCurrentRank();
       const oldTier = this.getDojoTier(skillId);
       if (!this.state.dojoProgress) this.state.dojoProgress = makeEmptyDojoProgress();
@@ -1247,19 +1458,34 @@
         if (mVal > entry.best) entry.best = mVal;
       }
 
-      const gen = this.getActiveGeneral();
-      const tierBonusTable = [0, 12, 20, 35, 50];
-      const baseGold = 8 + Math.min(10, Math.round((Number(score) || 0) / 60));
-      const goldBonus = gen.goldBonusRate ? Math.round(baseGold * gen.goldBonusRate) : 0;
+      const today = getTodayStr();
+      if (this.state.todayDate !== today) {
+        this.state.todayDate = today;
+        this.state.todayStagesDone = 0;
+        this.state.todayFreeDojoCount = 0;
+        this.state.dailyOverride = false;
+      }
+
+      const tierBonusTable = [0, 5, 8, 12, 18];
+      let baseGold = 0;
+      let freeCapReached = false;
+      if (isStoryBeat) {
+        baseGold = 6 + Math.min(3, Math.round((Number(score) || 0) / 200));
+      } else if ((this.state.todayFreeDojoCount || 0) < 3) {
+        baseGold = 3 + Math.min(2, Math.round((Number(score) || 0) / 260));
+        this.state.todayFreeDojoCount = (this.state.todayFreeDojoCount || 0) + 1;
+      } else {
+        freeCapReached = true;
+      }
+
       const newTier = this.getDojoTier(skillId);
       const tierUp = newTier.tierIdx > oldTier.tierIdx;
       const tierBonus = tierUp ? (tierBonusTable[newTier.tierIdx] || 0) : 0;
-      const goldEarned = baseGold + goldBonus + tierBonus;
-      const meritEarned = 12 + Math.min(14, Math.round((Number(score) || 0) / 60));
+      const goldEarned = baseGold + tierBonus;
+      const meritEarned = 10 + Math.min(12, Math.round((Number(score) || 0) / 80));
       this.state.gold += goldEarned;
       this.state.merit += meritEarned;
 
-      const today = getTodayStr();
       if (!this.state.attendanceDays.includes(today)) {
         this.state.attendanceDays.push(today);
       }
@@ -1267,8 +1493,9 @@
       const newRank = this.getCurrentRank();
       return {
         goldEarned,
-        goldBonus: goldBonus + tierBonus,
+        goldBonus: tierBonus,
         tierBonus,
+        freeCapReached,
         meritEarned,
         promotedRank: newRank.id !== oldRank.id ? newRank : null,
         oldTier,
@@ -1438,7 +1665,7 @@
                 conqueredAt: getTodayStr()
               };
               conqueredCastle = { key: cKey, castleName: cName, unitIndex: activeUnit };
-              castleBonus = 45;
+              castleBonus = 15;
             }
           }
           const nextLocal = (curLocal + words.length) % r.count;
@@ -1455,11 +1682,11 @@
       const pet = this.getActivePet();
       const perks = this.getDojoPerks();
       const missCount = Array.isArray(missedWords) ? missedWords.length : 0;
-      const gradeBonus = missCount === 0 ? 8 : (missCount <= 2 ? 4 : 1);
-      const comboBonus = Math.min(6, Number(maxCombo) || 0);
-      const inStageExtra = Math.max(0, Math.floor(Number(extraGold) || 0));
-      const baseGold = 16 + gradeBonus + comboBonus + perks.speechBonusGold + inStageExtra;
-      const mult = Number(blade.goldMultiplier || 1);
+      const gradeBonus = missCount === 0 ? 3 : (missCount <= 2 ? 1 : 0);
+      const comboBonus = Math.min(2, Math.floor((Number(maxCombo) || 0) / 3));
+      const inStageExtra = Math.min(6, Math.max(0, Math.floor(Number(extraGold) || 0)));
+      const baseGold = 5 + gradeBonus + comboBonus + perks.speechBonusGold + inStageExtra;
+      const mult = Number(blade.goldMultiplier || 1) * (this.getActiveGeneral().ultId === 'tenka_decree' ? 1.25 : 1);
       const multipliedGold = Math.round(baseGold * mult);
       const goldBonus = Math.max(0, multipliedGold - baseGold) + perks.speechBonusGold;
       const goldEarned = multipliedGold + castleBonus;

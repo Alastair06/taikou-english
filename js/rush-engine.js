@@ -136,6 +136,9 @@
     catBagAnim: null,
     stageExtraGold: 0,
     critFlash: 0,
+    chugokuRushLeft: 0,
+    storyContext: null,
+    storyDojoMeta: null,
     blitzTimeLeft: 30.0,
     blitzKills: 0,
     buildTargetChunks: [],
@@ -434,15 +437,32 @@
     }
 
     const learnBtn = document.getElementById('btn-home-learn');
+    const learnTxt = document.getElementById('btn-home-learn-text');
     if (learnBtn) {
-      const isSiegeReady = up.isSiegeNext && !up.isConquered;
-      learnBtn.classList.toggle('is-siege', isSiegeReady);
-      learnBtn.textContent = isSiegeReady ? `攻城决战 · ${up.castleName}` : '出征学新词';
+      const ch = typeof store.getCurrentChapter === 'function' ? store.getCurrentChapter() : null;
+      const beat = typeof store.getCurrentBeat === 'function' ? store.getCurrentBeat() : null;
+      const label = ch && beat
+        ? (beat.kind === 'siege' ? `第${ch.id}幕·攻城` : `第${ch.id}幕·出发`)
+        : '自由巡礼';
+      if (learnTxt) learnTxt.textContent = label;
+      else learnBtn.textContent = label;
     }
 
     const dueEl = document.getElementById('home-due-badge');
     if (dueEl) {
-      dueEl.textContent = dueCount > 0 ? `${dueCount} 词到期` : '暂无到期';
+      dueEl.textContent = dueCount > 0 ? `${dueCount}` : '';
+      dueEl.classList.toggle('hidden', dueCount <= 0);
+    }
+
+    const chronBadge = document.getElementById('home-chronicle-badge');
+    if (chronBadge) {
+      const doneCnt = Object.keys(store.state.completedChapters || {}).length;
+      chronBadge.textContent = `${doneCnt}/32`;
+    }
+
+    const tierNameEl = document.getElementById('home-castle-tier-name');
+    if (tierNameEl && typeof store.getDojoPerks === 'function') {
+      tierNameEl.textContent = store.getDojoPerks().homeCastleInfo.name;
     }
 
     const dojoEl = document.getElementById('home-dojo-badge');
@@ -471,28 +491,12 @@
     const armoryDot = document.getElementById('home-armory-dot');
     if (armoryDot && typeof store.hasAffordableArmoryItem === 'function') {
       const hasCoupon = !!store.state.teaDiscountActive;
-      armoryDot.textContent = hasCoupon ? '茶券8折' : '可买新装';
-      armoryDot.classList.toggle('hidden', !hasCoupon && !store.hasAffordableArmoryItem());
+      const hasBond = Object.keys(store.state.bondDiscounts || {}).some(gid => !store.isGeneralUnlocked(gid));
+      armoryDot.textContent = hasBond ? '7折' : (hasCoupon ? '8折' : '可买');
+      armoryDot.classList.toggle('hidden', !hasBond && !hasCoupon && !store.hasAffordableArmoryItem());
     }
 
-    // v55 居城天守阁成长条
-    const castleStrip = document.getElementById('home-castle-strip');
-    if (castleStrip && typeof store.getDojoPerks === 'function') {
-      const perks = store.getDojoPerks();
-      const info = perks.homeCastleInfo;
-      castleStrip.style.background = info.bg;
-      castleStrip.style.borderColor = info.border;
-      const iconEl = document.getElementById('home-castle-icon');
-      if (iconEl) iconEl.textContent = info.icon;
-      const nameEl = document.getElementById('home-castle-name');
-      if (nameEl) nameEl.textContent = `我的居城 · ${info.name}`;
-      const hintEl = document.getElementById('home-castle-hint');
-      if (hintEl) hintEl.textContent = info.hint;
-      const dotsEl = document.getElementById('home-castle-dots');
-      if (dotsEl) {
-        dotsEl.innerHTML = [0, 1, 2, 3].map(i => `<span class="castle-dot${i <= perks.homeCastleTier ? ' is-on' : ''}"></span>`).join('');
-      }
-    }
+    window.taikouMap?.renderMap?.();
   }
 
   function showBattleScreen() {
@@ -554,6 +558,8 @@
     state.catBagAnim = null;
     state.stageExtraGold = 0;
     state.critFlash = 0;
+    state.chugokuRushLeft = 0;
+    state.storyContext = null;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -683,6 +689,8 @@
     state.catBagAnim = null;
     state.stageExtraGold = 0;
     state.critFlash = 0;
+    state.chugokuRushLeft = 0;
+    state.storyContext = null;
     state.combo = 0;
     state.maxCombo = 0;
     state.score = 0;
@@ -1312,8 +1320,30 @@
     } else if (gen.ultId === 'tenka_musket') {
       state.tenkaShotsLeft = 3;
       spawnBurst(hx + 40, hy, '#F59E0B', 24);
-      state.callouts.push({ text: '三段铁炮 · 3题双倍钱！', x: viewW * 0.48, y: hy - 38, life: 1.15, maxLife: 1.15, color: '#D97706', size: 28 });
+      state.callouts.push({ text: '三段铁炮 · 3题加成！', x: viewW * 0.48, y: hy - 38, life: 1.15, maxLife: 1.15, color: '#D97706', size: 28 });
       renderCommandDock();
+    } else if (gen.ultId === 'sunomata_wall') {
+      state.hanbeiWard += 1;
+      for (let i = 0; i < state.options.length; i++) {
+        const o = state.options[i];
+        if (o && !o.isCorrect && !o.eliminated) {
+          o.eliminated = true;
+          break;
+        }
+      }
+      renderCommandDock();
+      spawnBurst(hx + 30, hy, '#B45309', 20);
+      state.callouts.push({ text: '墨俣筑壁 · 挡错+去1项！', x: viewW * 0.46, y: hy - 38, life: 1.15, maxLife: 1.15, color: '#B45309', size: 25 });
+    } else if (gen.ultId === 'chugoku_rush') {
+      state.chugokuRushLeft = 3;
+      spawnBurst(hx + 50, hy, '#DC2626', 22);
+      state.callouts.push({ text: '中国大返还 · 3题快斩！', x: viewW * 0.48, y: hy - 38, life: 1.15, maxLife: 1.15, color: '#DC2626', size: 26 });
+    } else if (gen.ultId === 'tenka_decree') {
+      state.freezeLeft = 4.0;
+      if (state.currentItem && state.currentItem.isBlindListen) state.revealWord = true;
+      renderCommandDock();
+      spawnBurst(viewW * 0.5, hy, '#FACC15', 26);
+      state.callouts.push({ text: '天下人号令 · 定身4秒！', x: viewW * 0.5, y: hy - 38, life: 1.2, maxLife: 1.2, color: '#D97706', size: 27 });
     }
 
     updateBattleHud();
@@ -1400,14 +1430,19 @@
           state.hp += 1;
           state.callouts.push({ text: '长船回血 +1', x: viewW * 0.22, y: viewH * 0.42, life: 0.95, maxLife: 0.95, color: '#1F7A5A', size: 21 });
         } else {
-          state.stageExtraGold += blade.spellHealOrGold;
-          state.callouts.push({ text: `长船赏金 +${blade.spellHealOrGold}贯`, x: viewW * 0.22, y: viewH * 0.42, life: 0.95, maxLife: 0.95, color: '#D97706', size: 21 });
+          state.stageExtraGold += Math.min(2, blade.spellHealOrGold);
+          state.callouts.push({ text: '长船赏金 +2贯', x: viewW * 0.22, y: viewH * 0.42, life: 0.95, maxLife: 0.95, color: '#D97706', size: 21 });
         }
       }
     }
 
-    // 3 秒会心一闪（剑术道场初传放宽至 3.5 秒）
-    const isCrit = state.phase !== 'blitz' && state.elapsed <= (perks.critWindow || 3.0);
+    // 3 秒会心一闪（剑术初传 3.5 秒，中国大返还额外 +2 秒）
+    const extraCrit = state.chugokuRushLeft > 0 ? 2.0 : 0;
+    if (state.chugokuRushLeft > 0) {
+      state.stageExtraGold += 2;
+      state.chugokuRushLeft -= 1;
+    }
+    const isCrit = state.phase !== 'blitz' && state.elapsed <= ((perks.critWindow || 3.0) + extraCrit);
     if (isCrit) {
       state.critFlash = 1.0;
       if (gen.ultId) state.ultCharge = Math.min(state.ultMax, state.ultCharge + 2);
@@ -1418,15 +1453,15 @@
       state.ultCharge = Math.min(state.ultMax, state.ultCharge + 1);
     }
 
-    // 赤备骑兵奖励
+    // 赤备骑兵奖励（精收版 +2 贯）
     if (eType === 'red_cavalry' && state.phase === 'running') {
-      state.stageExtraGold += 5;
-      state.callouts.push({ text: '斩赤备 +5贯！', x: viewW * 0.56, y: viewH * 0.34, life: 1.15, maxLife: 1.15, color: '#DC2626', size: 26 });
+      state.stageExtraGold += 2;
+      state.callouts.push({ text: '斩赤备 +2贯！', x: viewW * 0.56, y: viewH * 0.34, life: 1.15, maxLife: 1.15, color: '#DC2626', size: 26 });
     }
 
-    // 信长三段铁炮增益
+    // 信长三段铁炮增益（精收版 +2 贯）
     if (state.tenkaShotsLeft > 0) {
-      state.stageExtraGold += 4;
+      state.stageExtraGold += 2;
       state.tenkaShotsLeft -= 1;
     }
 
@@ -1448,7 +1483,7 @@
 
     // 尾张三花猫：第 2、5 题路边扑钱袋（2~5 贯）
     if (pet.id === 'cat' && state.phase === 'running' && state.catBagsLooted < 2 && (state.clearedCount === 1 || state.clearedCount === 4)) {
-      const bagGold = state.catBagsLooted === 0 ? 2 : 3;
+      const bagGold = state.catBagsLooted === 0 ? 1 : 2;
       state.catBagsLooted += 1;
       state.stageExtraGold += bagGold;
       state.catBagAnim = { x: viewW * 0.28, y: viewH * 0.72, life: 1.0, gold: bagGold };
@@ -1871,6 +1906,10 @@
       maxCombo: state.maxCombo,
       score: state.score
     });
+    const isStoryBlitz = !!(state.storyDojoMeta && state.storyDojoMeta.isMainStory);
+    if (isStoryBlitz) {
+      window.rushStore.advanceStoryBeat({ unlockedSkill: 'sword' });
+    }
     const best = window.rushStore.state.blitzBestKills || 0;
     document.getElementById('summary-title').textContent = reward.isNewRecord
       ? `破纪录！30秒连斩 ${state.blitzKills} 敌`
@@ -1930,12 +1969,21 @@
       window.rushStore.save();
     }
 
+    const storyRes = (isWin && state.storyContext && state.storyContext.isMainStory)
+      ? window.rushStore.advanceStoryBeat({ learnedWords: state.waveWords })
+      : null;
+
+    const totalGoldShown = reward.goldEarned + (storyRes?.storyGoldBonus || 0);
     const grade = !isWin ? '丙' : (state.missedItems.length === 0 ? '甲' : (state.missedItems.length <= 2 ? '乙' : '丙'));
-    document.getElementById('summary-title').textContent = isWin ? `战役大捷 · 评级「${grade}」` : '暂避锋芒 · 休整再战';
-    document.getElementById('summary-sub').textContent = isWin ? '本关单词与守将问答全部通过' : '点击下方错题听清发音后再战';
-    document.getElementById('stat-gold').textContent = (reward.goldBonus > 0 || reward.castleBonus > 0 || reward.extraGold > 0)
-      ? `+${reward.goldEarned} 贯（含赏）`
-      : `+${reward.goldEarned} 贯`;
+    document.getElementById('summary-title').textContent = isWin
+      ? (storyRes?.completedChapter ? `第${storyRes.completedChapter.id}幕通关 · 「${grade}」` : `战役大捷 · 评级「${grade}」`)
+      : '暂避锋芒 · 休整再战';
+    document.getElementById('summary-sub').textContent = isWin
+      ? (storyRes?.completedChapter?.beats?.[3]?.endLine || '本关单词与守将问答全部通过')
+      : '点击下方错题听清发音后再战';
+    document.getElementById('stat-gold').textContent = (reward.goldBonus > 0 || reward.castleBonus > 0 || reward.extraGold > 0 || (storyRes?.storyGoldBonus || 0) > 0)
+      ? `+${totalGoldShown} 贯（含赏）`
+      : `+${totalGoldShown} 贯`;
     document.getElementById('stat-merit').textContent = `+${reward.meritEarned}`;
     document.getElementById('stat-combo').textContent = `x${state.maxCombo}`;
     const comboLbl = document.getElementById('stat-combo-lbl');
@@ -1943,10 +1991,17 @@
 
     const castleBanner = document.getElementById('summary-castle-banner');
     if (castleBanner) {
+      const parts = [];
+      if (storyRes?.completedChapter) parts.push(`绘卷盖印：第${storyRes.completedChapter.id}幕 ${storyRes.completedChapter.title} (+15贯)`);
+      if (storyRes?.newLifeStage) parts.push(`加冕「${storyRes.newLifeStage.name}」`);
+      if (storyRes?.newRegion) parts.push(`揭雾新地域：${storyRes.newRegion.name}`);
+      if (storyRes?.bondGranted) parts.push(storyRes.bondGranted.label);
       if (reward.conqueredCastle) {
-        const parts = [`攻克${reward.conqueredCastle.castleName}！+45贯`];
+        parts.push(`攻克${reward.conqueredCastle.castleName} +${reward.castleBonus}贯`);
         if (reward.droppedCard) parts.push(`掉名将札「${reward.droppedCard.name}」`);
         if (reward.teaCouponGranted) parts.push('获茶室8折券');
+      }
+      if (parts.length > 0) {
         castleBanner.textContent = parts.join(' · ');
         castleBanner.classList.remove('hidden');
       } else {
@@ -1963,7 +2018,7 @@
     }
 
     const nextBtn = document.getElementById('btn-summary-next');
-    if (nextBtn) nextBtn.textContent = '下一关';
+    if (nextBtn) nextBtn.textContent = (state.storyContext && state.storyContext.isMainStory) ? '继续下一折' : '下一关';
 
     renderSummaryMissed();
     openModal('modal-summary');
@@ -3351,12 +3406,22 @@
   }
 
   function showDojoSummary({ skillId, skillLabel, title, sub, metricLabel, metricVal, reward }) {
-    state.mode = `dojo:${skillId}`;
+    const isStory = !!(state.storyDojoMeta && state.storyDojoMeta.isMainStory);
+    const storyRes = isStory
+      ? window.rushStore.advanceStoryBeat({ unlockedSkill: state.storyDojoMeta.skillId || skillId })
+      : null;
+    if (isStory) {
+      window.rushStore.setStoryWordContext([], false);
+    }
+
+    state.mode = isStory ? 'story:dojo' : `dojo:${skillId}`;
     state.phase = 'summary';
     playSfx('victory');
 
     document.getElementById('summary-title').textContent = title;
-    document.getElementById('summary-sub').textContent = sub;
+    document.getElementById('summary-sub').textContent = reward.freeCapReached
+      ? `${sub} · 今日自由赏金已领完（仍可升段位）`
+      : sub;
     document.getElementById('stat-gold').textContent = reward.goldBonus > 0
       ? `+${reward.goldEarned} 贯（含加成）`
       : `+${reward.goldEarned} 贯`;
@@ -3367,8 +3432,11 @@
 
     const castleBanner = document.getElementById('summary-castle-banner');
     if (castleBanner) {
-      if (reward.tierUp) {
-        castleBanner.textContent = `${skillLabel}晋升：${reward.newTier.tierName}！`;
+      const parts = [];
+      if (storyRes?.newlyUnlockedDojo) parts.push(`解锁「${skillLabel}」自由修业！`);
+      if (reward.tierUp) parts.push(`${skillLabel}晋升：${reward.newTier.tierName}！`);
+      if (parts.length > 0) {
+        castleBanner.textContent = parts.join(' · ');
         castleBanner.classList.remove('hidden');
       } else {
         castleBanner.classList.add('hidden');
@@ -3387,7 +3455,7 @@
     if (secEl) secEl.classList.add('hidden');
 
     const nextBtn = document.getElementById('btn-summary-next');
-    if (nextBtn) nextBtn.textContent = '再来一局';
+    if (nextBtn) nextBtn.textContent = isStory ? '继续下一折' : '再来一局';
 
     window.dojoApp?.exitDojo?.(false);
     openModal('modal-summary');
@@ -3449,6 +3517,7 @@
     triggerUltimate,
     openGeneralsModal,
     openParentModal,
+    openModal,
     closeModal,
     applyParentCursor,
     toggleDailyLimit,
@@ -3457,9 +3526,76 @@
     clearParentReward,
     exportSaveVault,
     importSaveVault,
+    setStoryDojoMeta(meta) {
+      state.storyDojoMeta = meta ? { ...meta, isMainStory: true } : null;
+    },
+    startStoryRushBeat(chapterId, beatIdx, cityId) {
+      playSfx('drum');
+      if (!prepareStage('learn')) return;
+      const city = window.taikouMap?.getCityById?.(cityId);
+      if (city && city.themeIdx) state.unitThemeIndex = city.themeIdx;
+      state.storyContext = { chapterId, beatIdx, cityId, isMainStory: true };
+      state.storyDojoMeta = null;
+      openWarmup();
+    },
+    startStorySiegeBeat(chapterId, beatIdx, cityId) {
+      playSfx('drum');
+      if (!prepareStage('learn')) return;
+      const city = window.taikouMap?.getCityById?.(cityId);
+      if (city) {
+        state.unitThemeIndex = city.themeIdx || 1;
+        state.castleName = city.name;
+        state.castleLord = window.rushStore.getCastleLord(city.name, city.themeIdx || 1);
+      }
+      state.isSiegeStage = true;
+      state.storyContext = { chapterId, beatIdx, cityId, isMainStory: true };
+      state.storyDojoMeta = null;
+      state.queue = state.queue.slice(0, 3);
+      state.waveWords = state.queue.map(q => q.data);
+      enterGatePhase();
+      showBattleScreen();
+    },
+    startStoryBlitzBeat(chapterId, beatIdx, cityId) {
+      state.storyDojoMeta = { chapterId, beatIdx, cityId, skillId: 'sword', isMainStory: true };
+      startBlitz();
+    },
+    startCityFreeRush(cityId) {
+      playSfx('drum');
+      if (!prepareStage('learn')) return;
+      const city = window.taikouMap?.getCityById?.(cityId);
+      if (city && city.themeIdx) state.unitThemeIndex = city.themeIdx;
+      state.storyContext = null;
+      openWarmup();
+    },
+    startRoadBountyEncounter() {
+      const bounties = window.rushStore.getBountyWords(3);
+      if (!bounties || bounties.length === 0) {
+        showToast('眼下古道平安，暂无悬赏逃犯');
+        return;
+      }
+      playSfx('drum');
+      if (!prepareStage('review')) return;
+      state.queue = bounties.map(w => ({
+        data: w,
+        enemyType: 'bounty',
+        sprite: 'ninja',
+        isRetry: false,
+        isBlindListen: false,
+        questionMode: 'word'
+      }));
+      state.waveWords = bounties.slice();
+      state.storyContext = null;
+      beginCombatWave();
+    },
     nextStageFromSummary() {
       closeModal('modal-summary');
-      if (String(state.mode).startsWith('dojo:')) {
+      const wasStory = state.mode === 'story:dojo' || (state.storyContext && state.storyContext.isMainStory);
+      state.storyContext = null;
+      state.storyDojoMeta = null;
+      if (wasStory) {
+        renderHome();
+        setTimeout(() => window.taikouMap?.goToMainStory?.(), 160);
+      } else if (String(state.mode).startsWith('dojo:')) {
         const skillId = String(state.mode).slice(5);
         window.dojoApp?.replaySkill?.(skillId);
       } else if (state.mode === 'blitz') {

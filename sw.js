@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v55';
+const CACHE_NAME = 'taikou-english-v56';
 
 const PRECACHE_ASSETS = [
   './',
@@ -14,6 +14,7 @@ const PRECACHE_ASSETS = [
   'manifest.json',
   'css/v44-rush.css',
   'assets/ui/sengoku_crest_3d.webp',
+  'assets/ui/antique_japan_map.jpg',
   'assets/environment/scenic_adventure_bg.jpg',
   'assets/environment/tenshu_castle.png',
   'assets/environment/sakura_tree.png',
@@ -42,8 +43,10 @@ const PRECACHE_ASSETS = [
   'js/speech.js',
   'js/curriculum-extra.js',
   'js/curriculum-data.js',
+  'js/taikou-chronicle.js',
   'js/rush-store.js',
   'js/rush-engine.js',
+  'js/taikou-map.js',
   'js/dojo-games.js',
   'js/dojo-extra.js'
 ];

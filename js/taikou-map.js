@@ -1,0 +1,415 @@
+/**
+ * 太阁英语立志传 v56 · 战国自由大地图引擎
+ * 支持 18 城自由行军、5 大地域揭雾、古道悬赏奇遇、城市人物拜访、1~2 句名将军令与 32 幕绘卷。
+ */
+
+(function() {
+  const DOJO_LABELS = {
+    gun: { name: '铁炮打靶', icon: '🔫' },
+    castle: { name: '墨俣筑城', icon: '🏯' },
+    ninja: { name: '忍术翻牌', icon: '🥷' },
+    speech: { name: '辩才跟读', icon: '🗣️' },
+    bamboo: { name: '剑术斩竹', icon: '🎋' },
+    tea: { name: '茶道奉茶', icon: '🍵' },
+    sword: { name: '30秒极速斩', icon: '⚡' }
+  };
+
+  let travelTimer = null;
+
+  function getCityById(cityId) {
+    const list = window.TAIKOU_MAP_CITIES || [];
+    return list.find(c => c.id === cityId) || list[0];
+  }
+
+  function centerBoardOnCity(city) {
+    const stage = document.getElementById('world-map-stage');
+    const board = document.getElementById('world-map-board');
+    if (!stage || !board || !city) return;
+    if (board.scrollWidth <= stage.clientWidth + 4) return;
+    const targetX = (city.x / 100) * board.clientWidth - stage.clientWidth / 2;
+    const targetY = (city.y / 100) * board.clientHeight - stage.clientHeight / 2;
+    stage.scrollTo({
+      left: Math.max(0, targetX),
+      top: Math.max(0, targetY),
+      behavior: 'smooth'
+    });
+  }
+
+  function renderStoryHud() {
+    const store = window.rushStore;
+    const ch = store.getCurrentChapter();
+    const hud = document.getElementById('map-story-hud');
+    if (!hud) return;
+    if (!ch) {
+      hud.innerHTML = `
+        <div class="story-hud-title">🏆 32 幕已圆满通关 · 自由巡礼</div>
+        <div class="story-hud-sub">可随时切换三~六年级词库畅游全境</div>
+      `;
+      return;
+    }
+    const beatIdx = Number(store.state.storyBeat || 0);
+    const city = getCityById(ch.cityId);
+    const dots = ch.beats.map((b, i) => {
+      const cls = i < beatIdx ? ' is-done' : (i === beatIdx ? ' is-cur' : '');
+      return `<span class="story-route-dot${cls}" title="${b.title}">${b.icon}</span>`;
+    }).join('<span class="story-route-arrow">›</span>');
+    hud.innerHTML = `
+      <div class="story-hud-top">
+        <span class="story-hud-badge num">第 ${ch.id}/32 幕</span>
+        <span class="story-hud-name">${ch.title}</span>
+        <span class="story-hud-city">📍 ${city ? city.name : ''}</span>
+      </div>
+      <div class="story-hud-route">${dots}</div>
+    `;
+  }
+
+  function renderMap() {
+    const store = window.rushStore;
+    const board = document.getElementById('world-map-board');
+    if (!board) return;
+
+    renderStoryHud();
+
+    const citiesLayer = document.getElementById('map-cities-layer');
+    const fogLayer = document.getElementById('map-fog-layer');
+    const encounterLayer = document.getElementById('map-encounter-layer');
+    const heroPin = document.getElementById('map-hero-pin');
+
+    const ch = store.getCurrentChapter();
+    const storyCityId = ch ? ch.cityId : '';
+    const curCityId = store.isCityUnlocked(store.state.currentCityId)
+      ? store.state.currentCityId
+      : (storyCityId || 'kiyosu');
+    const curCity = getCityById(curCityId);
+
+    // 1. 地域云雾标牌（点击可提示解锁幕数）
+    if (fogLayer) {
+      fogLayer.innerHTML = (window.TAIKOU_MAP_REGIONS || []).filter(r => !store.isRegionUnlocked(r.id)).map(r => `
+        <button type="button" class="map-region-fog" style="left:${r.fogX}%;top:${r.fogY}%;" onclick="window.rushApp.showToast('${r.name}将于第 ${r.unlockChapter} 幕揭开云雾')">
+          <span class="fog-cloud">☁️</span>
+          <span class="fog-label">${r.name} · 第${r.unlockChapter}幕</span>
+        </button>
+      `).join('');
+    }
+
+    // 2. 城市标记点（仅显示已揭雾区域的城池，保持地图疏朗大气）
+    if (citiesLayer) {
+      citiesLayer.innerHTML = (window.TAIKOU_MAP_CITIES || []).filter(c => store.isCityUnlocked(c.id)).map(c => {
+        const isStory = c.id === storyCityId;
+        const isCurrent = c.id === curCityId;
+        const cls = [
+          'map-city-pin',
+          'is-open',
+          isStory ? 'is-story' : '',
+          isCurrent ? 'is-current' : '',
+          c.isHomeCastle ? 'is-home-castle' : ''
+        ].filter(Boolean).join(' ');
+        const tag = isStory
+          ? `<span class="city-story-flame">🔥第${ch.id}幕</span>`
+          : (c.isHomeCastle ? '<span class="city-home-tag">居城</span>' : '');
+        const icon = c.hasMarket ? '🏮' : (c.isHomeCastle ? '🏯' : '⛩️');
+        return `
+          <button type="button" class="${cls}" style="left:${c.x}%;top:${c.y}%;" data-city="${c.id}" onclick="window.taikouMap.travelToCity('${c.id}', true)">
+            ${tag}
+            <span class="city-pin-dot">${icon}</span>
+            <span class="city-pin-name">${c.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 3. 古道随机悬赏逃犯（放在南侧开阔航路上方，不遮挡城名）
+    if (encounterLayer) {
+      const bounties = typeof store.getBountyWords === 'function' ? store.getBountyWords(1) : [];
+      if (bounties.length > 0) {
+        const bw = bounties[0];
+        encounterLayer.innerHTML = `
+          <button type="button" class="map-encounter-pin" style="left:50%;top:74%;" onclick="window.rushApp.startRoadBountyEncounter()">
+            <span class="encounter-icon">🚨</span>
+            <span class="encounter-label">通缉·${bw.en}</span>
+          </button>
+        `;
+      } else {
+        encounterLayer.innerHTML = '';
+      }
+    }
+
+    // 4. 英雄移动棋子（装备名马自动切换成骑马态）
+    if (heroPin && curCity) {
+      const pet = store.getActivePet();
+      const mounted = pet.id === 'tsukige' || pet.id === 'matsukaze';
+      heroPin.style.left = `${curCity.x}%`;
+      heroPin.style.top = `${curCity.y}%`;
+      const img = document.getElementById('map-hero-pin-img');
+      const gen = store.getActiveGeneral();
+      if (img) img.src = gen.portrait;
+      const mountEl = document.getElementById('map-hero-pin-mount');
+      if (mountEl) mountEl.textContent = mounted ? '🐎' : '';
+      setTimeout(() => centerBoardOnCity(curCity), 80);
+    }
+  }
+
+  function travelToCity(cityId, openAfter = true, openDispatch = false) {
+    const store = window.rushStore;
+    const city = getCityById(cityId);
+    if (!city) return;
+    if (!store.isCityUnlocked(cityId)) {
+      const reg = (window.TAIKOU_MAP_REGIONS || []).find(r => r.id === city.region);
+      window.rushApp?.showToast?.(`${reg ? reg.name : city.name}将在第 ${reg ? reg.unlockChapter : '?'} 幕揭雾`);
+      return;
+    }
+
+    if (travelTimer) {
+      clearTimeout(travelTimer);
+      travelTimer = null;
+    }
+
+    const sameCity = store.state.currentCityId === cityId;
+    store.setCurrentCity(cityId);
+    const heroPin = document.getElementById('map-hero-pin');
+    if (heroPin) {
+      heroPin.classList.add('is-walking');
+      heroPin.style.left = `${city.x}%`;
+      heroPin.style.top = `${city.y}%`;
+    }
+    centerBoardOnCity(city);
+
+    const delay = sameCity ? 40 : 420;
+    if (!sameCity) window.rushApp?.playSfx?.('drum');
+    travelTimer = setTimeout(() => {
+      heroPin?.classList.remove('is-walking');
+      renderMap();
+      if (openDispatch) openStoryDispatch();
+      else if (openAfter) openCityModal(cityId);
+    }, delay);
+  }
+
+  function goToMainStory() {
+    const store = window.rushStore;
+    const ch = store.getCurrentChapter();
+    if (!ch) {
+      openChronicleModal();
+      return;
+    }
+    travelToCity(ch.cityId, false, true);
+  }
+
+  function openCityModal(cityId) {
+    const store = window.rushStore;
+    const city = getCityById(cityId || store.state.currentCityId);
+    if (!city) return;
+    const ch = store.getCurrentChapter();
+    const beat = store.getCurrentBeat();
+    const isStoryHere = !!(ch && ch.cityId === city.id);
+
+    const avEl = document.getElementById('city-host-avatar');
+    if (avEl) avEl.src = city.hostPortrait;
+    const nameEl = document.getElementById('city-modal-name');
+    if (nameEl) nameEl.textContent = city.name;
+    const subEl = document.getElementById('city-modal-scene');
+    if (subEl) subEl.textContent = `${city.sceneLabel} · ${city.hostTitle} ${city.hostName}`;
+    const greetEl = document.getElementById('city-host-greeting');
+    if (greetEl) greetEl.textContent = `「${city.greeting}」`;
+
+    const actions = document.getElementById('city-modal-actions');
+    if (!actions) return;
+    const parts = [];
+
+    if (isStoryHere && beat) {
+      parts.push(`
+        <button type="button" class="btn-solid city-action-btn is-story" onclick="window.rushApp.closeModal('modal-city');window.taikouMap.openStoryDispatch()">
+          🔥 主线第${ch.id}幕 · ${beat.title}
+        </button>
+      `);
+    }
+
+    parts.push(`
+      <button type="button" class="btn-outline city-action-btn" onclick="window.rushApp.closeModal('modal-city');window.rushApp.startCityFreeRush('${city.id}')">
+        ⚔️ 在此练新词（${city.sceneLabel}）
+      </button>
+    `);
+
+    const dojoInfo = DOJO_LABELS[city.dojoSkill] || { name: '道场修业', icon: '🎮' };
+    const dojoOpen = store.isDojoUnlocked(city.dojoSkill);
+    const tier = store.getDojoTier(city.dojoSkill);
+    const freeLeft = Math.max(0, 3 - (store.state.todayFreeDojoCount || 0));
+    parts.push(`
+      <button type="button" class="btn-outline city-action-btn${dojoOpen ? '' : ' is-locked'}" onclick="window.taikouMap.launchCityDojo('${city.id}', '${city.dojoSkill}')">
+        ${dojoOpen ? `${dojoInfo.icon} ${dojoInfo.name}（${tier.tierName} · 赏金${freeLeft}/3）` : `🔒 ${dojoInfo.name} · 主线解锁`}
+      </button>
+    `);
+
+    if (city.hasMarket) {
+      parts.push(`
+        <button type="button" class="btn-outline city-action-btn" onclick="window.rushApp.closeModal('modal-city');window.rushApp.openGeneralsModal('blades')">
+          🏮 界港乐市 · 军备与现实兑换
+        </button>
+      `);
+    }
+    if (city.hasBlitz) {
+      parts.push(`
+        <button type="button" class="btn-outline city-action-btn" onclick="window.rushApp.closeModal('modal-city');window.rushApp.startBlitz()">
+          ⚡ 30秒极速斩（常驻试合）
+        </button>
+      `);
+    }
+    if (city.isHomeCastle) {
+      const perks = store.getDojoPerks();
+      parts.push(`
+        <div class="city-home-castle-note">${perks.homeCastleInfo.icon} 当前居城等级：${perks.homeCastleInfo.name}（${perks.homeCastleInfo.hint}）</div>
+      `);
+    }
+
+    actions.innerHTML = parts.join('');
+    window.rushApp?.openModal?.('modal-city');
+  }
+
+  function launchCityDojo(cityId, skillId) {
+    const store = window.rushStore;
+    if (!store.isDojoUnlocked(skillId)) {
+      window.rushApp?.showToast?.('继续推进主线剧情，即可解锁此项自由修业！');
+      return;
+    }
+    window.rushApp?.closeModal?.('modal-city');
+    store.setStoryWordContext([], false);
+    if (skillId === 'sword') window.rushApp?.startBlitz?.();
+    else window.dojoApp?.replaySkill?.(skillId);
+  }
+
+  function openStoryDispatch() {
+    const store = window.rushStore;
+    const ch = store.getCurrentChapter();
+    const beat = store.getCurrentBeat();
+    if (!ch || !beat) {
+      openChronicleModal();
+      return;
+    }
+    const city = getCityById(ch.cityId);
+    const beatIdx = Number(store.state.storyBeat || 0);
+
+    document.getElementById('dispatch-title').textContent = `第 ${ch.id} 幕 · ${ch.title}`;
+    document.getElementById('dispatch-sub').textContent = `第 ${beatIdx + 1}/4 折「${beat.title}」 · ${city ? city.name : ''}`;
+    document.getElementById('dispatch-avatar').src = beat.portrait;
+    document.getElementById('dispatch-speaker').textContent = beat.speaker;
+    document.getElementById('dispatch-line').textContent = `「${beat.line}」`;
+
+    const dotsEl = document.getElementById('dispatch-beat-dots');
+    if (dotsEl) {
+      dotsEl.innerHTML = ch.beats.map((b, i) => {
+        const cls = i < beatIdx ? ' is-done' : (i === beatIdx ? ' is-cur' : '');
+        return `<span class="dispatch-dot${cls}">${b.icon} ${b.title}</span>`;
+      }).join('');
+    }
+
+    const recentCnt = (store.state.recentStoryWords || []).length;
+    const noteEl = document.getElementById('dispatch-note');
+    if (noteEl) {
+      if (beat.kind === 'rush') {
+        noteEl.textContent = '本折目标：学习 6 个新词并击退拦路小怪';
+      } else if (beat.kind === 'dojo') {
+        const dInfo = DOJO_LABELS[beat.skillId] || { name: '剧情小游戏' };
+        noteEl.textContent = recentCnt >= 6
+          ? `本折目标：用「${dInfo.name}」专考刚学的 ${recentCnt} 个新词`
+          : `本折目标：体验「${dInfo.name}」巩固本单元词汇`;
+      } else {
+        noteEl.textContent = '本折目标：撞开大手门并击败城主，盖下本幕红印！';
+      }
+    }
+
+    const altBtn = document.getElementById('btn-dispatch-mute-alt');
+    if (altBtn) {
+      const showMuteAlt = beat.kind === 'dojo' && beat.skillId === 'speech';
+      altBtn.classList.toggle('hidden', !showMuteAlt);
+    }
+
+    const goBtn = document.getElementById('btn-dispatch-go');
+    if (goBtn) {
+      goBtn.textContent = beat.kind === 'siege' ? '攻城决战！' : (beat.kind === 'dojo' ? '接令出阵！' : '出发学词！');
+      goBtn.onclick = () => acceptStoryBeat(false);
+    }
+
+    window.rushApp?.openModal?.('modal-story-dispatch');
+  }
+
+  function acceptStoryBeat(useMuteAlt = false) {
+    const store = window.rushStore;
+    const ch = store.getCurrentChapter();
+    const beat = store.getCurrentBeat();
+    if (!ch || !beat) return;
+    window.rushApp?.closeModal?.('modal-story-dispatch');
+
+    if (beat.kind === 'rush') {
+      window.rushApp?.startStoryRushBeat?.(ch.id, beat.idx, ch.cityId);
+    } else if (beat.kind === 'siege') {
+      window.rushApp?.startStorySiegeBeat?.(ch.id, beat.idx, ch.cityId);
+    } else if (beat.kind === 'dojo') {
+      const skill = useMuteAlt ? 'gun' : beat.skillId;
+      const pool = (store.state.recentStoryWords || []).slice();
+      store.setStoryWordContext(pool, true);
+      window.rushApp?.setStoryDojoMeta?.({ chapterId: ch.id, beatIdx: beat.idx, cityId: ch.cityId, skillId: beat.skillId, playedSkill: skill });
+      if (skill === 'sword') {
+        window.rushApp?.startStoryBlitzBeat?.(ch.id, beat.idx, ch.cityId);
+      } else {
+        window.dojoApp?.replaySkill?.(skill);
+      }
+    }
+  }
+
+  function openChronicleModal() {
+    const store = window.rushStore;
+    const box = document.getElementById('chronicle-list');
+    if (!box) return;
+    const doneCnt = Object.keys(store.state.completedChapters || {}).length;
+    const sub = document.getElementById('chronicle-sub');
+    if (sub) sub.textContent = `已完成 ${doneCnt} / 32 幕 · ${store.getProtagonistStage().name}`;
+
+    const curChNum = Number(store.state.storyChapter || 1);
+    const stages = window.TAIKOU_LIFE_STAGES || [];
+    const chapters = window.TAIKOU_CHRONICLE || [];
+
+    box.innerHTML = stages.map(st => {
+      const group = chapters.filter(c => c.stageIdx === st.stageIdx);
+      const rows = group.map(c => {
+        const done = !!store.state.completedChapters[c.id];
+        const isCur = c.id === curChNum;
+        const cls = done ? ' is-done' : (isCur ? ' is-cur' : ' is-locked');
+        const city = getCityById(c.cityId);
+        const badge = done ? '<span class="chronicle-stamp">完</span>' : (isCur ? `<span class="chronicle-cur-tag">第${(store.state.storyBeat || 0) + 1}/4折</span>` : '<span class="chronicle-lock">未到</span>');
+        return `
+          <div class="chronicle-item${cls}" ${isCur ? 'onclick="window.rushApp.closeModal(\'modal-chronicle\');window.taikouMap.goToMainStory()"' : ''}>
+            <div class="chronicle-item-head">
+              <span class="chronicle-num num">第${c.id}幕</span>
+              <span class="chronicle-title">${c.title}</span>
+              ${badge}
+            </div>
+            <div class="chronicle-desc">${city ? `📍${city.name} · ` : ''}${c.summary}</div>
+            ${c.bondReward ? `<div class="chronicle-bond">🎁 ${c.bondReward.label}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="chronicle-stage-group">
+          <div class="chronicle-stage-head">
+            <span class="chronicle-stage-name">${st.name} · ${st.tierLabel}</span>
+            <span class="chronicle-stage-range num">第 ${st.startChapter}~${st.endChapter} 幕</span>
+          </div>
+          ${rows}
+        </div>
+      `;
+    }).join('');
+
+    window.rushApp?.openModal?.('modal-chronicle');
+  }
+
+  window.taikouMap = {
+    renderMap,
+    travelToCity,
+    goToMainStory,
+    openCityModal,
+    launchCityDojo,
+    openStoryDispatch,
+    acceptStoryBeat,
+    openChronicleModal,
+    getCityById
+  };
+})();

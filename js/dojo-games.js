@@ -125,6 +125,9 @@
     stopGunLoop();
     window.dojoExtra?.cleanup?.();
     state.activeGame = null;
+    if (toHome) {
+      window.rushStore?.setStoryWordContext?.([], false);
+    }
     document.getElementById('screen-dojo')?.classList.add('hidden');
     if (toHome) {
       window.rushApp?.renderHome?.();
@@ -133,6 +136,8 @@
 
   function getUnitWords() {
     const store = window.rushStore;
+    const storyPool = typeof store.getStoryWordPool === 'function' ? store.getStoryWordPool() : null;
+    if (storyPool && storyPool.length > 0) return storyPool.slice();
     const unitPool = store.getActiveUnitWordPool();
     if (unitPool && unitPool.length > 0) return unitPool.slice();
     return window.curriculumStore.getFlatWords(store.getActiveBookId());
@@ -486,7 +491,8 @@
       skillId: 'gun',
       score,
       metricVal: state.gunHits,
-      lowerIsBetter: false
+      lowerIsBetter: false,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'gun',
@@ -634,7 +640,8 @@
       skillId: 'castle',
       score,
       metricVal: CASTLE_TOTAL,
-      lowerIsBetter: false
+      lowerIsBetter: false,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'castle',
@@ -749,7 +756,8 @@
       skillId: 'ninja',
       score,
       metricVal: state.ninjaFlips,
-      lowerIsBetter: true
+      lowerIsBetter: true,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'ninja',

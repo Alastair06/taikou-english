@@ -430,7 +430,8 @@
       skillId: 'speech',
       score,
       metricVal: extraState.speechPassed,
-      lowerIsBetter: false
+      lowerIsBetter: false,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'speech',
@@ -767,7 +768,8 @@
       skillId: 'bamboo',
       score,
       metricVal: extraState.bambooSliced,
-      lowerIsBetter: false
+      lowerIsBetter: false,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'bamboo',
@@ -973,7 +975,8 @@
       skillId: 'tea',
       score,
       metricVal: TEA_GUESTS.length,
-      lowerIsBetter: false
+      lowerIsBetter: false,
+      isStoryBeat: !!window.rushStore.isStoryDojoActive?.()
     });
     window.rushApp?.showDojoSummary?.({
       skillId: 'tea',

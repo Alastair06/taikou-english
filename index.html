@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=55">
+  <link rel="stylesheet" href="css/v44-rush.css?v=56">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -55,105 +55,92 @@
     <button id="preloader-rescue-btn" class="preloader-rescue-btn hidden" onclick="window.dismissPreloader()">进入大本营</button>
   </div>
 
-  <!-- 画面一：大本营首页 -->
-  <section id="screen-home" class="screen-home">
-    <div class="home-shell">
-      <header class="home-topbar">
-        <div class="brand-mark">
-          <img src="assets/ui/sengoku_crest_3d.webp" class="brand-crest" alt="织田朱印">
-          <h1 class="brand-title">太阁英语立志传</h1>
+  <!-- 画面一：战国自由大地图主舞台 -->
+  <section id="screen-home" class="screen-home map-home">
+    <div class="map-topbar">
+      <div class="map-topbar-row">
+        <div class="map-hero-pill" onclick="window.rushApp.openGeneralsModal('generals')">
+          <img id="home-hero-avatar" src="assets/portraits/tokichiro.jpg" class="map-hero-avatar" alt="木下藤吉郎">
+          <div class="map-hero-meta">
+            <div class="map-hero-name-line">
+              <span class="map-hero-name" id="home-hero-name">木下藤吉郎</span>
+              <span class="rank-badge" id="home-rank-badge">草鞋小厮</span>
+            </div>
+            <div class="map-hero-nums num">
+              <span class="metric-link" onclick="event.stopPropagation();window.rushApp.openGeneralsModal('blades')">金判 <strong id="home-gold-val">20</strong> 贯</span>
+              <span>居城 <strong id="home-castle-tier-name">尾张草屋</strong></span>
+              <span class="hidden" id="home-merit-val">0</span>
+              <span class="hidden" id="home-castle-val">0/32</span>
+              <span class="hidden" id="home-streak-val">1</span>
+            </div>
+          </div>
         </div>
         <div class="topbar-tools">
           <button class="tool-btn" onclick="window.rushApp.testAudio()">试音</button>
           <button class="tool-btn" id="btn-home-theme" onclick="window.rushApp.toggleTheme()">夜色</button>
           <button class="tool-btn" onclick="window.rushApp.openParentModal('progress')">家长</button>
         </div>
-      </header>
-
-      <main class="hero-card">
-        <div class="hero-top">
-          <img id="home-hero-avatar" src="assets/portraits/tokichiro.jpg" class="hero-avatar" alt="木下藤吉郎">
-          <div class="hero-info">
-            <div class="hero-name-row">
-              <span class="hero-name" id="home-hero-name">木下藤吉郎</span>
-              <span class="rank-badge" id="home-rank-badge">草鞋小厮</span>
-            </div>
-            <div class="hero-metrics num">
-              <span class="metric-link" onclick="window.rushApp.openGeneralsModal('blades')">金判 <strong id="home-gold-val">20</strong> 贯</span>
-              <span>武勋 <strong id="home-merit-val">0</strong></span>
-              <span>名城 <strong id="home-castle-val">0/32</strong></span>
-              <span>出勤 <strong id="home-streak-val">1</strong> 天</span>
-            </div>
+      </div>
+      <div class="map-curriculum-row">
+        <div class="home-book-controls">
+          <select id="home-grade-select" class="home-grade-select" aria-label="选择年级" onchange="window.rushApp.selectHomeGrade(this.value)">
+            <option value="3">三年级</option>
+            <option value="4">四年级</option>
+            <option value="5">五年级</option>
+            <option value="6">六年级</option>
+          </select>
+          <div class="home-book-switch" id="home-book-switch" role="tablist" aria-label="选择上下册">
+            <button class="home-book-pill is-active" role="tab" aria-selected="true" data-term="a" onclick="window.rushApp.selectHomeTerm('a')">上册</button>
+            <button class="home-book-pill" role="tab" aria-selected="false" data-term="b" onclick="window.rushApp.selectHomeTerm('b')">下册</button>
           </div>
         </div>
-        <div class="home-castle-strip" id="home-castle-strip" onclick="window.rushApp.openDojoModal()">
-          <div class="home-castle-left">
-            <span class="home-castle-icon" id="home-castle-icon">🏚️</span>
-            <div class="home-castle-body">
-              <div class="home-castle-name" id="home-castle-name">我的居城 · 尾张草屋</div>
-              <div class="home-castle-hint" id="home-castle-hint">筑城初传或破2城升级</div>
-            </div>
-          </div>
-          <div class="home-castle-dots" id="home-castle-dots">
-            <span class="castle-dot is-on"></span>
-            <span class="castle-dot"></span>
-            <span class="castle-dot"></span>
-            <span class="castle-dot"></span>
-          </div>
-        </div>
-        <div class="progress-box">
-          <div class="progress-head">
-            <div class="home-book-controls">
-              <select id="home-grade-select" class="home-grade-select" aria-label="选择年级" onchange="window.rushApp.selectHomeGrade(this.value)">
-                <option value="3">三年级</option>
-                <option value="4">四年级</option>
-                <option value="5">五年级</option>
-                <option value="6">六年级</option>
-              </select>
-              <div class="home-book-switch" id="home-book-switch" role="tablist" aria-label="选择上下册">
-                <button class="home-book-pill is-active" role="tab" aria-selected="true" data-term="a" onclick="window.rushApp.selectHomeTerm('a')">上册</button>
-                <button class="home-book-pill" role="tab" aria-selected="false" data-term="b" onclick="window.rushApp.selectHomeTerm('b')">下册</button>
-              </div>
-            </div>
-            <span class="num" id="home-word-pos">1 / 178 词</span>
-          </div>
-          <div class="progress-title" id="home-unit-title">Unit 1 · Meeting Friends（结识朋友）</div>
-          <div class="progress-track">
-            <div class="progress-fill" id="home-progress-fill" style="width: 4%;"></div>
-          </div>
-          <div class="home-unit-bar" id="home-unit-bar"></div>
-        </div>
-      </main>
-
-      <section class="home-actions">
-        <button class="btn-cta-primary" id="btn-home-learn" onclick="window.rushApp.startLearn(false)">
-          出征学新词
-        </button>
-        <div class="home-sub-actions">
-          <button class="btn-cta-tile" onclick="window.rushApp.startReview()">
-            <span class="tile-main">温故斩旧怪</span>
-            <span class="due-badge num" id="home-due-badge">暂无到期</span>
-          </button>
-          <button class="btn-cta-tile is-blitz" onclick="window.rushApp.openDojoModal()">
-            <span class="tile-main">道场修业</span>
-            <span class="due-badge is-blitz num" id="home-dojo-badge">4项小游戏</span>
-          </button>
-        </div>
-        <button class="general-entry-card" onclick="window.rushApp.openGeneralsModal('generals')">
-          <div class="general-entry-left">
-            <img id="home-gen-thumb" src="assets/portraits/tokichiro.jpg" class="general-entry-thumb" alt="出战名将">
-            <div>
-              <div class="general-entry-title" id="home-gen-title">木下藤吉郎</div>
-              <div class="general-entry-sub" id="home-gen-sub">竹木练习刀</div>
-            </div>
-          </div>
-          <div class="general-entry-meta">
-            <span class="armory-red-dot hidden" id="home-armory-dot">可买新装</span>
-            <span class="general-entry-right num" id="home-gen-count">军备 · 名将札 · 兑换</span>
-          </div>
-        </button>
-      </section>
+        <div class="map-unit-pills" id="home-unit-bar"></div>
+        <span class="hidden" id="home-word-pos"></span>
+        <span class="hidden" id="home-unit-title"></span>
+        <div class="hidden" id="home-progress-fill"></div>
+      </div>
     </div>
+
+    <main class="world-map-stage" id="world-map-stage">
+      <div class="map-story-hud" id="map-story-hud" onclick="window.taikouMap.openStoryDispatch()"></div>
+      <div class="world-map-board" id="world-map-board">
+        <img src="assets/ui/antique_japan_map.jpg" class="world-map-img" alt="天下统一国绘图" draggable="false">
+        <div class="map-fog-layer" id="map-fog-layer"></div>
+        <div class="map-cities-layer" id="map-cities-layer"></div>
+        <div class="map-encounter-layer" id="map-encounter-layer"></div>
+        <div class="map-hero-pin" id="map-hero-pin">
+          <span class="map-hero-pin-mount" id="map-hero-pin-mount"></span>
+          <img id="map-hero-pin-img" src="assets/portraits/tokichiro.jpg" class="map-hero-pin-img" alt="主角">
+        </div>
+      </div>
+    </main>
+
+    <footer class="map-bottom-dock">
+      <button type="button" class="map-dock-btn is-primary" id="btn-home-learn" onclick="window.taikouMap.goToMainStory()">
+        <span class="dock-icon">🔥</span>
+        <span class="dock-text" id="btn-home-learn-text">前往主线</span>
+      </button>
+      <button type="button" class="map-dock-btn" onclick="window.rushApp.startReview()">
+        <span class="dock-icon">🔄</span>
+        <span class="dock-text">温故复习</span>
+        <span class="dock-badge num" id="home-due-badge">0</span>
+      </button>
+      <button type="button" class="map-dock-btn" onclick="window.rushApp.openGeneralsModal('generals')">
+        <span class="dock-icon">🎒</span>
+        <span class="dock-text">军备兑换</span>
+        <span class="armory-red-dot hidden" id="home-armory-dot">可买</span>
+      </button>
+      <button type="button" class="map-dock-btn" onclick="window.taikouMap.openChronicleModal()">
+        <span class="dock-icon">📜</span>
+        <span class="dock-text">32幕绘卷</span>
+        <span class="dock-badge num" id="home-chronicle-badge">0/32</span>
+      </button>
+      <span class="hidden" id="home-dojo-badge"></span>
+      <span class="hidden" id="home-gen-title"></span>
+      <span class="hidden" id="home-gen-sub"></span>
+      <span class="hidden" id="home-gen-count"></span>
+      <img class="hidden" id="home-gen-thumb" alt="">
+    </footer>
   </section>
 
   <!-- 画面二：2.5D 和风疾行斩怪舞台 -->
@@ -309,6 +296,62 @@
       <div class="tea-tray-grid" id="tea-tray-grid"></div>
     </div>
   </section>
+
+  <!-- 弹窗：城市拜访面板 -->
+  <div id="modal-city" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="city-modal-name">清洲城</h2>
+          <div class="modal-sub" id="city-modal-scene">尾张晴樱 · 织田信长</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-city')">✕</button>
+      </div>
+      <div class="city-modal-hero">
+        <img id="city-host-avatar" src="assets/portraits/nobunaga.jpg" class="city-host-avatar" alt="驻城人物">
+        <div class="dispatch-dialog-bubble" id="city-host-greeting">「来了？今天把这批词斩干净！」</div>
+      </div>
+      <div class="city-modal-actions" id="city-modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：1~2 句名将军令 -->
+  <div id="modal-story-dispatch" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="dispatch-title">第 1 幕 · 商人圣</h2>
+          <div class="modal-sub" id="dispatch-sub">第 1/4 折</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-story-dispatch')">✕</button>
+      </div>
+      <div class="dispatch-beat-dots" id="dispatch-beat-dots"></div>
+      <div class="city-modal-hero">
+        <img id="dispatch-avatar" src="assets/portraits/sokyu.jpg" class="city-host-avatar" alt="发令名将">
+        <div class="dispatch-body">
+          <div class="dispatch-speaker" id="dispatch-speaker">津田宗及</div>
+          <div class="dispatch-dialog-bubble" id="dispatch-line">「想跟商队混饭吃？先把货名认全！」</div>
+        </div>
+      </div>
+      <div class="dispatch-note" id="dispatch-note">本折目标：学习 6 个新词</div>
+      <button type="button" class="btn-solid" id="btn-dispatch-go">接令出阵！</button>
+      <button type="button" class="btn-outline hidden" id="btn-dispatch-mute-alt" onclick="window.taikouMap.acceptStoryBeat(true)">不便出声 · 改练听音</button>
+    </div>
+  </div>
+
+  <!-- 弹窗：32 幕《太阁出世绘卷》 -->
+  <div id="modal-chronicle" class="modal-overlay hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">太阁出世绘卷</h2>
+          <div class="modal-sub num" id="chronicle-sub">已完成 0 / 32 幕</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-chronicle')">✕</button>
+      </div>
+      <div class="chronicle-list" id="chronicle-list"></div>
+    </div>
+  </div>
 
   <!-- 弹窗：太阁六艺道场 + 底部满宽 30 秒极速斩 -->
   <div id="modal-dojo" class="modal-overlay hidden">
@@ -484,13 +527,15 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=55"></script>
-  <script src="js/speech.js?v=55"></script>
-  <script src="js/curriculum-extra.js?v=55"></script>
-  <script src="js/curriculum-data.js?v=55"></script>
-  <script src="js/rush-store.js?v=55"></script>
-  <script src="js/rush-engine.js?v=55"></script>
-  <script src="js/dojo-games.js?v=55"></script>
-  <script src="js/dojo-extra.js?v=55"></script>
+  <script src="js/words-data.js?v=56"></script>
+  <script src="js/speech.js?v=56"></script>
+  <script src="js/curriculum-extra.js?v=56"></script>
+  <script src="js/curriculum-data.js?v=56"></script>
+  <script src="js/taikou-chronicle.js?v=56"></script>
+  <script src="js/rush-store.js?v=56"></script>
+  <script src="js/rush-engine.js?v=56"></script>
+  <script src="js/taikou-map.js?v=56"></script>
+  <script src="js/dojo-games.js?v=56"></script>
+  <script src="js/dojo-extra.js?v=56"></script>
 </body>
 </html>
