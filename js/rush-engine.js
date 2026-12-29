@@ -202,6 +202,16 @@
   let lastTs = performance.now();
   let toastTimer = null;
   let nextQuestionTimer = null;
+  let tauntTimer = null;
+
+  function hideBossTaunt() {
+    if (tauntTimer) {
+      clearTimeout(tauntTimer);
+      tauntTimer = null;
+    }
+    const tauntEl = document.getElementById('boss-taunt-banner');
+    if (tauntEl) tauntEl.classList.add('hidden');
+  }
 
   function shuffle(arr) {
     if (typeof window.shuffleArray === 'function') return window.shuffleArray(arr);
@@ -511,6 +521,7 @@
       clearTimeout(nextQuestionTimer);
       nextQuestionTimer = null;
     }
+    hideBossTaunt();
     const store = window.rushStore;
     if (store.isDailyLimited()) {
       showToast('今日护眼限额已满，可在家长面板解除限制');
@@ -661,6 +672,7 @@
       clearTimeout(nextQuestionTimer);
       nextQuestionTimer = null;
     }
+    hideBossTaunt();
     playSfx('drum');
     const store = window.rushStore;
     const pool = store.getBlitzWordPool();
@@ -837,11 +849,12 @@
       isBlindListen: false,
       questionMode: 'word'
     }));
+    hideBossTaunt();
     const tauntEl = document.getElementById('boss-taunt-banner');
     if (tauntEl) {
       tauntEl.textContent = `攻城战打响！连答 3 题撞开${state.castleName || '城'}大手门`;
       tauntEl.classList.remove('hidden');
-      setTimeout(() => {
+      tauntTimer = setTimeout(() => {
         if (state.phase === 'gate') tauntEl.classList.add('hidden');
       }, 2400);
     }
@@ -866,11 +879,12 @@
     }
     const lord = state.castleLord || window.rushStore.getCastleLord(state.castleName, state.unitThemeIndex);
     state.castleLord = lord;
+    hideBossTaunt();
     const tauntEl = document.getElementById('boss-taunt-banner');
     if (tauntEl && lord) {
       tauntEl.textContent = `${lord.lordTitle} · ${lord.lordName}：「${lord.taunt}」`;
       tauntEl.classList.remove('hidden');
-      setTimeout(() => {
+      tauntTimer = setTimeout(() => {
         if (state.phase === 'boss') tauntEl.classList.add('hidden');
       }, 3000);
     }
@@ -1950,6 +1964,7 @@
 
   function finishStage(isWin) {
     state.phase = 'summary';
+    hideBossTaunt();
     if (isWin) playSfx('victory');
 
     const reward = isWin
@@ -2029,6 +2044,7 @@
       clearTimeout(nextQuestionTimer);
       nextQuestionTimer = null;
     }
+    hideBossTaunt();
     renderHome();
   }
 
@@ -3324,15 +3340,17 @@
     });
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('keydown', e => {
-      if (state.phase === 'running' || state.phase === 'boss' || state.phase === 'blitz') {
+      if (e.key === 'Escape') {
+        ['modal-generals', 'modal-parent', 'modal-warmup', 'modal-city', 'modal-story-dispatch', 'modal-chronicle', 'modal-dojo'].forEach(closeModal);
+        return;
+      }
+      if (state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss' || state.phase === 'blitz') {
         if (['1', '2', '3', '4'].includes(e.key)) {
           selectOption(Number(e.key) - 1);
         }
       } else if (state.phase === 'warmup' && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
         nextWarmup();
-      } else if (e.key === 'Escape') {
-        ['modal-generals', 'modal-parent', 'modal-warmup'].forEach(closeModal);
       }
     });
     document.addEventListener('visibilitychange', () => {
@@ -3369,16 +3387,21 @@
         { id: 'tea', icon: '🍵', title: '茶道奉茶', school: '茶道', desc: '名将对答 · 破城送8折券', metricFmt: (b, w) => w > 0 ? `已款待 ${w} 席` : '练情景应答', action: 'window.dojoExtra.startTea()' }
       ];
       grid.innerHTML = defs.map(d => {
+        const unlocked = typeof store.isDojoUnlocked === 'function' ? store.isDojoUnlocked(d.id) : true;
         const tier = store.getDojoTier(d.id);
         const pillCls = tier.tierIdx >= 4 ? ' is-inka' : (tier.tierIdx >= 1 ? ' is-earned' : '');
+        const onClick = unlocked
+          ? d.action
+          : `window.rushApp.showToast("继续推进主线剧情，即可解锁「${d.title}」自由修业！")`;
+        const subText = unlocked ? `${d.desc}<br>${d.metricFmt(tier.best, tier.wins)}` : '🔒 主线剧情首次触发后解锁';
         return `
-          <button class="dojo-card" onclick='${d.action}'>
+          <button class="dojo-card${unlocked ? '' : ' is-locked'}" onclick='${onClick}'>
             <div class="dojo-card-head">
-              <span class="dojo-card-icon">${d.icon}</span>
-              <span class="dojo-tier-pill${pillCls}">${d.school} · ${tier.tierName}</span>
+              <span class="dojo-card-icon">${unlocked ? d.icon : '🔒'}</span>
+              <span class="dojo-tier-pill${pillCls}">${d.school} · ${unlocked ? tier.tierName : '主线解锁'}</span>
             </div>
             <div class="dojo-card-title">${d.title}</div>
-            <div class="dojo-card-sub">${d.desc}<br>${d.metricFmt(tier.best, tier.wins)}</div>
+            <div class="dojo-card-sub">${subText}</div>
           </button>
         `;
       }).join('');
@@ -3552,8 +3575,8 @@
       state.storyDojoMeta = null;
       state.queue = state.queue.slice(0, 3);
       state.waveWords = state.queue.map(q => q.data);
-      enterGatePhase();
       showBattleScreen();
+      enterGatePhase();
     },
     startStoryBlitzBeat(chapterId, beatIdx, cityId) {
       state.storyDojoMeta = { chapterId, beatIdx, cityId, skillId: 'sword', isMainStory: true };

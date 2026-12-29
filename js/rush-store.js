@@ -337,7 +337,10 @@
     '名护屋城': { lordName: '西国守将', lordTitle: '海港大将', portrait: 'assets/portraits/nobunaga.jpg', taunt: '海风呼啸，大军压境！' },
     '福冈城': { lordName: '黑田长政', lordTitle: '筑前城主', portrait: 'assets/portraits/hanbei.jpg', taunt: '舞鹤城前，看你如何应答！' },
     '鹿儿岛城': { lordName: '岛津守将', lordTitle: '萨摩猛虎', portrait: 'assets/portraits/shingen.jpg', taunt: '萨摩隼人，正面硬拼！' },
-    '高知城': { lordName: '长宗我部元亲', lordTitle: '土佐霸主', portrait: 'assets/portraits/masamune.jpg', taunt: '南海终战，敢不敢接招！' }
+    '高知城': { lordName: '长宗我部元亲', lordTitle: '土佐霸主', portrait: 'assets/portraits/masamune.jpg', taunt: '南海终战，敢不敢接招！' },
+    '界港': { lordName: '津田宗及', lordTitle: '界港豪商', portrait: 'assets/portraits/sokyu.jpg', taunt: '商港重地，算清账再过去！' },
+    '京之町': { lordName: '足利守将', lordTitle: '京畿大将', portrait: 'assets/portraits/rikyu.jpg', taunt: '进京赶考，先接我三句！' },
+    '甲斐': { lordName: '武田信玄', lordTitle: '甲斐之虎', portrait: 'assets/portraits/shingen.jpg', taunt: '风林火山，稳住阵脚！' }
   };
 
   const BLADE_LEGACY_MAP = {

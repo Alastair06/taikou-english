@@ -1585,7 +1585,8 @@ body.theme-dark .due-badge.is-blitz {
 /* 轻提示浮层 */
 .rush-toast {
   position: fixed;
-  top: 64px;
+  bottom: 78px;
+  top: auto;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(28, 25, 23, 0.92);
