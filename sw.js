@@ -6,7 +6,7 @@
  * - 智能缓存更新：Stale-While-Revalidate 机制，自动感知版本更新并平滑替换
  */
 
-const CACHE_NAME = 'taikou-english-v57';
+const CACHE_NAME = 'taikou-english-v58';
 
 const PRECACHE_ASSETS = [
   './',
@@ -86,7 +86,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 请求拦截阶段：HTML 页面网络优先确保实时更新；静态资产 Stale-While-Revalidate 离线秒开
+// 请求拦截阶段：HTML / CSS / JS 网络优先保证版本一致；图片/图标等静态媒体 Cache-First 离线秒开
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
@@ -95,10 +95,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (err) {
+    return;
+  }
+  const isSameOrigin = url.origin === self.location.origin;
+
   // 页面导航请求 (index.html)：网络优先保证最新版本即时可见，断网时离线回退
   if (req.mode === 'navigate' || req.destination === 'document') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const resClone = networkResponse.clone();
@@ -111,13 +119,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 静态资产请求：优先匹配本地缓存秒开 (ignoreSearch 兼容 ?v=41 参数)，后台异步更新
+  // CSS 与 JS 代码文件：同源改为网络优先，杜绝「新 HTML + 旧 CSS/JS」版本撕裂
+  const isCodeAsset = isSameOrigin && (
+    req.destination === 'style' ||
+    req.destination === 'script' ||
+    /\.(css|js)$/i.test(url.pathname)
+  );
+  if (isCodeAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const networkResponse = await fetch(req, { cache: 'no-cache' });
+          if (networkResponse && networkResponse.status === 200) {
+            cache.put(req, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch (err) {
+          const exact = await cache.match(req);
+          if (exact) return exact;
+          const ignored = await cache.match(req, { ignoreSearch: true });
+          if (ignored) return ignored;
+          const globalFallback = await caches.match(req, { ignoreSearch: true });
+          if (globalFallback) return globalFallback;
+          return new Response('', { status: 408, statusText: 'Offline Asset Unavailable' });
+        }
+      })
+    );
+    return;
+  }
+
+  // 静态媒体资产请求（图片/字体/图标）：优先匹配本地缓存秒开，后台异步更新
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      // 1. 优先查缓存 (忽略 ?v=41 查询参数，彻底杜绝缓存穿透白屏)
       const cachedResponse = await cache.match(req, { ignoreSearch: true });
       if (cachedResponse) {
-        // 后台静默刷新缓存
         fetch(req).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             cache.put(req, networkResponse.clone());
@@ -126,7 +161,6 @@ self.addEventListener('fetch', (event) => {
         return cachedResponse;
       }
 
-      // 2. 缓存未命中则发起网络请求
       try {
         const networkResponse = await fetch(req);
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
@@ -134,10 +168,8 @@ self.addEventListener('fetch', (event) => {
         }
         return networkResponse;
       } catch (err) {
-        // 网络失败时的离线兜底
         const fallback = await caches.match(req, { ignoreSearch: true });
         if (fallback) return fallback;
-        // 杜绝返回 null 导致 TypeError 崩溃
         return new Response('', { status: 408, statusText: 'Offline Asset Unavailable' });
       }
     })

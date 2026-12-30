@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=57">
+  <link rel="stylesheet" href="css/v44-rush.css?v=58">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -60,7 +60,7 @@
     <div class="map-topbar">
       <div class="map-topbar-row">
         <div class="map-hero-pill" onclick="window.rushApp.openGeneralsModal('generals')">
-          <img id="home-hero-avatar" src="assets/portraits/tokichiro.jpg" class="map-hero-avatar" alt="木下藤吉郎">
+          <img id="home-hero-avatar" src="assets/portraits/tokichiro.jpg" width="42" height="42" class="map-hero-avatar" alt="木下藤吉郎">
           <div class="map-hero-meta">
             <div class="map-hero-name-line">
               <span class="map-hero-name" id="home-hero-name">木下藤吉郎</span>
@@ -533,21 +533,53 @@
 
   <script>
     if ('serviceWorker' in navigator) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        try {
+          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v58') !== '1') {
+            sessionStorage.setItem('taikou_sw_reloaded_v58', '1');
+            window.location.reload();
+          }
+        } catch (err) {}
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            if (reg && typeof reg.update === 'function') {
+              reg.update().catch(() => {});
+            }
+          })
+          .catch(() => {});
       });
     }
+    window.addEventListener('load', () => {
+      const topbar = document.querySelector('.map-topbar');
+      if (topbar && window.getComputedStyle(topbar).display !== 'flex') {
+        try {
+          if (sessionStorage.getItem('taikou_css_heal_v58') !== '1') {
+            sessionStorage.setItem('taikou_css_heal_v58', '1');
+            if ('caches' in window) {
+              caches.keys()
+                .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+                .finally(() => window.location.reload());
+            } else {
+              window.location.reload();
+            }
+          }
+        } catch (err) {}
+      }
+    });
   </script>
 
-  <script src="js/words-data.js?v=57"></script>
-  <script src="js/speech.js?v=57"></script>
-  <script src="js/curriculum-extra.js?v=57"></script>
-  <script src="js/curriculum-data.js?v=57"></script>
-  <script src="js/taikou-chronicle.js?v=57"></script>
-  <script src="js/rush-store.js?v=57"></script>
-  <script src="js/rush-engine.js?v=57"></script>
-  <script src="js/taikou-map.js?v=57"></script>
-  <script src="js/dojo-games.js?v=57"></script>
-  <script src="js/dojo-extra.js?v=57"></script>
+  <script src="js/words-data.js?v=58"></script>
+  <script src="js/speech.js?v=58"></script>
+  <script src="js/curriculum-extra.js?v=58"></script>
+  <script src="js/curriculum-data.js?v=58"></script>
+  <script src="js/taikou-chronicle.js?v=58"></script>
+  <script src="js/rush-store.js?v=58"></script>
+  <script src="js/rush-engine.js?v=58"></script>
+  <script src="js/taikou-map.js?v=58"></script>
+  <script src="js/dojo-games.js?v=58"></script>
+  <script src="js/dojo-extra.js?v=58"></script>
 </body>
 </html>
