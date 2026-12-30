@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=561">
+  <link rel="stylesheet" href="css/v44-rush.css?v=57">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -315,7 +315,7 @@
     </div>
   </div>
 
-  <!-- 弹窗：1~2 句名将军令 -->
+  <!-- 弹窗：1~2 折双人对手戏军令 + 10 幕经典中英互动抉择 -->
   <div id="modal-story-dispatch" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -326,13 +326,8 @@
         <button class="modal-close" onclick="window.rushApp.closeModal('modal-story-dispatch')">✕</button>
       </div>
       <div class="dispatch-beat-dots" id="dispatch-beat-dots"></div>
-      <div class="city-modal-hero">
-        <img id="dispatch-avatar" src="assets/portraits/sokyu.jpg" class="city-host-avatar" alt="发令名将">
-        <div class="dispatch-body">
-          <div class="dispatch-speaker" id="dispatch-speaker">津田宗及</div>
-          <div class="dispatch-dialog-bubble" id="dispatch-line">「想跟商队混饭吃？先把货名认全！」</div>
-        </div>
-      </div>
+      <div class="dialogue-stack" id="dispatch-dialogues"></div>
+      <div class="riddle-box hidden" id="dispatch-riddle-box"></div>
       <div class="dispatch-note" id="dispatch-note">本折目标：学习 6 个新词</div>
       <button type="button" class="btn-solid" id="btn-dispatch-go">接令出阵！</button>
       <button type="button" class="btn-outline hidden" id="btn-dispatch-mute-alt" onclick="window.taikouMap.acceptStoryBeat(true)">不便出声 · 改练听音</button>
@@ -350,6 +345,23 @@
         <button class="modal-close" onclick="window.rushApp.closeModal('modal-chronicle')">✕</button>
       </div>
       <div class="chronicle-list" id="chronicle-list"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗：绘卷重温小剧场 -->
+  <div id="modal-chronicle-replay" class="modal-overlay hidden">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="replay-title">重温剧场</h2>
+          <div class="modal-sub" id="replay-sub">重温模式（不重复发赏金）</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-chronicle-replay')">✕</button>
+      </div>
+      <div class="history-fact-box" id="replay-history-fact"></div>
+      <div class="replay-beat-tabs" id="replay-beat-tabs"></div>
+      <div class="dialogue-stack" id="replay-dialogues"></div>
+      <div class="riddle-box hidden" id="replay-riddle-box"></div>
     </div>
   </div>
 
@@ -527,15 +539,15 @@
     }
   </script>
 
-  <script src="js/words-data.js?v=561"></script>
-  <script src="js/speech.js?v=561"></script>
-  <script src="js/curriculum-extra.js?v=561"></script>
-  <script src="js/curriculum-data.js?v=561"></script>
-  <script src="js/taikou-chronicle.js?v=561"></script>
-  <script src="js/rush-store.js?v=561"></script>
-  <script src="js/rush-engine.js?v=561"></script>
-  <script src="js/taikou-map.js?v=561"></script>
-  <script src="js/dojo-games.js?v=561"></script>
-  <script src="js/dojo-extra.js?v=561"></script>
+  <script src="js/words-data.js?v=57"></script>
+  <script src="js/speech.js?v=57"></script>
+  <script src="js/curriculum-extra.js?v=57"></script>
+  <script src="js/curriculum-data.js?v=57"></script>
+  <script src="js/taikou-chronicle.js?v=57"></script>
+  <script src="js/rush-store.js?v=57"></script>
+  <script src="js/rush-engine.js?v=57"></script>
+  <script src="js/taikou-map.js?v=57"></script>
+  <script src="js/dojo-games.js?v=57"></script>
+  <script src="js/dojo-extra.js?v=57"></script>
 </body>
 </html>

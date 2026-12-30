@@ -3341,7 +3341,7 @@
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        ['modal-generals', 'modal-parent', 'modal-warmup', 'modal-city', 'modal-story-dispatch', 'modal-chronicle', 'modal-dojo'].forEach(closeModal);
+        ['modal-generals', 'modal-parent', 'modal-warmup', 'modal-city', 'modal-story-dispatch', 'modal-chronicle', 'modal-chronicle-replay', 'modal-dojo'].forEach(closeModal);
         return;
       }
       if (state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss' || state.phase === 'blitz') {

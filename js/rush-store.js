@@ -77,7 +77,7 @@
       healEvery: 0,
       firstShield: false,
       goldBonusRate: 0,
-      portrait: 'assets/portraits/hidenaga.jpg',
+      portrait: 'assets/portraits/koroku.jpg',
       sprite: 'assets/characters/ninja.png',
       flipHero: true,
       weaponStyle: 'shuriken',
@@ -288,31 +288,35 @@
     }
   ];
 
-  // v55 战国名将札收藏目录（12 张）
+  // v57 战国名将札收藏目录（16 张，含 5 位原著灵魂人物专属立绘）
   window.TAIKOU_CARDS = [
     { id: 'c_tokichiro', name: '木下藤吉郎', title: '草鞋足轻', portrait: 'assets/portraits/tokichiro.jpg', quote: '先把眼前这一步走稳。', unlockHint: '攻克任意名城获取' },
-    { id: 'c_nobunaga', name: '织田信长', title: '尾张霸主', portrait: 'assets/portraits/nobunaga.jpg', quote: '慢吞吞的可赢不了我！', unlockHint: '攻克清洲城或名城掉落' },
-    { id: 'c_toshiie', name: '前田利家', title: '枪之又左', portrait: 'assets/portraits/toshiie.jpg', quote: '有我赤枪在，放心往前冲。', unlockHint: '攻克名城或松风掉落' },
-    { id: 'c_hanbei', name: '竹中半兵卫', title: '今孔明', portrait: 'assets/portraits/hanbei.jpg', quote: '急什么，先看清破绽。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_nobunaga', name: '织田信长', title: '尾张霸主', portrait: 'assets/portraits/nobunaga.jpg', quote: '慢吞吞的可赢不了我！', unlockHint: '第12幕结缘或攻城掉落' },
+    { id: 'c_toshiie', name: '前田利家', title: '枪之又左', portrait: 'assets/portraits/toshiie.jpg', quote: '有我赤枪在，放心往前冲。', unlockHint: '第3幕结缘或攻城掉落' },
+    { id: 'c_koroku', name: '蜂须贺小六', title: '川并众首领', portrait: 'assets/portraits/koroku.jpg', quote: '天亮前，圆木寨一定垒好！', unlockHint: '第6幕结缘或攻城掉落' },
+    { id: 'c_hanbei', name: '竹中半兵卫', title: '今孔明', portrait: 'assets/portraits/hanbei.jpg', quote: '急什么，先看清破绽。', unlockHint: '第7幕结缘或攻城掉落' },
+    { id: 'c_nene', name: '宁宁', title: '北政所', portrait: 'assets/portraits/nene.jpg', quote: '年轻人肯拼，就能成大事！', unlockHint: '第11幕或攻城掉落' },
     { id: 'c_hidenaga', name: '羽柴秀长', title: '大和大纳言', portrait: 'assets/portraits/hidenaga.jpg', quote: '打仗要猛，管账要稳。', unlockHint: '攻克名城或松风掉落' },
-    { id: 'c_rikyu', name: '千利休', title: '天下茶圣', portrait: 'assets/portraits/rikyu.jpg', quote: '好茶一口，神清气爽。', unlockHint: '茶道修业或攻城掉落' },
+    { id: 'c_kanbei', name: '黑田官兵卫', title: '播州奇才', portrait: 'assets/portraits/kanbei.jpg', quote: '城池借你，拿天下说话！', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_ieyasu', name: '德川家康', title: '三河名将', portrait: 'assets/portraits/ieyasu.jpg', quote: '稳住性子，笑到最后。', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_kiyomasa', name: '加藤清正', title: '筑城虎将', portrait: 'assets/portraits/kiyomasa.jpg', quote: '石垣砌得牢，谁也撞不开！', unlockHint: '攻克名城或松风掉落' },
+    { id: 'c_rikyu', name: '千利休', title: '天下茶圣', portrait: 'assets/portraits/rikyu.jpg', quote: '好茶一口，神清气爽。', unlockHint: '第27幕结缘或攻城掉落' },
     { id: 'c_sokyu', name: '津田宗及', title: '界港豪商', portrait: 'assets/portraits/sokyu.jpg', quote: '钱要花在刀刃上。', unlockHint: '攻克名城或松风掉落' },
     { id: 'c_shingen', name: '武田信玄', title: '甲斐之虎', portrait: 'assets/portraits/shingen.jpg', quote: '不动如山，疾如风。', unlockHint: '攻克名城或松风掉落' },
     { id: 'c_masamune', name: '伊达政宗', title: '独眼龙', portrait: 'assets/portraits/masamune.jpg', quote: '再来晚点，天下都要被抢光啦。', unlockHint: '攻克名城或松风掉落' },
     { id: 'c_muramasa', name: '妖刀村正札', title: '秘传名物', portrait: '', emoji: '⚡', quote: '快刀斩乱麻，越快越赚！', unlockHint: '攻克名城随机掉落' },
-    { id: 'c_mikazuki', name: '三日月宗近札', title: '天下五剑', portrait: '', emoji: '🌙', quote: '刀锋一弯，如新月挂天。', unlockHint: '攻克名城随机掉落' },
-    { id: 'c_matsukaze', name: '名马松风札', title: '天下第一骏马', portrait: '', emoji: '🏇', quote: '风追不上它，怪也追不上你。', unlockHint: '攻克名城随机掉落' }
+    { id: 'c_mikazuki', name: '三日月宗近札', title: '天下五剑', portrait: '', emoji: '🌙', quote: '刀锋一弯，如新月挂天。', unlockHint: '攻克名城随机掉落' }
   ];
 
   // v55 32 城专属城主与登场短台词
   window.TAIKOU_CASTLE_LORDS = {
     '清洲城': { lordName: '织田信广', lordTitle: '清洲城主', portrait: 'assets/portraits/nobunaga.jpg', taunt: '想过清洲城，先接我三招！' },
-    '墨俣城': { lordName: '斋藤守将', lordTitle: '墨俣猛将', portrait: 'assets/portraits/shingen.jpg', taunt: '一夜造城？看你撑不撑得住！' },
+    '墨俣城': { lordName: '蜂须贺小六', lordTitle: '川并众首领', portrait: 'assets/portraits/koroku.jpg', taunt: '一夜造城？看你撑不撑得住！' },
     '岐阜城': { lordName: '斋藤龙兴', lordTitle: '稻叶山城主', portrait: 'assets/portraits/masamune.jpg', taunt: '天险山城，别想轻易破门！' },
     '小谷城': { lordName: '浅井长政', lordTitle: '北近江大名', portrait: 'assets/portraits/toshiie.jpg', taunt: '近江男儿，绝不后退！' },
     '安土城': { lordName: '织田信长', lordTitle: '天下人试炼', portrait: 'assets/portraits/nobunaga.jpg', taunt: '亮出你的真本事吧！' },
     '长浜城': { lordName: '羽柴秀长', lordTitle: '长浜守将', portrait: 'assets/portraits/hidenaga.jpg', taunt: '这关的问答可不简单。' },
-    '姬路城': { lordName: '黑田守将', lordTitle: '播磨智将', portrait: 'assets/portraits/hanbei.jpg', taunt: '白鹭城前，动动脑筋再出刀！' },
+    '姬路城': { lordName: '黑田官兵卫', lordTitle: '播州奇才', portrait: 'assets/portraits/kanbei.jpg', taunt: '白鹭城前，动动脑筋再出刀！' },
     '大坂城': { lordName: '丰臣守将', lordTitle: '黄金天守主', portrait: 'assets/portraits/tokichiro.jpg', taunt: '黄金大坂，谁能连破三盾？' },
     '伏见城': { lordName: '伏见奉行', lordTitle: '桃山城主', portrait: 'assets/portraits/sokyu.jpg', taunt: '桃山重地，先过我这关！' },
     '聚乐第': { lordName: '聚乐守将', lordTitle: '京畿大将', portrait: 'assets/portraits/rikyu.jpg', taunt: '话都说不利索，可进不了聚乐第。' },
@@ -321,13 +325,13 @@
     '冈山城': { lordName: '宇喜多秀家', lordTitle: '乌城城主', portrait: 'assets/portraits/toshiie.jpg', taunt: '黑乌城前，别手软！' },
     '广岛城': { lordName: '毛利辉元', lordTitle: '安艺大名', portrait: 'assets/portraits/hidenaga.jpg', taunt: '中国霸主在此，放马过来！' },
     '松山城': { lordName: '加藤嘉明', lordTitle: '伊予城主', portrait: 'assets/portraits/toshiie.jpg', taunt: '登山攻城，可没那么容易。' },
-    '熊本城': { lordName: '加藤清正', lordTitle: '筑城名将', portrait: 'assets/portraits/shingen.jpg', taunt: '我筑的城墙，你撞得开吗？' },
+    '熊本城': { lordName: '加藤清正', lordTitle: '筑城名将', portrait: 'assets/portraits/kiyomasa.jpg', taunt: '我筑的城墙，你撞得开吗？' },
     '松本城': { lordName: '石川数正', lordTitle: '乌城守将', portrait: 'assets/portraits/hanbei.jpg', taunt: '信浓黑漆天守，严阵以待！' },
     '上田城': { lordName: '真田昌幸', lordTitle: '上田军师', portrait: 'assets/portraits/hanbei.jpg', taunt: '来了上田，小心掉进计策里！' },
     '春日山城': { lordName: '上杉守将', lordTitle: '越后之龙', portrait: 'assets/portraits/toshiie.jpg', taunt: '越后军势，迎战！' },
     '金泽城': { lordName: '前田利家', lordTitle: '加贺百万石', portrait: 'assets/portraits/toshiie.jpg', taunt: '看你枪快还是嘴快！' },
     '小田原城': { lordName: '北条氏政', lordTitle: '相模狮子', portrait: 'assets/portraits/shingen.jpg', taunt: '天下第一坚城，来攻吧！' },
-    '江户城': { lordName: '德川守将', lordTitle: '关东幕府', portrait: 'assets/portraits/hidenaga.jpg', taunt: '忍得住，才能赢到底！' },
+    '江户城': { lordName: '德川家康', lordTitle: '三河大名', portrait: 'assets/portraits/ieyasu.jpg', taunt: '忍得住，才能赢到底！' },
     '骏府城': { lordName: '今川守将', lordTitle: '东海大将', portrait: 'assets/portraits/sokyu.jpg', taunt: '骏府门前，报上名来！' },
     '滨松城': { lordName: '德川老臣', lordTitle: '远江猛将', portrait: 'assets/portraits/shingen.jpg', taunt: '别大意，这三招不好接！' },
     '仙台城': { lordName: '伊达政宗', lordTitle: '奥州独眼龙', portrait: 'assets/portraits/masamune.jpg', taunt: '想赢独眼龙，拿出真功夫！' },
@@ -335,7 +339,7 @@
     '盛冈城': { lordName: '南部守将', lordTitle: '北陆城主', portrait: 'assets/portraits/hidenaga.jpg', taunt: '北部名城，休想轻易拿下！' },
     '弘前城': { lordName: '津轻守将', lordTitle: '津轻大将', portrait: 'assets/portraits/masamune.jpg', taunt: '樱花城下，比拼真刀真枪！' },
     '名护屋城': { lordName: '西国守将', lordTitle: '海港大将', portrait: 'assets/portraits/nobunaga.jpg', taunt: '海风呼啸，大军压境！' },
-    '福冈城': { lordName: '黑田长政', lordTitle: '筑前城主', portrait: 'assets/portraits/hanbei.jpg', taunt: '舞鹤城前，看你如何应答！' },
+    '福冈城': { lordName: '黑田长政', lordTitle: '筑前城主', portrait: 'assets/portraits/kanbei.jpg', taunt: '舞鹤城前，看你如何应答！' },
     '鹿儿岛城': { lordName: '岛津守将', lordTitle: '萨摩猛虎', portrait: 'assets/portraits/shingen.jpg', taunt: '萨摩隼人，正面硬拼！' },
     '高知城': { lordName: '长宗我部元亲', lordTitle: '土佐霸主', portrait: 'assets/portraits/masamune.jpg', taunt: '南海终战，敢不敢接招！' },
     '界港': { lordName: '津田宗及', lordTitle: '界港豪商', portrait: 'assets/portraits/sokyu.jpg', taunt: '商港重地，算清账再过去！' },
@@ -507,7 +511,8 @@
       currentCityId: 'kiyosu',
       unlockedDojos: [],
       bondDiscounts: {},
-      recentStoryWords: []
+      recentStoryWords: [],
+      riddleSolved: {}
     };
   }
 
@@ -547,8 +552,9 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v56';
+    st.version = 'v57';
     const validIds = getValidBookIds();
+    if (!st.riddleSolved || typeof st.riddleSolved !== 'object') st.riddleSolved = {};
 
     st.storyChapter = Math.max(1, Math.min(33, Math.floor(Number(st.storyChapter) || 1)));
     st.storyBeat = Math.max(0, Math.min(3, Math.floor(Number(st.storyBeat) || 0)));
@@ -964,6 +970,23 @@
 
     isStoryDojoActive() {
       return !!this._storyDojoActive;
+    },
+
+    isRiddleSolved(chapterId) {
+      return !!(this.state.riddleSolved && this.state.riddleSolved[chapterId]);
+    },
+
+    claimStoryRiddle(chapterId) {
+      if (!this.state.riddleSolved || typeof this.state.riddleSolved !== 'object') {
+        this.state.riddleSolved = {};
+      }
+      if (this.state.riddleSolved[chapterId]) {
+        return { firstTime: false, goldEarned: 0 };
+      }
+      this.state.riddleSolved[chapterId] = getTodayStr();
+      this.state.gold += 3;
+      this.save();
+      return { firstTime: true, goldEarned: 3 };
     },
 
     getStoryWordPool() {

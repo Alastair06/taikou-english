@@ -276,6 +276,94 @@
     else window.dojoApp?.replaySkill?.(skillId);
   }
 
+  function renderDialoguesInto(containerEl, beat) {
+    if (!containerEl || !beat) return;
+    const list = Array.isArray(beat.dialogues) && beat.dialogues.length > 0
+      ? beat.dialogues
+      : [{ side: 'npc', speaker: beat.speaker, portrait: beat.portrait, text: beat.line }];
+    containerEl.innerHTML = list.map(d => {
+      const isHero = d.side === 'hero';
+      return `
+        <div class="dialogue-row${isHero ? ' is-hero' : ' is-npc'}">
+          <img src="${d.portrait}" class="dialogue-avatar" alt="${d.speaker}">
+          <div class="dialogue-bubble">
+            <div class="dialogue-speaker">${d.speaker}</div>
+            <div class="dialogue-text">${d.text}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderRiddleInto(containerEl, ch, isReplay) {
+    if (!containerEl) return;
+    const riddle = ch && ch.riddle;
+    if (!riddle) {
+      containerEl.classList.add('hidden');
+      containerEl.innerHTML = '';
+      return;
+    }
+    const store = window.rushStore;
+    const alreadySolved = typeof store.isRiddleSolved === 'function' && store.isRiddleSolved(ch.id);
+    containerEl.classList.remove('hidden');
+    containerEl.innerHTML = `
+      <div class="riddle-head">
+        <span class="riddle-tag">${isReplay ? '重温猜谜' : (alreadySolved ? '已答对' : '互动抉择 +3贯')}</span>
+        <button type="button" class="riddle-en-btn" data-speak="${riddle.enSpeak.replace(/"/g, '&quot;')}">🔊 ${riddle.enText}</button>
+      </div>
+      <div class="riddle-q">${riddle.question}</div>
+      <div class="riddle-options">
+        ${riddle.options.map((opt, idx) => `
+          <button type="button" class="riddle-opt-btn" data-opt="${idx}">${opt.label}</button>
+        `).join('')}
+      </div>
+      <div class="riddle-feedback${alreadySolved && !isReplay ? ' is-ok' : ' hidden'}">${alreadySolved && !isReplay ? `✅ ${riddle.praise}` : ''}</div>
+    `;
+
+    const speakBtn = containerEl.querySelector('.riddle-en-btn');
+    if (speakBtn) {
+      speakBtn.onclick = () => window.rushApp?.speakText?.(speakBtn.dataset.speak);
+    }
+
+    const fb = containerEl.querySelector('.riddle-feedback');
+    const btns = containerEl.querySelectorAll('.riddle-opt-btn');
+    btns.forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.opt);
+        const opt = riddle.options[idx];
+        if (!opt) return;
+        btns.forEach(b => b.classList.remove('is-wrong'));
+        if (opt.correct) {
+          btn.classList.add('is-right');
+          btns.forEach(b => { b.disabled = true; });
+          window.rushApp?.playSfx?.('victory');
+          window.rushApp?.speakText?.(riddle.enSpeak);
+          let extraMsg = '';
+          if (!isReplay && typeof store.claimStoryRiddle === 'function') {
+            const res = store.claimStoryRiddle(ch.id);
+            if (res.firstTime) {
+              extraMsg = `（首通 +${res.goldEarned} 贯！）`;
+              window.rushApp?.renderHome?.();
+            }
+          } else if (isReplay) {
+            extraMsg = '（重温模式不重复给钱）';
+          }
+          if (fb) {
+            fb.className = 'riddle-feedback is-ok';
+            fb.textContent = `✅ ${riddle.praise}${extraMsg}`;
+          }
+        } else {
+          btn.classList.add('is-wrong');
+          window.rushApp?.playSfx?.('hit');
+          if (fb) {
+            fb.className = 'riddle-feedback is-warn';
+            fb.textContent = '再想想，点上方 🔊 听听英文线索！';
+          }
+        }
+      };
+    });
+  }
+
   function openStoryDispatch() {
     const store = window.rushStore;
     const ch = store.getCurrentChapter();
@@ -289,9 +377,15 @@
 
     document.getElementById('dispatch-title').textContent = `第 ${ch.id} 幕 · ${ch.title}`;
     document.getElementById('dispatch-sub').textContent = `第 ${beatIdx + 1}/4 折「${beat.title}」 · ${city ? city.name : ''}`;
-    document.getElementById('dispatch-avatar').src = beat.portrait;
-    document.getElementById('dispatch-speaker').textContent = beat.speaker;
-    document.getElementById('dispatch-line').textContent = `「${beat.line}」`;
+    renderDialoguesInto(document.getElementById('dispatch-dialogues'), beat);
+
+    const riddleBox = document.getElementById('dispatch-riddle-box');
+    if (ch.riddle && ch.riddle.beatIdx === beatIdx) {
+      renderRiddleInto(riddleBox, ch, false);
+    } else if (riddleBox) {
+      riddleBox.classList.add('hidden');
+      riddleBox.innerHTML = '';
+    }
 
     const dotsEl = document.getElementById('dispatch-beat-dots');
     if (dotsEl) {
@@ -375,14 +469,20 @@
         const cls = done ? ' is-done' : (isCur ? ' is-cur' : ' is-locked');
         const city = getCityById(c.cityId);
         const badge = done ? '<span class="chronicle-stamp">完</span>' : (isCur ? `<span class="chronicle-cur-tag">第${(store.state.storyBeat || 0) + 1}/4折</span>` : '<span class="chronicle-lock">未到</span>');
+        const clickAttr = done
+          ? `onclick="window.taikouMap.openChronicleReplay(${c.id}, 0)"`
+          : (isCur ? 'onclick="window.rushApp.closeModal(\'modal-chronicle\');window.taikouMap.goToMainStory()"' : '');
+        const factHtml = (done && c.historyFact) ? `<div class="chronicle-fact">📜 ${c.historyFact} <span class="chronicle-replay-hint">点击重温</span></div>` : '';
+        const riddleTag = c.riddle ? '<span class="chronicle-riddle-tag">中英猜谜</span>' : '';
         return `
-          <div class="chronicle-item${cls}" ${isCur ? 'onclick="window.rushApp.closeModal(\'modal-chronicle\');window.taikouMap.goToMainStory()"' : ''}>
+          <div class="chronicle-item${cls}" ${clickAttr}>
             <div class="chronicle-item-head">
               <span class="chronicle-num num">第${c.id}幕</span>
-              <span class="chronicle-title">${c.title}</span>
+              <span class="chronicle-title">${c.title} ${riddleTag}</span>
               ${badge}
             </div>
             <div class="chronicle-desc">${city ? `📍${city.name} · ` : ''}${c.summary}</div>
+            ${factHtml}
             ${c.bondReward ? `<div class="chronicle-bond">🎁 ${c.bondReward.label}</div>` : ''}
           </div>
         `;
@@ -401,6 +501,38 @@
     window.rushApp?.openModal?.('modal-chronicle');
   }
 
+  function openChronicleReplay(chapterId, beatIdx = 0) {
+    const ch = (window.TAIKOU_CHRONICLE || []).find(c => c.id === Number(chapterId));
+    if (!ch) return;
+    const safeIdx = Math.max(0, Math.min(ch.beats.length - 1, Number(beatIdx) || 0));
+    const beat = ch.beats[safeIdx];
+    const city = getCityById(ch.cityId);
+
+    document.getElementById('replay-title').textContent = `第 ${ch.id} 幕 · ${ch.title}`;
+    document.getElementById('replay-sub').textContent = `${city ? city.name : ''} · 重温模式（不重复发赏金）`;
+    const factEl = document.getElementById('replay-history-fact');
+    if (factEl) {
+      factEl.textContent = ch.historyFact ? `📜 史实小典故：${ch.historyFact}` : ch.summary;
+    }
+
+    const tabsEl = document.getElementById('replay-beat-tabs');
+    if (tabsEl) {
+      tabsEl.innerHTML = ch.beats.map((b, i) => `
+        <button type="button" class="replay-beat-tab${i === safeIdx ? ' is-active' : ''}" onclick="window.taikouMap.openChronicleReplay(${ch.id}, ${i})">${b.icon} 第${i + 1}折</button>
+      `).join('');
+    }
+
+    renderDialoguesInto(document.getElementById('replay-dialogues'), beat);
+    const riddleBox = document.getElementById('replay-riddle-box');
+    if (ch.riddle) renderRiddleInto(riddleBox, ch, true);
+    else if (riddleBox) {
+      riddleBox.classList.add('hidden');
+      riddleBox.innerHTML = '';
+    }
+
+    window.rushApp?.openModal?.('modal-chronicle-replay');
+  }
+
   window.taikouMap = {
     renderMap,
     travelToCity,
@@ -410,6 +542,7 @@
     openStoryDispatch,
     acceptStoryBeat,
     openChronicleModal,
+    openChronicleReplay,
     getCityById
   };
 })();
