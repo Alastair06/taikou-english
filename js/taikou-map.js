@@ -15,23 +15,89 @@
   };
 
   let travelTimer = null;
+  let hasCenteredOnce = false;
+  let dragPanBound = false;
+  let resizeTimer = null;
 
   function getCityById(cityId) {
     const list = window.TAIKOU_MAP_CITIES || [];
     return list.find(c => c.id === cityId) || list[0];
   }
 
-  function centerBoardOnCity(city) {
+  function centerBoardOnCity(city, immediate = false, pairCity = null) {
     const stage = document.getElementById('world-map-stage');
     const board = document.getElementById('world-map-board');
     if (!stage || !board || !city) return;
-    if (board.scrollWidth <= stage.clientWidth + 4) return;
-    const targetX = (city.x / 100) * board.clientWidth - stage.clientWidth / 2;
-    const targetY = (city.y / 100) * board.clientHeight - stage.clientHeight / 2;
+    if (board.clientWidth <= stage.clientWidth + 4 && board.clientHeight <= stage.clientHeight + 4) return;
+
+    let focusX = city.x;
+    let focusY = city.y;
+    if (pairCity && pairCity.id !== city.id) {
+      const distPx = Math.abs(pairCity.x - city.x) / 100 * board.clientWidth;
+      if (distPx < stage.clientWidth * 0.7) {
+        focusX = (city.x + pairCity.x) / 2;
+        focusY = (city.y + pairCity.y) / 2;
+      }
+    }
+
+    const targetX = (focusX / 100) * board.clientWidth - stage.clientWidth / 2;
+    const targetY = (focusY / 100) * board.clientHeight - stage.clientHeight / 2;
     stage.scrollTo({
       left: Math.max(0, targetX),
       top: Math.max(0, targetY),
-      behavior: 'smooth'
+      behavior: immediate ? 'auto' : 'smooth'
+    });
+  }
+
+  function bindStageInteractions() {
+    if (dragPanBound) return;
+    const stage = document.getElementById('world-map-stage');
+    if (!stage) return;
+    dragPanBound = true;
+
+    let isDown = false;
+    let startX = 0;
+    let startY = 0;
+    let startScrollLeft = 0;
+    let startScrollTop = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target.closest('button')) return;
+      isDown = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      startScrollLeft = stage.scrollLeft;
+      startScrollTop = stage.scrollTop;
+      stage.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      stage.scrollLeft = startScrollLeft - (e.clientX - startX);
+      stage.scrollTop = startScrollTop - (e.clientY - startY);
+    });
+
+    const endDrag = () => {
+      if (!isDown) return;
+      isDown = false;
+      stage.classList.remove('is-dragging');
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const store = window.rushStore;
+        if (!store) return;
+        const ch = store.getCurrentChapter();
+        const storyCity = ch && store.isCityUnlocked(ch.cityId) ? getCityById(ch.cityId) : null;
+        const curCityId = store.isCityUnlocked(store.state.currentCityId)
+          ? store.state.currentCityId
+          : (storyCity ? storyCity.id : 'kiyosu');
+        centerBoardOnCity(getCityById(curCityId), true, storyCity);
+      }, 100);
     });
   }
 
@@ -69,6 +135,7 @@
     if (!board) return;
 
     renderStoryHud();
+    bindStageInteractions();
 
     const citiesLayer = document.getElementById('map-cities-layer');
     const fogLayer = document.getElementById('map-fog-layer');
@@ -124,7 +191,7 @@
       if (bounties.length > 0) {
         const bw = bounties[0];
         encounterLayer.innerHTML = `
-          <button type="button" class="map-encounter-pin" style="left:50%;top:74%;" onclick="window.rushApp.startRoadBountyEncounter()">
+          <button type="button" class="map-encounter-pin" style="left:54%;top:82%;" onclick="window.rushApp.startRoadBountyEncounter()">
             <span class="encounter-icon">🚨</span>
             <span class="encounter-label">通缉·${bw.en}</span>
           </button>
@@ -145,7 +212,25 @@
       if (img) img.src = gen.portrait;
       const mountEl = document.getElementById('map-hero-pin-mount');
       if (mountEl) mountEl.textContent = mounted ? '🐎' : '';
-      setTimeout(() => centerBoardOnCity(curCity), 80);
+      const storyCity = ch && store.isCityUnlocked(ch.cityId) ? getCityById(ch.cityId) : null;
+      const immediate = !hasCenteredOnce;
+      hasCenteredOnce = true;
+      requestAnimationFrame(() => centerBoardOnCity(curCity, immediate, storyCity));
+      setTimeout(() => centerBoardOnCity(curCity, immediate, storyCity), 120);
+    }
+
+    // 5. 同步底栏主按钮文案与绘卷进度角标
+    const learnTxt = document.getElementById('btn-home-learn-text');
+    if (learnTxt) {
+      const beat = typeof store.getCurrentBeat === 'function' ? store.getCurrentBeat() : null;
+      learnTxt.textContent = ch && beat
+        ? (beat.kind === 'siege' ? `第${ch.id}幕·攻城` : `第${ch.id}幕·出发`)
+        : '自由巡礼';
+    }
+    const chronBadge = document.getElementById('home-chronicle-badge');
+    if (chronBadge) {
+      const doneCnt = Object.keys(store.state.completedChapters || {}).length;
+      chronBadge.textContent = `${doneCnt}/32`;
     }
   }
 

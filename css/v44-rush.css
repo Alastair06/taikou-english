@@ -2807,22 +2807,40 @@ body.theme-dark .home-castle-strip {
   font-size: 13px;
 }
 
+/* 中部自由大地图外壳 */
+.world-map-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  background: radial-gradient(ellipse at center, #4A3423 0%, #2B1D13 100%);
+}
+
 /* 中部自由大地图 */
 .world-map-stage {
   position: relative;
   flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  background: #234756;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  container-type: size;
+  cursor: grab;
+}
+
+.world-map-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .map-story-hud {
-  position: fixed;
-  top: calc(108px + env(safe-area-inset-top, 0px));
+  position: absolute;
+  top: 10px;
   left: 10px;
   z-index: 18;
   background: rgba(250, 249, 246, 0.94);
@@ -2831,7 +2849,7 @@ body.theme-dark .home-castle-strip {
   padding: 6px 10px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
   cursor: pointer;
-  max-width: calc(100vw - 20px);
+  max-width: calc(100% - 20px);
 }
 
 body.theme-dark .map-story-hud {
@@ -2900,8 +2918,10 @@ body.theme-dark .map-story-hud {
 
 .world-map-board {
   position: relative;
-  width: 100%;
-  min-width: 780px;
+  height: 100cqh;
+  width: calc(100cqh * 16 / 9);
+  min-width: 0;
+  max-height: none;
   aspect-ratio: 16 / 9;
   flex-shrink: 0;
   user-select: none;
@@ -2958,15 +2978,15 @@ body.theme-dark .map-story-hud {
 }
 
 .city-pin-dot {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: rgba(255, 252, 245, 0.94);
   border: 2px solid #78350F;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 13px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
 }
 
@@ -2987,9 +3007,9 @@ body.theme-dark .map-story-hud {
 }
 
 .city-pin-name {
-  background: rgba(28, 25, 23, 0.84);
+  background: rgba(28, 25, 23, 0.86);
   color: #FAF8F5;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 800;
@@ -3000,7 +3020,7 @@ body.theme-dark .map-story-hud {
 .city-story-flame {
   background: #C83E2B;
   color: #FFFFFF;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 800;
@@ -3011,7 +3031,7 @@ body.theme-dark .map-story-hud {
 .city-home-tag {
   background: #D97706;
   color: #FFFFFF;
-  padding: 0 5px;
+  padding: 1px 5px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 800;
@@ -3040,7 +3060,7 @@ body.theme-dark .map-story-hud {
 
 .map-hero-pin {
   position: absolute;
-  transform: translate(-50%, -120%);
+  transform: translate(12%, -108%);
   z-index: 12;
   pointer-events: none;
   transition: left 0.48s var(--ease-damping), top 0.48s var(--ease-damping);
@@ -3054,13 +3074,13 @@ body.theme-dark .map-story-hud {
 }
 
 @keyframes heroHop {
-  from { transform: translate(-50%, -120%); }
-  to { transform: translate(-50%, -138%); }
+  from { transform: translate(12%, -108%); }
+  to { transform: translate(12%, -124%); }
 }
 
 .map-hero-pin-img {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   object-fit: cover;
   border: 2.5px solid #FACC15;
@@ -3365,20 +3385,57 @@ body.theme-dark .map-story-hud {
   color: #B45309;
 }
 
-@media (min-width: 760px) {
+@media (min-aspect-ratio: 1/1) and (min-width: 760px) {
   .world-map-stage {
     justify-content: center;
   }
 
   .world-map-board {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: auto;
     min-width: 0;
-    width: min(100%, 1080px);
-    max-height: 100%;
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .map-topbar {
+    padding: max(6px, env(safe-area-inset-top, 6px)) 10px 7px;
   }
 
-  .map-story-hud {
-    top: 108px;
-    left: 16px;
+  .map-hero-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .map-hero-name {
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 96px;
+  }
+
+  .rank-badge {
+    font-size: 13px;
+    padding: 1px 6px;
+  }
+
+  .map-hero-nums {
+    gap: 6px;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-tools {
+    gap: 4px;
+  }
+
+  .tool-btn {
+    padding: 5px 8px;
+    font-size: 13px;
+    min-height: 32px;
   }
 }
 

@@ -24,21 +24,21 @@
 
   window.TAIKOU_MAP_REGIONS = [
     { id: 'owari_kinki', name: '尾张·美浓·近畿', unlockChapter: 1, fogX: 50, fogY: 56 },
-    { id: 'chugoku_shikoku', name: '中国·四国', unlockChapter: 9, fogX: 27, fogY: 68 },
-    { id: 'koshin_hokuriku', name: '甲信·北陆', unlockChapter: 17, fogX: 65, fogY: 38 },
-    { id: 'kanto_tokai', name: '关东·东海', unlockChapter: 21, fogX: 71, fogY: 59 },
-    { id: 'oshu_kyushu', name: '奥州·九州', unlockChapter: 25, fogX: 79, fogY: 29 }
+    { id: 'chugoku_shikoku', name: '中国·四国', unlockChapter: 9, fogX: 25, fogY: 67 },
+    { id: 'koshin_hokuriku', name: '甲信·北陆', unlockChapter: 17, fogX: 66, fogY: 36 },
+    { id: 'kanto_tokai', name: '关东·东海', unlockChapter: 21, fogX: 73, fogY: 59 },
+    { id: 'oshu_kyushu', name: '奥州·九州', unlockChapter: 25, fogX: 80, fogY: 28 }
   ];
 
   window.TAIKOU_MAP_CITIES = [
     {
-      id: 'kiyosu', name: '清洲城', region: 'owari_kinki', x: 58, y: 63, themeIdx: 1,
+      id: 'kiyosu', name: '清洲城', region: 'owari_kinki', x: 58, y: 68, themeIdx: 1,
       sceneLabel: '尾张晴樱', hostName: '织田信长', hostTitle: '尾张大将',
       hostPortrait: P.nobunaga, greeting: '来了？今天把这批词斩干净！',
       dojoSkill: 'bamboo', dojoLabel: '剑术斩竹'
     },
     {
-      id: 'sunomata', name: '墨俣城', region: 'owari_kinki', x: 52, y: 55, themeIdx: 2,
+      id: 'sunomata', name: '墨俣城', region: 'owari_kinki', x: 53, y: 56, themeIdx: 2,
       sceneLabel: '落日河岸', hostName: '蜂须贺小六', hostTitle: '川并众首领',
       hostPortrait: P.koroku, greeting: '圆木备好了，趁天黑一起垒城！',
       dojoSkill: 'castle', dojoLabel: '墨俣筑城'
@@ -50,91 +50,91 @@
       dojoSkill: 'speech', dojoLabel: '辩才跟读'
     },
     {
-      id: 'sakai', name: '界港', region: 'owari_kinki', x: 40, y: 68, themeIdx: 4,
+      id: 'sakai', name: '界港', region: 'owari_kinki', x: 41, y: 75, themeIdx: 4,
       sceneLabel: '界港夜灯', hostName: '津田宗及', hostTitle: '界港豪商',
       hostPortrait: P.sokyu, greeting: '货船刚到港，试试听音打靶？',
       dojoSkill: 'gun', dojoLabel: '铁炮打靶', hasMarket: true
     },
     {
-      id: 'kyoto', name: '京之町', region: 'owari_kinki', x: 41, y: 55, themeIdx: 1,
+      id: 'kyoto', name: '京之町', region: 'owari_kinki', x: 45, y: 56, themeIdx: 1,
       sceneLabel: '古都茶庭', hostName: '千利休', hostTitle: '天下茶圣',
       hostPortrait: P.rikyu, greeting: '坐下喝碗茶，用英语聊两句。',
       dojoSkill: 'tea', dojoLabel: '茶道奉茶'
     },
     {
-      id: 'nagahama', name: '长浜城', region: 'owari_kinki', x: 47, y: 44, themeIdx: 3,
+      id: 'nagahama', name: '长浜城', region: 'owari_kinki', x: 47, y: 42, themeIdx: 3,
       sceneLabel: '湖畔竹林', hostName: '宁宁', hostTitle: '北政所',
       hostPortrait: P.nene, greeting: '虎之助和市松都来练字啦，一起吧！',
       dojoSkill: 'ninja', dojoLabel: '忍术翻牌', hasBlitz: true
     },
     {
-      id: 'himeji', name: '姬路城', region: 'chugoku_shikoku', x: 38, y: 63, themeIdx: 2,
+      id: 'himeji', name: '姬路城', region: 'chugoku_shikoku', x: 39, y: 52, themeIdx: 2,
       sceneLabel: '白鹭夕霞', hostName: '黑田官兵卫', hostTitle: '播州奇才',
       hostPortrait: P.kanbei, greeting: '这城借你当西征大本营！',
       dojoSkill: 'speech', dojoLabel: '辩才跟读'
     },
     {
-      id: 'okayama', name: '冈山城', region: 'chugoku_shikoku', x: 33, y: 64, themeIdx: 2,
+      id: 'okayama', name: '冈山城', region: 'chugoku_shikoku', x: 34, y: 62, themeIdx: 2,
       sceneLabel: '乌城晚照', hostName: '宇喜多秀家', hostTitle: '备前少年',
       hostPortrait: P.toshiie, greeting: '义父放心，我守着这儿呢！',
       dojoSkill: 'castle', dojoLabel: '墨俣筑城'
     },
     {
-      id: 'hiroshima', name: '广岛城', region: 'chugoku_shikoku', x: 27, y: 65, themeIdx: 3,
+      id: 'hiroshima', name: '广岛城', region: 'chugoku_shikoku', x: 26, y: 61, themeIdx: 3,
       sceneLabel: '濑户海风', hostName: '毛利辉元', hostTitle: '安艺大名',
       hostPortrait: P.shingen, greeting: '想过濑户内海，先听响再开枪！',
       dojoSkill: 'gun', dojoLabel: '铁炮打靶'
     },
     {
-      id: 'kochi', name: '高知城', region: 'chugoku_shikoku', x: 31, y: 74, themeIdx: 4,
+      id: 'kochi', name: '高知城', region: 'chugoku_shikoku', x: 31, y: 76, themeIdx: 4,
       sceneLabel: '南海夜潮', hostName: '长宗我部元亲', hostTitle: '土佐霸主',
       hostPortrait: P.masamune, greeting: '海风大，出刀可得比平时快！',
       dojoSkill: 'bamboo', dojoLabel: '剑术斩竹'
     },
     {
-      id: 'kanazawa', name: '金泽城', region: 'koshin_hokuriku', x: 52, y: 45, themeIdx: 3,
+      id: 'kanazawa', name: '金泽城', region: 'koshin_hokuriku', x: 55, y: 33, themeIdx: 3,
       sceneLabel: '北陆晴雪', hostName: '前田利家', hostTitle: '加贺百万石',
       hostPortrait: P.toshiie, greeting: '老伙计，比比咱俩谁斩得准！',
       dojoSkill: 'bamboo', dojoLabel: '剑术斩竹'
     },
     {
-      id: 'ueda', name: '上田城', region: 'koshin_hokuriku', x: 59, y: 50, themeIdx: 2,
+      id: 'ueda', name: '上田城', region: 'koshin_hokuriku', x: 64, y: 43, themeIdx: 2,
       sceneLabel: '信浓秋枫', hostName: '真田昌幸', hostTitle: '上田军师',
       hostPortrait: P.hanbei, greeting: '记性不好，可破不了我的翻牌阵。',
       dojoSkill: 'ninja', dojoLabel: '忍术翻牌'
     },
     {
-      id: 'kai', name: '甲斐', region: 'koshin_hokuriku', x: 60, y: 58, themeIdx: 2,
+      id: 'kai', name: '甲斐', region: 'koshin_hokuriku', x: 65, y: 55, themeIdx: 2,
       sceneLabel: '甲斐夕照', hostName: '武田信玄', hostTitle: '甲斐之虎',
       hostPortrait: P.shingen, greeting: '不动如山，听清再动！',
       dojoSkill: 'gun', dojoLabel: '铁炮打靶'
     },
     {
-      id: 'osaka', name: '大坂城', region: 'kanto_tokai', x: 45, y: 65, themeIdx: 1,
+      id: 'osaka', name: '大坂城', region: 'kanto_tokai', x: 49, y: 68, themeIdx: 1,
       sceneLabel: '黄金天守', hostName: '丰臣秀吉', hostTitle: '大坂城主',
       hostPortrait: P.hero, greeting: '这就是咱们亲手盖起来的天下雄城！',
       dojoSkill: 'castle', dojoLabel: '墨俣筑城', isHomeCastle: true
     },
     {
-      id: 'odawara', name: '小田原城', region: 'kanto_tokai', x: 64, y: 63, themeIdx: 4,
+      id: 'odawara', name: '小田原城', region: 'kanto_tokai', x: 66, y: 69, themeIdx: 4,
       sceneLabel: '相模夜灯', hostName: '北条氏政', hostTitle: '相模狮子',
       hostPortrait: P.shingen, greeting: '坚城在前，看你一夜能不能造出新墙！',
       dojoSkill: 'castle', dojoLabel: '墨俣筑城'
     },
     {
-      id: 'edo', name: '江户城', region: 'kanto_tokai', x: 68, y: 58, themeIdx: 3,
+      id: 'edo', name: '江户城', region: 'kanto_tokai', x: 73, y: 57, themeIdx: 3,
       sceneLabel: '关东海晴', hostName: '德川家康', hostTitle: '三河名将',
       hostPortrait: P.ieyasu, greeting: '沉住气，喝口热茶再慢慢答。',
       dojoSkill: 'tea', dojoLabel: '茶道奉茶'
     },
     {
-      id: 'sendai', name: '仙台城', region: 'oshu_kyushu', x: 72, y: 40, themeIdx: 3,
+      id: 'sendai', name: '仙台城', region: 'oshu_kyushu', x: 74, y: 40, themeIdx: 3,
       sceneLabel: '奥州飞雪', hostName: '伊达政宗', hostTitle: '独眼龙',
       hostPortrait: P.masamune, greeting: '晚来一步，让我听听你的英语口音！',
       dojoSkill: 'speech', dojoLabel: '辩才跟读'
     },
     {
-      id: 'kumamoto', name: '熊本城', region: 'oshu_kyushu', x: 20, y: 74, themeIdx: 2,
+      id: 'kumamoto', name: '熊本城', region: 'oshu_kyushu', x: 20, y: 73, themeIdx: 2,
       sceneLabel: '肥后赤霞', hostName: '加藤清正', hostTitle: '筑城虎将',
       hostPortrait: P.kiyomasa, greeting: '石垣要砌得牢，字母一个也不能漏！',
       dojoSkill: 'castle', dojoLabel: '墨俣筑城'

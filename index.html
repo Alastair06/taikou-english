@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=58">
+  <link rel="stylesheet" href="css/v44-rush.css?v=59">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -101,19 +101,21 @@
       </div>
     </div>
 
-    <main class="world-map-stage" id="world-map-stage">
+    <div class="world-map-shell">
       <div class="map-story-hud" id="map-story-hud" onclick="window.taikouMap.openStoryDispatch()"></div>
-      <div class="world-map-board" id="world-map-board">
-        <img src="assets/ui/antique_japan_map.jpg" class="world-map-img" alt="天下统一国绘图" draggable="false">
-        <div class="map-fog-layer" id="map-fog-layer"></div>
-        <div class="map-cities-layer" id="map-cities-layer"></div>
-        <div class="map-encounter-layer" id="map-encounter-layer"></div>
-        <div class="map-hero-pin" id="map-hero-pin">
-          <span class="map-hero-pin-mount" id="map-hero-pin-mount"></span>
-          <img id="map-hero-pin-img" src="assets/portraits/tokichiro.jpg" class="map-hero-pin-img" alt="主角">
+      <main class="world-map-stage" id="world-map-stage">
+        <div class="world-map-board" id="world-map-board">
+          <img src="assets/ui/antique_japan_map.jpg" class="world-map-img" alt="天下统一国绘图" draggable="false">
+          <div class="map-fog-layer" id="map-fog-layer"></div>
+          <div class="map-cities-layer" id="map-cities-layer"></div>
+          <div class="map-encounter-layer" id="map-encounter-layer"></div>
+          <div class="map-hero-pin" id="map-hero-pin">
+            <span class="map-hero-pin-mount" id="map-hero-pin-mount"></span>
+            <img id="map-hero-pin-img" src="assets/portraits/tokichiro.jpg" class="map-hero-pin-img" alt="主角">
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
 
     <footer class="map-bottom-dock">
       <button type="button" class="map-dock-btn is-primary" id="btn-home-learn" onclick="window.taikouMap.goToMainStory()">
@@ -536,8 +538,8 @@
       const hadController = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         try {
-          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v58') !== '1') {
-            sessionStorage.setItem('taikou_sw_reloaded_v58', '1');
+          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v59') !== '1') {
+            sessionStorage.setItem('taikou_sw_reloaded_v59', '1');
             window.location.reload();
           }
         } catch (err) {}
@@ -556,8 +558,8 @@
       const topbar = document.querySelector('.map-topbar');
       if (topbar && window.getComputedStyle(topbar).display !== 'flex') {
         try {
-          if (sessionStorage.getItem('taikou_css_heal_v58') !== '1') {
-            sessionStorage.setItem('taikou_css_heal_v58', '1');
+          if (sessionStorage.getItem('taikou_css_heal_v59') !== '1') {
+            sessionStorage.setItem('taikou_css_heal_v59', '1');
             if ('caches' in window) {
               caches.keys()
                 .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
@@ -571,15 +573,15 @@
     });
   </script>
 
-  <script src="js/words-data.js?v=58"></script>
-  <script src="js/speech.js?v=58"></script>
-  <script src="js/curriculum-extra.js?v=58"></script>
-  <script src="js/curriculum-data.js?v=58"></script>
-  <script src="js/taikou-chronicle.js?v=58"></script>
-  <script src="js/rush-store.js?v=58"></script>
-  <script src="js/rush-engine.js?v=58"></script>
-  <script src="js/taikou-map.js?v=58"></script>
-  <script src="js/dojo-games.js?v=58"></script>
-  <script src="js/dojo-extra.js?v=58"></script>
+  <script src="js/words-data.js?v=59"></script>
+  <script src="js/speech.js?v=59"></script>
+  <script src="js/curriculum-extra.js?v=59"></script>
+  <script src="js/curriculum-data.js?v=59"></script>
+  <script src="js/taikou-chronicle.js?v=59"></script>
+  <script src="js/rush-store.js?v=59"></script>
+  <script src="js/rush-engine.js?v=59"></script>
+  <script src="js/taikou-map.js?v=59"></script>
+  <script src="js/dojo-games.js?v=59"></script>
+  <script src="js/dojo-extra.js?v=59"></script>
 </body>
 </html>
