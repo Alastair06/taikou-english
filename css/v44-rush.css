@@ -3998,6 +3998,30 @@ body.theme-dark .town-quest-text {
   gap: 6px;
 }
 
+.town-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 42px);
+  grid-template-rows: repeat(2, 34px);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.town-dpad .town-walk-btn {
+  min-height: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 10px;
+  touch-action: none;
+}
+
+.town-dpad .is-up { grid-column: 2; grid-row: 1; }
+.town-dpad .is-left { grid-column: 1; grid-row: 2; }
+.town-dpad .is-down { grid-column: 2; grid-row: 2; }
+.town-dpad .is-right { grid-column: 3; grid-row: 2; }
+
 .town-walk-btn,
 .town-quick-btn {
   min-height: 44px;
