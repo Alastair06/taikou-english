@@ -130,7 +130,13 @@
     }
     document.getElementById('screen-dojo')?.classList.add('hidden');
     if (toHome) {
-      window.rushApp?.renderHome?.();
+      const retCity = window.taikouTown?.getReturnCityId?.();
+      if (retCity && window.taikouTown?.enterCity) {
+        window.taikouTown.clearReturnCity();
+        window.taikouTown.enterCity(retCity);
+      } else {
+        window.rushApp?.renderHome?.();
+      }
     }
   }
 

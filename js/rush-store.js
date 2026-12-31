@@ -512,7 +512,11 @@
       unlockedDojos: [],
       bondDiscounts: {},
       recentStoryWords: [],
-      riddleSolved: {}
+      riddleSolved: {},
+      townChatDate: '',
+      townChatClaimed: {},
+      townChestDate: '',
+      townChestClaimed: {}
     };
   }
 
@@ -552,9 +556,19 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v57';
+    st.version = 'v60';
     const validIds = getValidBookIds();
     if (!st.riddleSolved || typeof st.riddleSolved !== 'object') st.riddleSolved = {};
+    if (!st.townChatClaimed || typeof st.townChatClaimed !== 'object') st.townChatClaimed = {};
+    if (!st.townChestClaimed || typeof st.townChestClaimed !== 'object') st.townChestClaimed = {};
+    if (st.townChatDate !== getTodayStr()) {
+      st.townChatDate = getTodayStr();
+      st.townChatClaimed = {};
+    }
+    if (st.townChestDate !== getTodayStr()) {
+      st.townChestDate = getTodayStr();
+      st.townChestClaimed = {};
+    }
 
     st.storyChapter = Math.max(1, Math.min(33, Math.floor(Number(st.storyChapter) || 1)));
     st.storyBeat = Math.max(0, Math.min(3, Math.floor(Number(st.storyBeat) || 0)));
@@ -987,6 +1001,54 @@
       this.state.gold += 3;
       this.save();
       return { firstTime: true, goldEarned: 3 };
+    },
+
+    hasTownChatClaimed(cityId) {
+      const today = getTodayStr();
+      if (this.state.townChatDate !== today) return false;
+      return !!(this.state.townChatClaimed && this.state.townChatClaimed[cityId]);
+    },
+
+    claimTownChatReward(cityId) {
+      const today = getTodayStr();
+      if (this.state.townChatDate !== today) {
+        this.state.townChatDate = today;
+        this.state.townChatClaimed = {};
+      }
+      if (!this.state.townChatClaimed || typeof this.state.townChatClaimed !== 'object') {
+        this.state.townChatClaimed = {};
+      }
+      if (this.state.townChatClaimed[cityId]) {
+        return { firstTime: false, goldEarned: 0 };
+      }
+      this.state.townChatClaimed[cityId] = today;
+      this.state.gold += 2;
+      this.save();
+      return { firstTime: true, goldEarned: 2 };
+    },
+
+    hasTownChestClaimed(cityId) {
+      const today = getTodayStr();
+      if (this.state.townChestDate !== today) return false;
+      return !!(this.state.townChestClaimed && this.state.townChestClaimed[cityId]);
+    },
+
+    claimTownChestReward(cityId) {
+      const today = getTodayStr();
+      if (this.state.townChestDate !== today) {
+        this.state.townChestDate = today;
+        this.state.townChestClaimed = {};
+      }
+      if (!this.state.townChestClaimed || typeof this.state.townChestClaimed !== 'object') {
+        this.state.townChestClaimed = {};
+      }
+      if (this.state.townChestClaimed[cityId]) {
+        return { firstTime: false, goldEarned: 0 };
+      }
+      this.state.townChestClaimed[cityId] = today;
+      this.state.gold += 1;
+      this.save();
+      return { firstTime: true, goldEarned: 1 };
     },
 
     getStoryWordPool() {

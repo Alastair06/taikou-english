@@ -264,8 +264,13 @@
     travelTimer = setTimeout(() => {
       heroPin?.classList.remove('is-walking');
       renderMap();
-      if (openDispatch) openStoryDispatch();
-      else if (openAfter) openCityModal(cityId);
+      if (openDispatch) {
+        if (window.taikouTown?.enterCity) window.taikouTown.enterCity(cityId, { autoWalkToMain: true });
+        else openStoryDispatch();
+      } else if (openAfter) {
+        if (window.taikouTown?.enterCity) window.taikouTown.enterCity(cityId);
+        else openCityModal(cityId);
+      }
     }, delay);
   }
 

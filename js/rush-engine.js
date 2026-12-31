@@ -114,6 +114,8 @@
     phase: 'idle', // idle | warmup | running | gate | boss | summary | blitz
     hp: 5,
     maxHp: 5,
+    lastRenderedHp: -1,
+    heartFlashTimer: null,
     combo: 0,
     maxCombo: 0,
     score: 0,
@@ -382,6 +384,8 @@
       clearTimeout(nextQuestionTimer);
       nextQuestionTimer = null;
     }
+    window.taikouTown?.stopLoop?.();
+    document.getElementById('screen-town')?.classList.add('hidden');
     document.getElementById('screen-home')?.classList.remove('hidden');
     document.getElementById('screen-battle')?.classList.add('hidden');
     document.getElementById('screen-dojo')?.classList.add('hidden');
@@ -511,6 +515,8 @@
 
   function showBattleScreen() {
     state.screen = 'battle';
+    window.taikouTown?.stopLoop?.();
+    document.getElementById('screen-town')?.classList.add('hidden');
     document.getElementById('screen-home')?.classList.add('hidden');
     document.getElementById('screen-battle')?.classList.remove('hidden');
     resizeCanvas();
@@ -558,6 +564,7 @@
     state.gateHitAnim = 0;
     state.castleStampAnim = 0;
     state.hp = state.maxHp;
+    state.lastRenderedHp = state.maxHp;
     state.hanbeiShieldLeft = 0;
     state.hanbeiWard = 0;
     state.ultCharge = 0;
@@ -1189,10 +1196,78 @@
     });
   }
 
+  const HEART_SVG = '<svg viewBox="0 0 24 24" class="heart-svg" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+  function renderBattleHearts(prevHp, curHp, maxHp) {
+    const bar = document.getElementById('battle-hearts-bar');
+    const hpPill = document.getElementById('hud-hp');
+    const vignette = document.getElementById('battle-danger-vignette');
+    const isBlitz = state.phase === 'blitz';
+    if (hpPill) {
+      hpPill.classList.toggle('hidden', !isBlitz);
+      if (isBlitz) hpPill.textContent = `斩敌 ${state.blitzKills}`;
+    }
+    if (!bar) return;
+    bar.classList.toggle('hidden', isBlitz);
+    if (isBlitz) {
+      vignette?.classList.remove('is-danger', 'is-hit');
+      return;
+    }
+
+    const total = Math.max(1, Number(maxHp) || 5);
+    const fullCount = Math.max(0, Math.min(total, Number(curHp) || 0));
+    const hurt = prevHp >= 0 && fullCount < prevHp;
+    const healed = prevHp >= 0 && fullCount > prevHp;
+
+    const parts = [];
+    for (let i = 0; i < total; i++) {
+      const isFull = i < fullCount;
+      let cls = isFull ? 'battle-heart is-full' : 'battle-heart is-empty';
+      if (hurt && i >= fullCount && i < prevHp) cls += ' is-breaking';
+      if (healed && i >= prevHp && i < fullCount) cls += ' is-healing';
+      parts.push(`<span class="${cls}">${HEART_SVG}</span>`);
+    }
+    bar.innerHTML = parts.join('');
+    bar.classList.toggle('is-danger', fullCount > 0 && fullCount <= 2);
+
+    if (vignette) {
+      vignette.classList.toggle('is-danger', fullCount > 0 && fullCount <= 2);
+      if (hurt) {
+        bar.classList.remove('is-shaking');
+        vignette.classList.remove('is-hit');
+        void bar.offsetWidth;
+        bar.classList.add('is-shaking');
+        vignette.classList.add('is-hit');
+        if (state.heartFlashTimer) clearTimeout(state.heartFlashTimer);
+        state.heartFlashTimer = setTimeout(() => {
+          bar.classList.remove('is-shaking');
+          vignette.classList.remove('is-hit');
+        }, 520);
+      }
+    }
+  }
+
+  function updateBattleStoryStrip() {
+    const strip = document.getElementById('battle-story-strip');
+    if (!strip) return;
+    if (state.storyContext && state.storyContext.isMainStory) {
+      const ch = (window.TAIKOU_CHRONICLE || []).find(c => c.id === Number(state.storyContext.chapterId));
+      const beat = ch && ch.beats && ch.beats[Number(state.storyContext.beatIdx) || 0];
+      if (ch && beat) {
+        const line = (beat.dialogues && beat.dialogues[0] && beat.dialogues[0].text) || beat.line || '';
+        strip.textContent = `🔥 第${ch.id}幕·${beat.title}：${line}`;
+        strip.classList.remove('hidden');
+        return;
+      }
+    }
+    strip.classList.add('hidden');
+  }
+
   function updateBattleHud() {
-    document.getElementById('hud-hp').textContent = state.phase === 'blitz'
-      ? `斩敌 ${state.blitzKills}`
-      : `❤️ ${state.hp}/${state.maxHp}`;
+    const prevHp = state.lastRenderedHp;
+    renderBattleHearts(prevHp, state.hp, state.maxHp);
+    state.lastRenderedHp = state.hp;
+    updateBattleStoryStrip();
     document.getElementById('hud-combo').textContent = `连斩 x${state.combo}`;
 
     const progEl = document.getElementById('hud-progress');
@@ -1841,7 +1916,7 @@
     }
 
     state.callouts.push({
-      text: blocked ? '军师识破·免伤！' : '遭敌反击 -1',
+      text: blocked ? '军师识破·免伤！' : '遭敌反击 -1 💔',
       x: viewW * 0.22,
       y: viewH * 0.80 - 94,
       life: 0.9,
@@ -2774,6 +2849,34 @@
       ctx.restore();
     }
 
+    // 主角头顶同步迷你红心（低血量脉动预警）
+    if (state.phase !== 'blitz' && state.phase !== 'idle') {
+      const totalHearts = Math.max(1, Number(state.maxHp) || 5);
+      const step = 14;
+      const startHx = hx - ((totalHearts - 1) * step) / 2;
+      const dangerPulse = (state.hp > 0 && state.hp <= 2) ? (1 + Math.sin(now * 0.018) * 0.16) : 1;
+      const hy = groundY - bob - heroSize - 10;
+      for (let i = 0; i < totalHearts; i++) {
+        const isFull = i < state.hp;
+        ctx.save();
+        ctx.translate(startHx + i * step, hy);
+        ctx.scale(dangerPulse * 0.52, dangerPulse * 0.52);
+        ctx.beginPath();
+        ctx.moveTo(0, 8);
+        ctx.bezierCurveTo(-12, 0, -12, -10, -5, -10);
+        ctx.bezierCurveTo(-2, -10, 0, -7, 0, -5);
+        ctx.bezierCurveTo(0, -7, 2, -10, 5, -10);
+        ctx.bezierCurveTo(12, -10, 12, 0, 0, 8);
+        ctx.closePath();
+        ctx.fillStyle = isFull ? '#EF4444' : 'rgba(51, 65, 85, 0.48)';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.6;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // 三花猫路边扑钱袋动画
     if (state.catBagAnim && state.catBagAnim.life > 0) {
       ctx.save();
@@ -3341,7 +3444,7 @@
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        ['modal-generals', 'modal-parent', 'modal-warmup', 'modal-city', 'modal-story-dispatch', 'modal-chronicle', 'modal-chronicle-replay', 'modal-dojo'].forEach(closeModal);
+        ['modal-generals', 'modal-parent', 'modal-warmup', 'modal-city', 'modal-story-dispatch', 'modal-chronicle', 'modal-chronicle-replay', 'modal-town-chat', 'modal-dojo'].forEach(closeModal);
         return;
       }
       if (state.phase === 'running' || state.phase === 'gate' || state.phase === 'boss' || state.phase === 'blitz') {
@@ -3616,8 +3719,13 @@
       state.storyContext = null;
       state.storyDojoMeta = null;
       if (wasStory) {
-        renderHome();
-        setTimeout(() => window.taikouMap?.goToMainStory?.(), 160);
+        const ch = window.rushStore?.getCurrentChapter?.();
+        if (ch && window.taikouTown?.enterCity) {
+          window.taikouTown.enterCity(ch.cityId, { autoWalkToMain: true });
+        } else {
+          renderHome();
+          setTimeout(() => window.taikouMap?.goToMainStory?.(), 160);
+        }
       } else if (String(state.mode).startsWith('dojo:')) {
         const skillId = String(state.mode).slice(5);
         window.dojoApp?.replaySkill?.(skillId);

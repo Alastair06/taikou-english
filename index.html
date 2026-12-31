@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=59">
+  <link rel="stylesheet" href="css/v44-rush.css?v=60">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -164,6 +164,9 @@
 
     <div class="stage-wrap">
       <canvas id="rush-canvas"></canvas>
+      <div class="battle-story-strip hidden" id="battle-story-strip"></div>
+      <div class="battle-hearts-bar" id="battle-hearts-bar" aria-label="生命桃心"></div>
+      <div class="battle-danger-vignette" id="battle-danger-vignette"></div>
       <div class="boss-shield-bar hidden" id="boss-shield-bar">
         <span id="boss-shield-label">天守大将护盾</span>
         <div class="shield-pips" id="boss-shield-pips"></div>
@@ -196,6 +199,68 @@
       </div>
     </footer>
   </section>
+
+  <!-- 画面四：2.5D 可走动和风城下町街道 -->
+  <section id="screen-town" class="screen-town hidden">
+    <header class="town-topbar">
+      <div class="town-top-left">
+        <button type="button" class="tool-btn" onclick="window.taikouTown.exitToMap()">🗺️ 大地图</button>
+        <div class="town-title-wrap">
+          <div class="town-city-name" id="town-city-name">界港</div>
+          <div class="town-city-sub" id="town-city-sub">界港夜灯 · 津田宗及</div>
+        </div>
+      </div>
+      <div class="town-top-right">
+        <span class="town-hero-pill" id="town-hero-name">木下藤吉郎</span>
+        <span class="town-gold-pill num" id="town-gold-val">金判 20 贯</span>
+      </div>
+    </header>
+
+    <div class="town-quest-strip" id="town-quest-strip"></div>
+
+    <main class="town-stage">
+      <canvas id="town-canvas"></canvas>
+      <button type="button" class="town-interact-pill hidden" id="town-interact-pill" onclick="window.taikouTown.interactNearest()"></button>
+    </main>
+
+    <footer class="town-dock">
+      <div class="town-walk-controls">
+        <button type="button" class="town-walk-btn" onpointerdown="window.taikouTown.setHoldDir(-1)" onpointerup="window.taikouTown.setHoldDir(0)" onpointerleave="window.taikouTown.setHoldDir(0)" onpointercancel="window.taikouTown.setHoldDir(0)">◀ 左走</button>
+        <button type="button" class="town-walk-btn" onpointerdown="window.taikouTown.setHoldDir(1)" onpointerup="window.taikouTown.setHoldDir(0)" onpointerleave="window.taikouTown.setHoldDir(0)" onpointercancel="window.taikouTown.setHoldDir(0)">右走 ▶</button>
+      </div>
+      <div class="town-hint">点地面走动 · 靠近人物交谈</div>
+      <div class="town-quick-btns">
+        <button type="button" class="town-quick-btn is-story" id="town-main-btn" onclick="window.taikouTown.walkToMainNpc()">🔥 主线</button>
+        <button type="button" class="town-quick-btn" onclick="window.rushApp.openGeneralsModal('generals')">🎒 军备</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 弹窗：街坊双语寒暄 -->
+  <div id="modal-town-chat" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="town-chat-name">界港商客</h2>
+          <div class="modal-sub" id="town-chat-role">界港 · 南蛮船管事</div>
+        </div>
+        <button class="modal-close" onclick="window.rushApp.closeModal('modal-town-chat')">✕</button>
+      </div>
+      <div class="city-modal-hero">
+        <img id="town-chat-avatar" src="assets/portraits/sokyu.jpg" class="city-host-avatar" alt="街坊">
+        <div class="dispatch-dialog-bubble" id="town-chat-scene"></div>
+      </div>
+      <div class="riddle-box">
+        <div class="riddle-head">
+          <span class="riddle-tag" id="town-chat-tag">今日首答 +2贯</span>
+          <button type="button" class="riddle-en-btn" id="town-chat-en-btn">🔊</button>
+        </div>
+        <div class="riddle-options" id="town-chat-options"></div>
+        <div class="riddle-feedback hidden" id="town-chat-feedback"></div>
+      </div>
+      <button type="button" class="btn-outline" onclick="window.rushApp.closeModal('modal-town-chat')">继续逛街</button>
+    </div>
+  </div>
 
   <!-- 画面三：太阁道场修业舞台（铁炮打靶 / 墨俣筑城 / 忍术翻牌） -->
   <section id="screen-dojo" class="screen-dojo hidden">
@@ -538,8 +603,8 @@
       const hadController = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         try {
-          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v59') !== '1') {
-            sessionStorage.setItem('taikou_sw_reloaded_v59', '1');
+          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v60') !== '1') {
+            sessionStorage.setItem('taikou_sw_reloaded_v60', '1');
             window.location.reload();
           }
         } catch (err) {}
@@ -558,8 +623,8 @@
       const topbar = document.querySelector('.map-topbar');
       if (topbar && window.getComputedStyle(topbar).display !== 'flex') {
         try {
-          if (sessionStorage.getItem('taikou_css_heal_v59') !== '1') {
-            sessionStorage.setItem('taikou_css_heal_v59', '1');
+          if (sessionStorage.getItem('taikou_css_heal_v60') !== '1') {
+            sessionStorage.setItem('taikou_css_heal_v60', '1');
             if ('caches' in window) {
               caches.keys()
                 .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
@@ -573,15 +638,16 @@
     });
   </script>
 
-  <script src="js/words-data.js?v=59"></script>
-  <script src="js/speech.js?v=59"></script>
-  <script src="js/curriculum-extra.js?v=59"></script>
-  <script src="js/curriculum-data.js?v=59"></script>
-  <script src="js/taikou-chronicle.js?v=59"></script>
-  <script src="js/rush-store.js?v=59"></script>
-  <script src="js/rush-engine.js?v=59"></script>
-  <script src="js/taikou-map.js?v=59"></script>
-  <script src="js/dojo-games.js?v=59"></script>
-  <script src="js/dojo-extra.js?v=59"></script>
+  <script src="js/words-data.js?v=60"></script>
+  <script src="js/speech.js?v=60"></script>
+  <script src="js/curriculum-extra.js?v=60"></script>
+  <script src="js/curriculum-data.js?v=60"></script>
+  <script src="js/taikou-chronicle.js?v=60"></script>
+  <script src="js/rush-store.js?v=60"></script>
+  <script src="js/rush-engine.js?v=60"></script>
+  <script src="js/taikou-map.js?v=60"></script>
+  <script src="js/taikou-town.js?v=60"></script>
+  <script src="js/dojo-games.js?v=60"></script>
+  <script src="js/dojo-extra.js?v=60"></script>
 </body>
 </html>
