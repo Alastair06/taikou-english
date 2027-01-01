@@ -29,10 +29,10 @@
     'assets/portraits/hidenaga.jpg': `${V63}npc_hidenaga.png`,
     'assets/portraits/rikyu.jpg': `${V63}npc_rikyu.png`,
     'assets/portraits/ieyasu.jpg': `${V63}npc_ieyasu.png`,
-    'assets/portraits/kanbei.jpg': `${V63}gen_hanbei.png`,
-    'assets/portraits/kiyomasa.jpg': `${V63}gen_toshiie.png`,
-    'assets/portraits/shingen.jpg': `${V63}gen_nobunaga.png`,
-    'assets/portraits/masamune.jpg': `${V63}gen_nobunaga.png`,
+    'assets/portraits/kanbei.jpg': `${V63}npc_kanbei.png`,
+    'assets/portraits/kiyomasa.jpg': `${V63}npc_kiyomasa.png`,
+    'assets/portraits/shingen.jpg': `${V63}npc_shingen.png`,
+    'assets/portraits/masamune.jpg': `${V63}npc_masamune.png`,
     'assets/portraits/tokichiro.jpg': `${V63}hero_hashiba_down_0.png`
   };
 
