@@ -94,11 +94,26 @@
     lantern: 'assets/environment/stone_lantern.png',
     castleGate: 'assets/environment/castle_gate.png',
     stoneWall: 'assets/environment/stone_wall_block.png',
-    tokichiro: 'assets/characters/tokichiro.png',
-    ninja: 'assets/characters/ninja.png',
-    general: 'assets/characters/general.png',
-    goblin: 'assets/characters/goblin.png',
-    shiba: 'assets/characters/shiba.png'
+    tokichiro: 'assets/characters/v63/hero_tokichiro_side_0.png',
+    hero_tokichiro_0: 'assets/characters/v63/hero_tokichiro_side_0.png',
+    hero_tokichiro_1: 'assets/characters/v63/hero_tokichiro_side_1.png',
+    hero_hashiba_0: 'assets/characters/v63/hero_hashiba_side_0.png',
+    hero_hashiba_1: 'assets/characters/v63/hero_hashiba_side_1.png',
+    hero_toyotomi_0: 'assets/characters/v63/hero_toyotomi_side_0.png',
+    hero_toyotomi_1: 'assets/characters/v63/hero_toyotomi_side_1.png',
+    gen_nobunaga: 'assets/characters/v63/gen_nobunaga.png',
+    gen_toshiie: 'assets/characters/v63/gen_toshiie.png',
+    gen_koroku: 'assets/characters/v63/gen_koroku.png',
+    gen_hanbei: 'assets/characters/v63/gen_hanbei.png',
+    ride_tsukige: 'assets/characters/v63/ride_tsukige.png',
+    ride_matsukaze: 'assets/characters/v63/ride_matsukaze.png',
+    ninja: 'assets/characters/v63/enemy_ninja.png',
+    general: 'assets/characters/v63/enemy_general.png',
+    armored: 'assets/characters/v63/enemy_armored.png',
+    goblin: 'assets/characters/v63/enemy_goblin.png',
+    shiba: 'assets/characters/v63/pet_shiba.png',
+    cat: 'assets/characters/v63/pet_cat.png',
+    kuromaru: 'assets/characters/v63/pet_kuromaru.png'
   };
 
   const assets = {};
@@ -644,7 +659,7 @@
         isBlindListen = true;
       } else if (spellSet.has(idx)) {
         enemyType = 'armored';
-        sprite = 'general';
+        sprite = 'armored';
         questionMode = 'spell';
       }
       return {
@@ -2545,8 +2560,23 @@
     ctx.ellipse(x, groundY + 4, 16, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (petId === 'shiba' && assets.shiba && assets.shiba.complete && assets.shiba.naturalWidth > 0) {
-      drawImageSafe(assets.shiba, x - 26, py - 48, 52, 52, 1, true);
+    if (petId === 'shiba' && assets.shiba?.complete && assets.shiba.naturalWidth > 0) {
+      drawImageSafe(assets.shiba, x - 28, py - 50, 56, 56, 1, false);
+      ctx.restore();
+      return;
+    }
+    if (petId === 'cat' && assets.cat?.complete && assets.cat.naturalWidth > 0) {
+      drawImageSafe(assets.cat, x - 26, py - 48, 52, 52, 1, false);
+      ctx.restore();
+      return;
+    }
+    if (petId === 'kuromaru' && assets.kuromaru?.complete && assets.kuromaru.naturalWidth > 0) {
+      drawImageSafe(assets.kuromaru, x - 28, py - 50, 56, 56, 1, false);
+      ctx.restore();
+      return;
+    }
+    if (petId === 'tsukige' || petId === 'matsukaze') {
+      // 骑马态已直接体现在主角精灵上，不再重复画马
       ctx.restore();
       return;
     }
@@ -2763,79 +2793,39 @@
 
     // 6. 当前出战名将（含冲刺残影 + 奔跑前倾与弹性压缩）
     const gen = window.rushStore.getActiveGeneral();
-    const heroImg = assets[gen.id === 'koroku' ? 'ninja' : (gen.id === 'nobunaga' ? 'general' : 'tokichiro')];
+    const activePet = window.rushStore.getActivePet();
+    const isMounted = gen.id === 'tokichiro' && (activePet?.id === 'tsukige' || activePet?.id === 'matsukaze');
+    const ls = typeof window.rushStore.getProtagonistStage === 'function' ? window.rushStore.getProtagonistStage() : { stageIdx: 0 };
+    const tierKey = ls.stageIdx >= 3 ? 'toyotomi' : (ls.stageIdx >= 1 ? 'hashiba' : 'tokichiro');
+    const runFrame = (Math.floor(now / 170) % 2);
+    let heroImg = assets[`hero_${tierKey}_${runFrame}`] || assets.tokichiro;
+    if (isMounted) {
+      heroImg = assets[activePet.id === 'matsukaze' ? 'ride_matsukaze' : 'ride_tsukige'] || heroImg;
+    } else if (assets[`gen_${gen.id}`]) {
+      heroImg = assets[`gen_${gen.id}`];
+    }
     const dashOffset = Math.sin(state.heroDash * Math.PI) * 68;
     const hurtOffset = Math.sin(state.heroHurt * Math.PI * 3) * 8;
     const runCycle = Math.sin(now * 0.014);
-    const bob = Math.abs(runCycle) * 8;
-    const heroSize = Math.min(108, h * 0.42);
+    const bob = Math.abs(runCycle) * (isMounted ? 10 : 7);
+    const heroSize = Math.min(isMounted ? 132 : 114, h * (isMounted ? 0.50 : 0.44));
     const hx = w * 0.19 + dashOffset - hurtOffset;
 
     state.afterimages.forEach(ai => {
-      drawImageSafe(heroImg, ai.x - heroSize * 0.5, ai.y - heroSize + 8, heroSize, heroSize, Math.max(0, (ai.life / ai.maxLife) * 0.36), gen.flipHero);
+      drawImageSafe(heroImg, ai.x - heroSize * 0.5, ai.y - heroSize + 8, heroSize, heroSize, Math.max(0, (ai.life / ai.maxLife) * 0.36), false);
     });
 
     ctx.fillStyle = 'rgba(28, 25, 23, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(hx, groundY + 4, heroSize * 0.32, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(hx, groundY + 4, heroSize * (isMounted ? 0.38 : 0.30), 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.save();
     ctx.translate(hx, groundY - bob + 4);
-    ctx.rotate(state.heroDash > 0.1 ? 0.12 : 0.04 + runCycle * 0.03);
-    ctx.scale(1 + Math.abs(runCycle) * 0.03, 1 - Math.abs(runCycle) * 0.03);
-
-    // v55 5名将专属战场披风/武器标识，彻底消除撞脸
-    if (gen.id === 'toshiie') {
-      ctx.fillStyle = '#C83E2B';
-      ctx.beginPath();
-      ctx.moveTo(-10, -heroSize * 0.65);
-      ctx.lineTo(-heroSize * 0.56, -heroSize * 0.18 + Math.sin(now * 0.02) * 5);
-      ctx.lineTo(-14, -heroSize * 0.14);
-      ctx.closePath();
-      ctx.fill();
-    } else if (gen.id === 'koroku') {
-      ctx.fillStyle = '#4C1D95';
-      ctx.beginPath();
-      ctx.moveTo(-8, -heroSize * 0.68);
-      ctx.lineTo(-heroSize * 0.58, -heroSize * 0.22 + Math.sin(now * 0.022) * 6);
-      ctx.lineTo(-12, -heroSize * 0.12);
-      ctx.closePath();
-      ctx.fill();
-    } else if (gen.id === 'hanbei') {
-      ctx.fillStyle = '#0F766E';
-      ctx.beginPath();
-      ctx.moveTo(-8, -heroSize * 0.62);
-      ctx.lineTo(-heroSize * 0.52, -heroSize * 0.18);
-      ctx.lineTo(-8, -heroSize * 0.14);
-      ctx.closePath();
-      ctx.fill();
-    } else if (gen.id === 'nobunaga') {
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, -heroSize * 0.48, heroSize * 0.46, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    drawImageSafe(heroImg, -heroSize * 0.5, -heroSize + 4, heroSize, heroSize, state.heroHurt > 0.2 ? 0.72 : 1, gen.flipHero);
-
-    // 前置专属兵器装饰
-    if (gen.id === 'toshiie') {
-      // 朱红长枪
-      ctx.strokeStyle = '#991B1B'; ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.moveTo(-18, -heroSize * 0.36); ctx.lineTo(heroSize * 0.56, -heroSize * 0.54); ctx.stroke();
-      ctx.fillStyle = '#F8FAFC';
-      ctx.beginPath(); ctx.moveTo(heroSize * 0.72, -heroSize * 0.59); ctx.lineTo(heroSize * 0.52, -heroSize * 0.60); ctx.lineTo(heroSize * 0.54, -heroSize * 0.46); ctx.closePath(); ctx.fill();
-    } else if (gen.id === 'hanbei') {
-      // 翡翠军扇
-      ctx.fillStyle = '#10B981'; ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(14, -heroSize * 0.42); ctx.arc(14, -heroSize * 0.42, 18, -0.9, 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (gen.id === 'koroku') {
-      // 金色护额区分敌方忍者
-      ctx.fillStyle = '#FACC15';
-      ctx.fillRect(-10, -heroSize * 0.78, 28, 6);
-    }
+    ctx.rotate(state.heroDash > 0.1 ? 0.1 : 0.02 + runCycle * 0.025);
+    ctx.scale(1 + Math.abs(runCycle) * 0.025, 1 - Math.abs(runCycle) * 0.025);
+    // v63 所有新版手绘 Q 版主角/名将/骑马均原生朝右（面向右侧敌军），无需水平翻转或补丁披风
+    drawImageSafe(heroImg, -heroSize * 0.5, -heroSize + 4, heroSize, heroSize, state.heroHurt > 0.2 ? 0.72 : 1, false);
     ctx.restore();
 
     // 半兵卫八卦护阵光环
@@ -2887,9 +2877,8 @@
       ctx.restore();
     }
 
-    // 跟跑小战宠
-    const activePet = window.rushStore.getActivePet();
-    if (activePet && activePet.id !== 'none') {
+    // 跟跑小战宠（骑马态已合并到主角）
+    if (!isMounted && activePet && activePet.id !== 'none') {
       drawCompanionPet(activePet.id, hx - heroSize * 0.62, groundY, now, Math.sin(state.heroDash * Math.PI));
     }
 

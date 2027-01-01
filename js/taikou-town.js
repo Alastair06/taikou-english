@@ -1,8 +1,10 @@
 /**
- * 太阁英语立志传 v62 · 手绘 HD-2D 俯视城下町 / 南蛮海港双全图引擎
+ * 太阁英语立志传 v63 · 手绘 HD-2D 俯视城下町 / 南蛮海港双全图 + 全员手绘 Q 版人物引擎
  * 采用《太阁立志传》/《歧路旅人》同款 Parallax Mapping 架构：
- * 高精手绘全景底图（1536×1024） + 逐格校准 24×16 碰撞与 A* 寻路矩阵 +
- * 动态水面微光、暖灯呼吸光晕、飘落花瓣、Y 轴遮挡人物与实景缩略小地图。
+ * - 高精手绘全景底图（1536×1024） + 逐格校准 24×16 碰撞与 A* 寻路矩阵
+ * - 主角 3 阶成长换装（藤吉郎 → 羽柴 → 丰臣）+ 四方向迈步帧 + 名马骑乘态
+ * - 9 位核心历史 NPC 全身站立小人（告别圆头像棋子）
+ * - 3 位漫步町民（货郎/打伞姑娘/巡街足轻）路过自动冒泡点读短英文
  */
 
 (function() {
@@ -13,11 +15,45 @@
   const WORLD_H = ROWS * TILE;   // 1024
   const HERO_SPEED = 245;
   const HERO_RADIUS = 14;
+  const V63 = 'assets/characters/v63/';
 
   const PORT_CITIES = new Set(['sakai', 'hiroshima', 'kochi', 'edo']);
 
-  // 两套严格对照 grid_castle.jpg / grid_port.jpg 逐格标定的 24×16 通行矩阵
-  // '.' 可通行（道路/广场/桥梁/庭院），'X' 阻挡（建筑/城墙/河海/树林）
+  const PORTRAIT_TO_SPRITE = {
+    'assets/portraits/nobunaga.jpg': `${V63}gen_nobunaga.png`,
+    'assets/portraits/toshiie.jpg': `${V63}gen_toshiie.png`,
+    'assets/portraits/koroku.jpg': `${V63}gen_koroku.png`,
+    'assets/portraits/hanbei.jpg': `${V63}gen_hanbei.png`,
+    'assets/portraits/sokyu.jpg': `${V63}npc_sokyu.png`,
+    'assets/portraits/nene.jpg': `${V63}npc_nene.png`,
+    'assets/portraits/hidenaga.jpg': `${V63}npc_hidenaga.png`,
+    'assets/portraits/rikyu.jpg': `${V63}npc_rikyu.png`,
+    'assets/portraits/ieyasu.jpg': `${V63}npc_ieyasu.png`,
+    'assets/portraits/kanbei.jpg': `${V63}gen_hanbei.png`,
+    'assets/portraits/kiyomasa.jpg': `${V63}gen_toshiie.png`,
+    'assets/portraits/shingen.jpg': `${V63}gen_nobunaga.png`,
+    'assets/portraits/masamune.jpg': `${V63}gen_nobunaga.png`,
+    'assets/portraits/tokichiro.jpg': `${V63}hero_hashiba_down_0.png`
+  };
+
+  const PET_TO_SPRITE = {
+    shiba: `${V63}pet_shiba.png`,
+    cat: `${V63}pet_cat.png`,
+    kuromaru: `${V63}pet_kuromaru.png`
+  };
+
+  const RIDE_TO_SPRITE = {
+    tsukige: `${V63}ride_tsukige.png`,
+    matsukaze: `${V63}ride_matsukaze.png`
+  };
+
+  const GEN_TO_SPRITE = {
+    nobunaga: `${V63}gen_nobunaga.png`,
+    toshiie: `${V63}gen_toshiie.png`,
+    koroku: `${V63}gen_koroku.png`,
+    hanbei: `${V63}gen_hanbei.png`
+  };
+
   const TOWN_LAYOUTS = {
     castle: {
       bgSrc: 'assets/environment/town_castle_map.jpg',
@@ -31,23 +67,40 @@
         'XXXXXXXXXXX..XXXXXXXXXXX', // 6 北桥南口
         'XXXXXXXXXX....XXXXXXXXXX', // 7 中央广场北
         '................XXXX.XXX', // 8 东西石板大街 + 东朱红桥
-        '.....................XXX', // 9 东西大街 + 道场鸟居前庭（桥面连通）
+        '.....................XXX', // 9 东西大街 + 道场鸟居前庭
         'XXXXXXXXXX....XXXXXXXXXX', // 10 中央广场南
         'XXXXXXXXXX....XXXXXXXXXX', // 11 南大道
-        'XXXXXX.XXX....XX..XXXXXX', // 12 南大道 + 西南池畔石径 + 东南林荫道
-        'XXXXXX.XXX.........XXXXX', // 13 南城门前 ↔ 东南樱花空地连通
+        'XXXXXX.XXX....XX..XXXXXX', // 12 南大道 + 西南池畔 + 东南林荫道
+        'XXXXXX.XXX.........XXXXX', // 13 南城门前 ↔ 东南樱花空地
         'XXXXXXXXXX..........XXXX', // 14 东南樱花空地
         'XXXXXXXXXXXXXXXXXXXXXXXX'  // 15 南墙
       ],
       spawn: { x: 11.9 * TILE, y: 10.6 * TILE },
       petSpawn: { x: 11.9 * TILE, y: 11.35 * TILE },
       spots: {
-        main:  { x: 12.0 * TILE, y: 7.45 * TILE },  // 中央广场北端、朱红北桥正南
-        chat:  { x: 5.5 * TILE,  y: 8.65 * TILE },  // 西侧町屋商街正前石板路
-        dojo:  { x: 19.6 * TILE, y: 8.85 * TILE },  // 过东桥朱红鸟居前庭（抬高至桥口石板）
-        chest: { x: 19.2 * TILE, y: 13.7 * TILE },  // 东南樱花林开阔空地
-        gate:  { x: 11.9 * TILE, y: 12.8 * TILE }   // 南大手门正前石板路（不压屋顶）
+        main:  { x: 12.0 * TILE, y: 7.45 * TILE },
+        chat:  { x: 5.5 * TILE,  y: 8.65 * TILE },
+        dojo:  { x: 19.6 * TILE, y: 8.85 * TILE },
+        chest: { x: 19.2 * TILE, y: 13.7 * TILE },
+        gate:  { x: 11.9 * TILE, y: 12.8 * TILE }
       },
+      townsfolk: [
+        {
+          id: 'peddler', sprite: `${V63}folk_peddler.png`, speed: 46,
+          en: 'Fresh goods!', cn: '新鲜好货',
+          pts: [{ x: 3.5 * TILE, y: 8.7 * TILE }, { x: 10.2 * TILE, y: 8.7 * TILE }]
+        },
+        {
+          id: 'maiden', sprite: `${V63}folk_maiden.png`, speed: 42,
+          en: 'Nice blossoms!', cn: '樱花真美',
+          pts: [{ x: 11.5 * TILE, y: 11.4 * TILE }, { x: 13.0 * TILE, y: 9.2 * TILE }, { x: 11.2 * TILE, y: 9.2 * TILE }]
+        },
+        {
+          id: 'guard', sprite: `${V63}folk_guard.png`, speed: 50,
+          en: 'Stay safe!', cn: '一路平安',
+          pts: [{ x: 13.0 * TILE, y: 8.5 * TILE }, { x: 16.8 * TILE, y: 9.2 * TILE }]
+        }
+      ],
       glows: [
         { x: 10.8 * TILE, y: 7.2 * TILE, r: 44, c: 'rgba(253, 224, 71, 0.22)' },
         { x: 13.2 * TILE, y: 7.2 * TILE, r: 44, c: 'rgba(253, 224, 71, 0.22)' },
@@ -86,12 +139,29 @@
       spawn: { x: 11.9 * TILE, y: 8.3 * TILE },
       petSpawn: { x: 11.9 * TILE, y: 9.05 * TILE },
       spots: {
-        main:  { x: 12.0 * TILE, y: 5.95 * TILE },  // 奉行所前石板广场（开屏可见）
-        chat:  { x: 6.4 * TILE,  y: 7.75 * TILE },  // 西侧灯笼乐市商街前
-        dojo:  { x: 19.6 * TILE, y: 8.15 * TILE },  // 过东朱红运河桥神社鸟居前
-        chest: { x: 14.3 * TILE, y: 4.55 * TILE },  // 东北仓库畔开阔地（靠河栏）
-        gate:  { x: 12.0 * TILE, y: 11.25 * TILE }  // 南海湾石砌码头前
+        main:  { x: 12.0 * TILE, y: 5.95 * TILE },
+        chat:  { x: 6.4 * TILE,  y: 7.75 * TILE },
+        dojo:  { x: 19.6 * TILE, y: 8.15 * TILE },
+        chest: { x: 14.3 * TILE, y: 4.55 * TILE },
+        gate:  { x: 12.0 * TILE, y: 11.25 * TILE }
       },
+      townsfolk: [
+        {
+          id: 'peddler', sprite: `${V63}folk_peddler.png`, speed: 46,
+          en: 'Fresh tea!', cn: '上等新茶',
+          pts: [{ x: 3.5 * TILE, y: 7.8 * TILE }, { x: 10.6 * TILE, y: 7.8 * TILE }]
+        },
+        {
+          id: 'maiden', sprite: `${V63}folk_maiden.png`, speed: 40,
+          en: 'Welcome to port!', cn: '欢迎来界港',
+          pts: [{ x: 10.4 * TILE, y: 9.8 * TILE }, { x: 13.6 * TILE, y: 9.8 * TILE }]
+        },
+        {
+          id: 'guard', sprite: `${V63}folk_guard.png`, speed: 48,
+          en: 'Big ships today!', cn: '大船靠岸啦',
+          pts: [{ x: 13.4 * TILE, y: 8.1 * TILE }, { x: 17.6 * TILE, y: 8.2 * TILE }]
+        }
+      ],
       glows: [
         { x: 5.2 * TILE, y: 6.7 * TILE, r: 46, c: 'rgba(251, 191, 36, 0.34)' },
         { x: 6.8 * TILE, y: 6.7 * TILE, r: 46, c: 'rgba(251, 191, 36, 0.34)' },
@@ -110,7 +180,6 @@
     }
   };
 
-  // 确保每行恰好 24 字符
   Object.values(TOWN_LAYOUTS).forEach(lay => {
     lay.grid = lay.grid.map(row => row.padEnd(COLS, 'X').slice(0, COLS));
   });
@@ -224,13 +293,68 @@
   function ensureAssets() {
     loadImg('bg:castle', TOWN_LAYOUTS.castle.bgSrc);
     loadImg('bg:port', TOWN_LAYOUTS.port.bgSrc);
-    loadImg('tokichiro', 'assets/characters/tokichiro.png');
-    loadImg('shiba', 'assets/characters/shiba.png');
-    loadImg('chest', 'assets/characters/chest.png');
+    loadImg('chest', `${V63}prop_chest.png`);
+    ['tokichiro', 'hashiba', 'toyotomi'].forEach(tier => {
+      ['down', 'up', 'side'].forEach(dir => {
+        [0, 1].forEach(fr => {
+          const src = `${V63}hero_${tier}_${dir}_${fr}.png`;
+          loadImg(src, src);
+        });
+      });
+    });
+    Object.values(PORTRAIT_TO_SPRITE).forEach(src => loadImg(src, src));
+    Object.values(PET_TO_SPRITE).forEach(src => loadImg(src, src));
+    Object.values(RIDE_TO_SPRITE).forEach(src => loadImg(src, src));
+    ['folk_peddler.png', 'folk_maiden.png', 'folk_guard.png'].forEach(f => {
+      loadImg(`${V63}${f}`, `${V63}${f}`);
+    });
   }
 
   function getLayoutForCity(cityId) {
     return PORT_CITIES.has(cityId) ? TOWN_LAYOUTS.port : TOWN_LAYOUTS.castle;
+  }
+
+  function getHeroTierKey() {
+    const ls = window.rushStore?.getProtagonistStage?.();
+    const idx = ls ? Number(ls.stageIdx || 0) : 0;
+    if (idx >= 3) return 'toyotomi';
+    if (idx >= 1) return 'hashiba';
+    return 'tokichiro';
+  }
+
+  function getHeroSpriteInfo() {
+    const store = window.rushStore;
+    const gen = store?.getActiveGeneral?.() || { id: 'tokichiro' };
+    const pet = store?.getActivePet?.() || { id: 'none' };
+    const frame = tState.moving ? (Math.floor(tState.walkAnimTime / 0.18) % 2) : 0;
+
+    if (gen.id === 'tokichiro' && RIDE_TO_SPRITE[pet.id]) {
+      return {
+        src: RIDE_TO_SPRITE[pet.id],
+        flipX: tState.facing < 0,
+        mounted: true,
+        drawSize: 100
+      };
+    }
+
+    if (GEN_TO_SPRITE[gen.id]) {
+      return {
+        src: GEN_TO_SPRITE[gen.id],
+        flipX: tState.facing < 0,
+        mounted: false,
+        drawSize: 84
+      };
+    }
+
+    const tier = getHeroTierKey();
+    const isSide = tState.heroDir === 'left' || tState.heroDir === 'right';
+    const dirFile = isSide ? 'side' : tState.heroDir;
+    return {
+      src: `${V63}hero_${tier}_${dirFile}_${frame}.png`,
+      flipX: tState.heroDir === 'left',
+      mounted: false,
+      drawSize: tier === 'toyotomi' ? 92 : 84
+    };
   }
 
   function tileChar(c, r) {
@@ -353,6 +477,8 @@
     layout: TOWN_LAYOUTS.castle,
     heroX: 11.9 * TILE,
     heroY: 10.6 * TILE,
+    heroDir: 'down',
+    walkAnimTime: 0,
     petX: 11.9 * TILE,
     petY: 11.35 * TILE,
     camX: 0,
@@ -368,6 +494,7 @@
     ripple: null,
     nearest: null,
     hotspots: [],
+    townsfolk: [],
     petals: Array.from({ length: 24 }, (_, i) => ({
       x: (i * 89) % WORLD_W,
       y: (i * 57) % WORLD_H,
@@ -402,6 +529,20 @@
     tState.camY = Math.max(0, Math.min(maxY, tState.heroY - viewH / 2));
   }
 
+  function initTownsfolk() {
+    const list = tState.layout.townsfolk || [];
+    tState.townsfolk = list.map((cfg, idx) => ({
+      ...cfg,
+      x: cfg.pts[0].x,
+      y: cfg.pts[0].y,
+      ptIdx: 1 % cfg.pts.length,
+      facing: 1,
+      hopTimer: 0,
+      bubbleAlpha: 0,
+      phaseOffset: idx * 1.4
+    }));
+  }
+
   function buildHotspots() {
     const city = tState.city;
     if (!city) return [];
@@ -412,6 +553,7 @@
     const list = [];
 
     if (ch && ch.cityId === city.id && beat) {
+      const p = beat.portrait || city.hostPortrait;
       list.push({
         id: 'main',
         kind: 'main',
@@ -419,7 +561,8 @@
         y: sp.main.y,
         label: `❗ 第${ch.id}幕·${beat.title}`,
         btnText: `🔥 对话 · ${beat.title}`,
-        portrait: beat.portrait || city.hostPortrait,
+        portrait: p,
+        sprite: PORTRAIT_TO_SPRITE[p] || `${V63}gen_nobunaga.png`,
         speaker: beat.speaker || city.hostName,
         mapColor: '#EF4444'
       });
@@ -435,6 +578,7 @@
       label: chatDone ? `💬 ${chatData.npcName}` : `💬 ${chatData.npcName} +2贯`,
       btnText: chatDone ? `💬 与${chatData.npcName}再聊聊` : `💬 双语寒暄（+2贯）`,
       portrait: chatData.portrait,
+      sprite: PORTRAIT_TO_SPRITE[chatData.portrait] || `${V63}npc_hidenaga.png`,
       speaker: chatData.npcName,
       mapColor: '#0D9488'
     });
@@ -656,7 +800,6 @@
         const lx = e.clientX - rect.left;
         const ly = e.clientY - rect.top;
 
-        // 优先检测是否点击右上角小地图
         const mm = getMinimapRect();
         if (lx >= mm.x && lx <= mm.x + mm.w && ly >= mm.y && ly <= mm.y + mm.h) {
           const wx = ((lx - mm.x) / mm.w) * WORLD_W;
@@ -668,7 +811,17 @@
         const worldX = lx + tState.camX;
         const worldY = ly + tState.camY;
 
-        const hit = tState.hotspots.find(h => Math.abs(worldX - h.x) <= 56 && worldY >= h.y - 96 && worldY <= h.y + 38);
+        // 点中漫步町民或其英语冒泡 -> 朗读短英文，不打断走路
+        const clickedFolk = tState.townsfolk.find(f =>
+          Math.abs(worldX - f.x) <= 68 && worldY >= f.y - 120 && worldY <= f.y + 18
+        );
+        if (clickedFolk && clickedFolk.bubbleAlpha > 0.2) {
+          window.rushApp?.speakText?.(clickedFolk.en);
+          clickedFolk.hopTimer = 0.35;
+          return;
+        }
+
+        const hit = tState.hotspots.find(h => Math.abs(worldX - h.x) <= 56 && worldY >= h.y - 102 && worldY <= h.y + 38);
         if (hit) {
           const dist = Math.hypot(tState.heroX - hit.x, tState.heroY - hit.y);
           if (dist <= 102) {
@@ -711,6 +864,16 @@
     }
   }
 
+  function updateDirectionFromVec(dx, dy) {
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) return;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      tState.heroDir = dx >= 0 ? 'right' : 'left';
+      tState.facing = dx >= 0 ? 1 : -1;
+    } else {
+      tState.heroDir = dy >= 0 ? 'down' : 'up';
+    }
+  }
+
   function trySlideMove(dx, dy) {
     let moved = false;
     if (dx !== 0 && isWalkable(tState.heroX + dx, tState.heroY)) {
@@ -721,7 +884,7 @@
       tState.heroY += dy;
       moved = true;
     }
-    if (Math.abs(dx) > 0.05) tState.facing = dx > 0 ? 1 : -1;
+    updateDirectionFromVec(dx, dy);
     return moved;
   }
 
@@ -764,7 +927,30 @@
       tState.moving = false;
     }
 
-    // 随行战宠平滑追踪
+    if (tState.moving) tState.walkAnimTime += dt;
+    else tState.walkAnimTime = 0;
+
+    // 漫步町民沿路悠闲巡游 & 路过冒泡短英文
+    tState.townsfolk.forEach(f => {
+      const target = f.pts[f.ptIdx];
+      const dx = target.x - f.x;
+      const dy = target.y - f.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= 6) {
+        f.ptIdx = (f.ptIdx + 1) % f.pts.length;
+      } else {
+        const step = Math.min(d, f.speed * dt);
+        f.x += (dx / d) * step;
+        f.y += (dy / d) * step;
+        if (Math.abs(dx) > 0.2) f.facing = dx > 0 ? 1 : -1;
+      }
+      if (f.hopTimer > 0) f.hopTimer = Math.max(0, f.hopTimer - dt);
+      const distHero = Math.hypot(tState.heroX - f.x, tState.heroY - f.y);
+      const wantBubble = distHero <= 165 ? 1 : 0;
+      f.bubbleAlpha += (wantBubble - f.bubbleAlpha) * Math.min(1, dt * 8);
+    });
+
+    // 随行战宠平滑追踪（仅非骑马态使用）
     const pdx = tState.heroX - tState.petX;
     const pdy = tState.heroY - tState.petY;
     const pdist = Math.hypot(pdx, pdy);
@@ -782,7 +968,6 @@
     tState.camX += (desiredX - tState.camX) * Math.min(1, dt * 7);
     tState.camY += (desiredY - tState.camY) * Math.min(1, dt * 7);
 
-    // 花瓣飘落
     tState.petals.forEach(p => {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -817,25 +1002,6 @@
     }
   }
 
-  function drawRoundedPortrait(imgSrc, cx, cy, r, borderColor) {
-    const im = loadImg(`p:${imgSrc}`, imgSrc);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#FAF8F5';
-    ctx.fill();
-    ctx.clip();
-    if (im.complete && im.naturalWidth > 0) {
-      ctx.drawImage(im, cx - r, cy - r, r * 2, r * 2);
-    }
-    ctx.restore();
-    ctx.strokeStyle = borderColor || '#D97706';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
   function drawTag(text, cx, cy, bg, fg = '#FFFFFF') {
     ctx.save();
     ctx.font = '800 13px "PingFang SC", sans-serif';
@@ -844,13 +1010,63 @@
     ctx.beginPath();
     ctx.roundRect(cx - w / 2, cy - 12, w, 24, 999);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function drawSpeechBubble(enText, cnText, cx, cy, alpha) {
+    if (alpha <= 0.05) return;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = '800 13px "PingFang SC", sans-serif';
+    const line1 = `🔊 ${enText}`;
+    const w = Math.max(ctx.measureText(line1).width, ctx.measureText(cnText).width) + 20;
+    const h = 42;
+    const x = cx - w / 2;
+    const y = cy - h;
+
+    ctx.fillStyle = 'rgba(255, 252, 245, 0.96)';
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // 气泡小尖角
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy);
+    ctx.lineTo(cx, cy + 7);
+    ctx.lineTo(cx + 6, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9A3412';
+    ctx.fillText(line1, cx, y + 14);
+    ctx.fillStyle = '#57534E';
+    ctx.fillText(cnText, cx, y + 30);
+    ctx.restore();
+  }
+
+  function drawSpriteBottom(src, cx, footY, size, flipX = false, alpha = 1, breathe = 0) {
+    const im = loadImg(src, src);
+    if (!im || !im.complete || im.naturalWidth === 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, footY);
+    const sx = (flipX ? -1 : 1) * (1 - breathe * 0.015);
+    const sy = 1 + breathe * 0.025;
+    ctx.scale(sx, sy);
+    ctx.drawImage(im, -size / 2, -size + 6, size, size);
     ctx.restore();
   }
 
@@ -872,7 +1088,6 @@
     if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
       ctx.drawImage(bgImg, mm.x, mm.y, mm.w, mm.h);
     }
-    // 轻微视口框
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
     ctx.lineWidth = 1.2;
     ctx.strokeRect(
@@ -883,14 +1098,12 @@
     );
     ctx.restore();
 
-    // 金色外框
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.95)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(mm.x, mm.y, mm.w, mm.h, 10);
     ctx.stroke();
 
-    // 热点彩点
     tState.hotspots.forEach(h => {
       ctx.fillStyle = h.mapColor || '#FFFFFF';
       ctx.strokeStyle = '#FFFFFF';
@@ -901,7 +1114,6 @@
       ctx.stroke();
     });
 
-    // 主角定位点
     ctx.fillStyle = '#FEF08A';
     ctx.strokeStyle = '#1C1917';
     ctx.lineWidth = 1.6;
@@ -923,12 +1135,10 @@
     ctx.save();
     ctx.translate(-Math.round(tState.camX), -Math.round(tState.camY));
 
-    // === 第 1 层：高精手绘俯视全景底图 ===
     if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
       ctx.drawImage(bgImg, 0, 0, WORLD_W, WORLD_H);
     }
 
-    // === 第 2 层：水面微光、暖灯呼吸光晕、寻路足迹 ===
     lay.ripples.forEach((rp, idx) => {
       const w = 22 + Math.sin(now * 0.003 + idx) * 8;
       ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
@@ -971,42 +1181,42 @@
       ctx.restore();
     }
 
-    // === 第 3 层：Y 轴排序实体层（热点人物 / 宝箱 / 地面光圈 / 战宠 / 主角）===
+    // === Y 轴深度排序：全身 NPC + 宝箱 + 漫步町民 + 战宠 + 主角 ===
     const drawables = [];
 
     tState.hotspots.forEach(hs => {
-      const bob = Math.sin(now * 0.005 + hs.x * 0.01) * 2.5;
+      const breathe = Math.sin(now * 0.0038 + hs.x * 0.01);
       drawables.push({
         sortY: hs.y,
         draw: () => {
           if (hs.kind === 'main') {
             ctx.save();
-            ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.ellipse(hs.x, hs.y + 4, 28 + Math.sin(now * 0.008) * 3, 12, 0, 0, Math.PI * 2);
+            ctx.ellipse(hs.x, hs.y + 2, 28 + Math.sin(now * 0.008) * 3, 11, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
             ctx.restore();
-            drawRoundedPortrait(hs.portrait, hs.x, hs.y - 32 + bob, 26, '#C83E2B');
-          } else if (hs.kind === 'chat') {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(13, 148, 136, 0.8)';
-            ctx.lineWidth = 2.5;
+            ctx.fillStyle = 'rgba(28, 25, 23, 0.3)';
             ctx.beginPath();
-            ctx.ellipse(hs.x, hs.y + 4, 22, 9, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-            drawRoundedPortrait(hs.portrait, hs.x, hs.y - 28 + bob * 0.5, 22, '#0F766E');
+            ctx.ellipse(hs.x, hs.y + 2, 20, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            drawSpriteBottom(hs.sprite, hs.x, hs.y, 88, false, 1, breathe);
+          } else if (hs.kind === 'chat') {
+            ctx.fillStyle = 'rgba(28, 25, 23, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(hs.x, hs.y + 2, 19, 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            drawSpriteBottom(hs.sprite, hs.x, hs.y, 82, false, 1, breathe);
           } else if (hs.kind === 'chest') {
-            if (imgs.chest?.complete && imgs.chest.naturalWidth) {
-              ctx.globalAlpha = hs.opened ? 0.52 : 1;
-              ctx.drawImage(imgs.chest, hs.x - 28, hs.y - 40, 56, 52);
-              ctx.globalAlpha = 1;
-            }
+            ctx.fillStyle = 'rgba(28, 25, 23, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(hs.x, hs.y + 2, 24, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            drawSpriteBottom(`${V63}prop_chest.png`, hs.x, hs.y + 4, 62, false, hs.opened ? 0.55 : 1, 0);
           } else {
-            // 道场 / 城门 / 码头采用精致地面发光阵圈，完全不遮挡漂亮手绘鸟居和城门
             const ringColor = hs.kind === 'dojo' ? (hs.unlocked ? 'rgba(217, 119, 6, 0.9)' : 'rgba(100, 116, 139, 0.85)') : 'rgba(37, 99, 235, 0.9)';
             ctx.save();
             ctx.fillStyle = hs.kind === 'dojo' ? 'rgba(251, 191, 36, 0.16)' : 'rgba(96, 165, 250, 0.16)';
@@ -1022,21 +1232,35 @@
       });
     });
 
+    // 漫步町民
+    tState.townsfolk.forEach(f => {
+      const bob = Math.abs(Math.sin(now * 0.009 + f.phaseOffset)) * 3.5 + (f.hopTimer > 0 ? Math.sin(f.hopTimer * Math.PI * 5) * 8 : 0);
+      drawables.push({
+        sortY: f.y,
+        draw: () => {
+          ctx.fillStyle = 'rgba(28, 25, 23, 0.26)';
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y + 2, 16, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          drawSpriteBottom(f.sprite, f.x, f.y - bob, 72, f.facing < 0, 1, 0);
+        }
+      });
+    });
+
+    // 主角与随行战宠
+    const heroInfo = getHeroSpriteInfo();
     const pet = window.rushStore?.getActivePet?.();
-    const runBob = tState.moving ? Math.abs(Math.sin(now * 0.018)) * 7 : Math.sin(now * 0.004) * 1.5;
-    if (pet && pet.id !== 'none' && imgs.shiba?.complete && imgs.shiba.naturalWidth) {
+    const runBob = tState.moving ? Math.abs(Math.sin(now * 0.018)) * (heroInfo.mounted ? 5 : 4) : 0;
+
+    if (!heroInfo.mounted && pet && pet.id !== 'none' && PET_TO_SPRITE[pet.id]) {
       drawables.push({
         sortY: tState.petY,
         draw: () => {
-          ctx.fillStyle = 'rgba(28, 25, 23, 0.28)';
+          ctx.fillStyle = 'rgba(28, 25, 23, 0.26)';
           ctx.beginPath();
-          ctx.ellipse(tState.petX, tState.petY + 4, 15, 6, 0, 0, Math.PI * 2);
+          ctx.ellipse(tState.petX, tState.petY + 2, 15, 6, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.save();
-          ctx.translate(tState.petX, tState.petY + 6 - runBob * 0.7);
-          ctx.scale(tState.facing > 0 ? -1 : 1, 1);
-          ctx.drawImage(imgs.shiba, -22, -44, 44, 44);
-          ctx.restore();
+          drawSpriteBottom(PET_TO_SPRITE[pet.id], tState.petX, tState.petY - runBob * 0.6, 52, tState.facing < 0, 1, 0);
         }
       });
     }
@@ -1046,31 +1270,31 @@
       draw: () => {
         ctx.fillStyle = 'rgba(28, 25, 23, 0.34)';
         ctx.beginPath();
-        ctx.ellipse(tState.heroX, tState.heroY + 4, 20, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(tState.heroX, tState.heroY + 2, heroInfo.mounted ? 28 : 20, 7.5, 0, 0, Math.PI * 2);
         ctx.fill();
-        if (imgs.tokichiro?.complete && imgs.tokichiro.naturalWidth) {
-          ctx.save();
-          ctx.translate(tState.heroX, tState.heroY + 6 - runBob);
-          ctx.scale(tState.facing < 0 ? -1 : 1, 1);
-          ctx.drawImage(imgs.tokichiro, -36, -76, 72, 76);
-          ctx.restore();
-        }
+        drawSpriteBottom(heroInfo.src, tState.heroX, tState.heroY - runBob, heroInfo.drawSize, heroInfo.flipX, 1, tState.moving ? 0 : Math.sin(now * 0.004) * 0.4);
       }
     });
 
     drawables.sort((a, b) => a.sortY - b.sortY);
     drawables.forEach(d => d.draw());
 
-    // === 第 4 层：头顶醒目标签与飘落花瓣 ===
+    // === 头顶标签与町民双语冒泡 ===
     tState.hotspots.forEach(hs => {
       const bob = Math.sin(now * 0.005 + hs.x * 0.01) * 2.5;
-      const offsetY = hs.kind === 'main' ? -72 + bob : (hs.kind === 'chat' ? -62 : (hs.kind === 'chest' ? -52 : -22 + bob * 0.6));
+      const offsetY = hs.kind === 'main' ? -92 + bob : (hs.kind === 'chat' ? -84 : (hs.kind === 'chest' ? -60 : -22 + bob * 0.6));
       const bg = hs.kind === 'main' ? '#C83E2B'
         : hs.kind === 'chat' ? '#0F766E'
           : hs.kind === 'dojo' ? (hs.unlocked ? '#B45309' : '#475569')
             : hs.kind === 'chest' ? (hs.opened ? '#64748B' : '#D97706')
               : (tState.city.hasMarket ? '#991B1B' : '#1E3A8A');
       drawTag(hs.label, hs.x, hs.y + offsetY, bg);
+    });
+
+    tState.townsfolk.forEach(f => {
+      if (f.bubbleAlpha > 0.05) {
+        drawSpeechBubble(f.en, f.cn, f.x, f.y - 76, f.bubbleAlpha);
+      }
     });
 
     ctx.fillStyle = lay.petalColor;
@@ -1082,7 +1306,6 @@
 
     ctx.restore();
 
-    // === 第 5 层：右上角手绘缩略小地图 ===
     drawMinimap(bgImg);
   }
 
@@ -1127,6 +1350,8 @@
     tState.layout = getLayoutForCity(city.id);
     tState.heroX = tState.layout.spawn.x;
     tState.heroY = tState.layout.spawn.y;
+    tState.heroDir = 'down';
+    tState.walkAnimTime = 0;
     tState.petX = tState.layout.petSpawn.x;
     tState.petY = tState.layout.petSpawn.y;
     tState.facing = 1;
@@ -1134,6 +1359,7 @@
     tState.pendingHotspotId = null;
     tState.autoWalkToMain = false;
     tState.hotspots = buildHotspots();
+    initTownsfolk();
 
     updateTopbar();
     updateQuestStrip();
@@ -1196,7 +1422,9 @@
     getHeroPos() { return { x: Math.round(tState.heroX), y: Math.round(tState.heroY) }; },
     getHeroX() { return Math.round(tState.heroX); },
     getHeroY() { return Math.round(tState.heroY); },
-    getHotspots() { return tState.hotspots.map(h => ({ id: h.id, x: h.x, y: h.y })); },
+    getHeroRenderInfo() { return { dir: tState.heroDir, ...getHeroSpriteInfo() }; },
+    getTownsfolk() { return tState.townsfolk.map(f => ({ id: f.id, x: Math.round(f.x), y: Math.round(f.y), bubbleAlpha: +f.bubbleAlpha.toFixed(2), en: f.en })); },
+    getHotspots() { return tState.hotspots.map(h => ({ id: h.id, x: h.x, y: h.y, sprite: h.sprite || null })); },
     isPathReachable(tx, ty) { return findPath(tState.heroX, tState.heroY, tx, ty).length > 0; },
     getCurrentCityId() { return tState.cityId; },
     getReturnCityId() { return tState.returnCityId; },

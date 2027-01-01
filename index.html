@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=62">
+  <link rel="stylesheet" href="css/v44-rush.css?v=63">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -605,8 +605,8 @@
       const hadController = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         try {
-          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v62') !== '1') {
-            sessionStorage.setItem('taikou_sw_reloaded_v62', '1');
+          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v63') !== '1') {
+            sessionStorage.setItem('taikou_sw_reloaded_v63', '1');
             window.location.reload();
           }
         } catch (err) {}
@@ -625,8 +625,8 @@
       const topbar = document.querySelector('.map-topbar');
       if (topbar && window.getComputedStyle(topbar).display !== 'flex') {
         try {
-          if (sessionStorage.getItem('taikou_css_heal_v62') !== '1') {
-            sessionStorage.setItem('taikou_css_heal_v62', '1');
+          if (sessionStorage.getItem('taikou_css_heal_v63') !== '1') {
+            sessionStorage.setItem('taikou_css_heal_v63', '1');
             if ('caches' in window) {
               caches.keys()
                 .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
@@ -640,16 +640,16 @@
     });
   </script>
 
-  <script src="js/words-data.js?v=62"></script>
-  <script src="js/speech.js?v=62"></script>
-  <script src="js/curriculum-extra.js?v=62"></script>
-  <script src="js/curriculum-data.js?v=62"></script>
-  <script src="js/taikou-chronicle.js?v=62"></script>
-  <script src="js/rush-store.js?v=62"></script>
-  <script src="js/rush-engine.js?v=62"></script>
-  <script src="js/taikou-map.js?v=62"></script>
-  <script src="js/taikou-town.js?v=62"></script>
-  <script src="js/dojo-games.js?v=62"></script>
-  <script src="js/dojo-extra.js?v=62"></script>
+  <script src="js/words-data.js?v=63"></script>
+  <script src="js/speech.js?v=63"></script>
+  <script src="js/curriculum-extra.js?v=63"></script>
+  <script src="js/curriculum-data.js?v=63"></script>
+  <script src="js/taikou-chronicle.js?v=63"></script>
+  <script src="js/rush-store.js?v=63"></script>
+  <script src="js/rush-engine.js?v=63"></script>
+  <script src="js/taikou-map.js?v=63"></script>
+  <script src="js/taikou-town.js?v=63"></script>
+  <script src="js/dojo-games.js?v=63"></script>
+  <script src="js/dojo-extra.js?v=63"></script>
 </body>
 </html>
