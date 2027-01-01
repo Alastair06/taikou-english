@@ -704,3 +704,141 @@ class AudioEngine {
 }
 
 window.audioEngine = new AudioEngine();
+
+/**
+ * 全站复用儿童友好语音跟读引擎 (v65)
+ * - 统一支持：城下町街坊成交口语、战前热身点卯跟读、主线军令/猜谜开口喊阵
+ * - 不支持麦克风或连试 2 次未命中时，自动露出「不便出声 · 听原音兜底」
+ */
+(function() {
+  const STOP_WORDS = new Set(['a', 'an', 'the', 'is', 'am', 'are', 'to', 'of', 'in', 'on', 'at', 'it', 'i', 'my', 'your']);
+  let activeRec = null;
+  let activeTimer = null;
+  let attemptsMap = new WeakMap();
+
+  function norm(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/\bi'm\b/g, 'i am')
+      .replace(/\bit's\b/g, 'it is')
+      .replace(/\bwhat's\b/g, 'what is')
+      .replace(/\bthat's\b/g, 'that is')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function matchSpeech(spoken, target) {
+    const s = norm(spoken);
+    const t = norm(target);
+    if (!s || !t) return false;
+    if (s === t || s.includes(t) || t.includes(s)) return true;
+    const tWords = t.split(' ').filter(Boolean);
+    const core = tWords.filter(w => !STOP_WORDS.has(w));
+    const check = core.length > 0 ? core : tWords;
+    const sWords = s.split(' ');
+    const hit = check.filter(w => sWords.some(sw => sw === w || (w.length >= 4 && sw.startsWith(w.slice(0, 3))))).length;
+    if (check.length <= 2) return hit >= 1;
+    return hit / check.length >= 0.5;
+  }
+
+  function isSupported() {
+    return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function stop() {
+    if (activeTimer) {
+      clearTimeout(activeTimer);
+      activeTimer = null;
+    }
+    if (activeRec) {
+      try { activeRec.abort(); } catch (e) {}
+      activeRec = null;
+    }
+  }
+
+  function startPractice({ targetText, btnEl, feedbackEl, onPass, onFallbackReady }) {
+    stop();
+    const target = String(targetText || '').trim();
+    if (!target) return;
+
+    if (!isSupported()) {
+      if (feedbackEl) {
+        feedbackEl.className = 'oral-feedback is-warn';
+        feedbackEl.textContent = '当前浏览器暂不支持麦克风识音，请点右侧「听原音兜底」';
+      }
+      if (typeof onFallbackReady === 'function') onFallbackReady();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const prevLabel = btnEl ? btnEl.textContent : '';
+    const tries = (btnEl ? (attemptsMap.get(btnEl) || 0) : 0) + 1;
+    if (btnEl) {
+      attemptsMap.set(btnEl, tries);
+      btnEl.classList.add('is-listening');
+      btnEl.textContent = '🎧 正在听你说...';
+    }
+    if (feedbackEl) {
+      feedbackEl.className = 'oral-feedback is-listening';
+      feedbackEl.textContent = `请大声念出：${target}`;
+    }
+
+    let settled = false;
+    const finish = (ok, heard) => {
+      if (settled) return;
+      settled = true;
+      stop();
+      if (btnEl) {
+        btnEl.classList.remove('is-listening');
+        btnEl.textContent = ok ? '✅ 口语通过' : prevLabel;
+      }
+      if (ok) {
+        if (feedbackEl) {
+          feedbackEl.className = 'oral-feedback is-ok';
+          feedbackEl.textContent = heard ? `🎉 读得真棒！（听到：${heard}）` : '🎉 读得真棒！';
+        }
+        window.rushApp?.playSfx?.('coin');
+        if (typeof onPass === 'function') onPass(heard || target);
+      } else {
+        if (feedbackEl) {
+          feedbackEl.className = 'oral-feedback is-warn';
+          feedbackEl.textContent = heard
+            ? `听到「${heard}」，再大声试一次吧！`
+            : '没听清声音，靠近话筒再试一次或点听原音兜底';
+        }
+        if (tries >= 2 && typeof onFallbackReady === 'function') onFallbackReady();
+      }
+    };
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      activeRec = rec;
+      rec.onresult = (ev) => {
+        const alts = [];
+        for (let i = 0; i < (ev.results?.[0]?.length || 0); i++) {
+          alts.push(ev.results[0][i].transcript || '');
+        }
+        const matched = alts.find(a => matchSpeech(a, target));
+        finish(Boolean(matched), matched || alts[0] || '');
+      };
+      rec.onerror = () => finish(false, '');
+      rec.onend = () => { if (!settled) finish(false, ''); };
+      rec.start();
+      activeTimer = setTimeout(() => finish(false, ''), 5500);
+    } catch (e) {
+      finish(false, '');
+    }
+  }
+
+  window.taikouOral = {
+    isSupported,
+    matchSpeech,
+    startPractice,
+    stop
+  };
+})();

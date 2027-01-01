@@ -159,27 +159,29 @@
       `).join('');
     }
 
-    // 2. 城市标记点（仅显示已揭雾区域的城池，保持地图疏朗大气）
+    // 2. 城市标记点（仅显示已揭雾地域的城池；未解锁城池显灰锁不可进，严格按主线一城一幕解锁）
     if (citiesLayer) {
-      citiesLayer.innerHTML = (window.TAIKOU_MAP_CITIES || []).filter(c => store.isCityUnlocked(c.id)).map(c => {
-        const isStory = c.id === storyCityId;
-        const isCurrent = c.id === curCityId;
+      citiesLayer.innerHTML = (window.TAIKOU_MAP_CITIES || []).filter(c => store.isRegionUnlocked(c.region)).map(c => {
+        const unlocked = store.isCityUnlocked(c.id);
+        const isStory = unlocked && c.id === storyCityId;
+        const isCurrent = unlocked && c.id === curCityId;
         const cls = [
           'map-city-pin',
-          'is-open',
+          unlocked ? 'is-open' : 'is-locked',
           isStory ? 'is-story' : '',
           isCurrent ? 'is-current' : '',
           c.isHomeCastle ? 'is-home-castle' : ''
         ].filter(Boolean).join(' ');
         const tag = isStory
           ? `<span class="city-story-flame">🔥第${ch.id}幕</span>`
-          : (c.isHomeCastle ? '<span class="city-home-tag">居城</span>' : '');
-        const icon = c.hasMarket ? '🏮' : (c.isHomeCastle ? '🏯' : '⛩️');
+          : (unlocked && c.isHomeCastle ? '<span class="city-home-tag">居城</span>' : '');
+        const icon = !unlocked ? '🔒' : (c.hasMarket ? '🏮' : (c.isHomeCastle ? '🏯' : '⛩️'));
+        const label = unlocked ? c.name : `${c.name}·第${c.unlockChapter || 1}幕`;
         return `
-          <button type="button" class="${cls}" style="left:${c.x}%;top:${c.y}%;" data-city="${c.id}" onclick="window.taikouMap.travelToCity('${c.id}', true)">
+          <button type="button" class="${cls}" style="left:${c.x}%;top:${c.y}%;" data-city="${c.id}" data-unlocked="${unlocked ? '1' : '0'}" onclick="window.taikouMap.travelToCity('${c.id}', true)">
             ${tag}
             <span class="city-pin-dot">${icon}</span>
-            <span class="city-pin-name">${c.name}</span>
+            <span class="city-pin-name">${label}</span>
           </button>
         `;
       }).join('');
@@ -240,7 +242,8 @@
     if (!city) return;
     if (!store.isCityUnlocked(cityId)) {
       const reg = (window.TAIKOU_MAP_REGIONS || []).find(r => r.id === city.region);
-      window.rushApp?.showToast?.(`${reg ? reg.name : city.name}将在第 ${reg ? reg.unlockChapter : '?'} 幕揭雾`);
+      const unlockCh = city.unlockChapter || (reg ? reg.unlockChapter : '?');
+      window.rushApp?.showToast?.(`🔒 ${city.name}将于第 ${unlockCh} 幕解锁，先推进主线剧情吧！`);
       return;
     }
 
@@ -475,6 +478,55 @@
     } else if (riddleBox) {
       riddleBox.classList.add('hidden');
       riddleBox.innerHTML = '';
+    }
+
+    // v65 主线军令开口喊阵激励（每幕首次 +1贯）
+    const oralBox = document.getElementById('dispatch-oral-box');
+    if (oralBox) {
+      const unitPool = store.getActiveUnitWordPool();
+      const targetText = (ch.riddle && ch.riddle.enSpeak) || (unitPool[0] && unitPool[0].en) || 'Let us go!';
+      const oralDone = typeof store.isStoryOralClaimed === 'function' && store.isStoryOralClaimed(ch.id);
+      oralBox.classList.remove('hidden');
+      oralBox.innerHTML = `
+        <div class="oral-bar">
+          <span class="oral-tag">${oralDone ? '本幕已喊阵' : '出征口号 +1贯'}</span>
+          <button type="button" class="riddle-en-btn" id="dispatch-oral-listen">🔊 ${targetText}</button>
+          <button type="button" class="oral-mic-btn" id="dispatch-oral-mic">🎙️ 开口喊阵</button>
+          <button type="button" class="oral-skip-btn hidden" id="dispatch-oral-skip">🎧 听原音</button>
+        </div>
+        <div class="oral-feedback${oralDone ? ' is-ok' : ' hidden'}" id="dispatch-oral-fb">${oralDone ? '✅ 本幕出征口号已完成，士气大振！' : ''}</div>
+      `;
+      const listenBtn = document.getElementById('dispatch-oral-listen');
+      const micBtn = document.getElementById('dispatch-oral-mic');
+      const skipBtn = document.getElementById('dispatch-oral-skip');
+      const fbEl = document.getElementById('dispatch-oral-fb');
+      if (listenBtn) listenBtn.onclick = () => window.rushApp?.speakText?.(targetText);
+      const grantOral = () => {
+        const res = typeof store.claimStoryOralBonus === 'function' ? store.claimStoryOralBonus(ch.id) : { firstTime: false, goldEarned: 0 };
+        if (fbEl) {
+          fbEl.className = 'oral-feedback is-ok';
+          fbEl.textContent = res.firstTime ? `✅ 声震四方！出征口号奖励 +${res.goldEarned} 贯！` : '✅ 气势如虹，继续前进！';
+        }
+        window.taikouTown?.refresh?.();
+        window.rushApp?.renderHome?.();
+      };
+      if (skipBtn) {
+        skipBtn.onclick = () => {
+          window.rushApp?.speakText?.(targetText);
+          grantOral();
+        };
+      }
+      if (micBtn) {
+        micBtn.onclick = () => {
+          window.taikouOral?.startPractice?.({
+            targetText,
+            btnEl: micBtn,
+            feedbackEl: fbEl,
+            onPass: grantOral,
+            onFallbackReady: () => skipBtn?.classList.remove('hidden')
+          });
+        };
+      }
     }
 
     const dotsEl = document.getElementById('dispatch-beat-dots');

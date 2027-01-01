@@ -791,11 +791,13 @@
       ...state.waveDialogues.map(d => ({ kind: d.kind, data: d }))
     ];
     state.warmupIdx = 0;
+    state.warmupOralRewarded = false;
     openModal('modal-warmup');
     renderWarmupCard();
   }
 
   function renderWarmupCard() {
+    window.taikouOral?.stop?.();
     const item = state.warmupList[state.warmupIdx];
     if (!item) {
       beginCombatWave();
@@ -809,6 +811,7 @@
     const enEl = document.getElementById('warmup-en');
     enEl.classList.toggle('is-qa', isQa);
 
+    const oralTarget = isQa ? item.data.answerEn : item.data.en;
     if (isQa) {
       enEl.textContent = item.data.promptEn;
       document.getElementById('warmup-ipa').textContent = item.data.promptCn;
@@ -821,6 +824,47 @@
       document.getElementById('warmup-cn').textContent = `${item.data.emoji} ${item.data.cn}`;
       document.getElementById('warmup-sent').textContent = `🔊 ${item.data.sent}`;
       speakText(item.data.en);
+    }
+
+    const oralTag = document.getElementById('warmup-oral-tag');
+    const oralMic = document.getElementById('btn-warmup-mic');
+    const oralSkip = document.getElementById('btn-warmup-skip-oral');
+    const oralFb = document.getElementById('warmup-oral-fb');
+    if (oralTag) oralTag.textContent = state.warmupOralRewarded ? '本关已奖励' : '跟读首赏 +1贯';
+    if (oralMic) { oralMic.classList.remove('is-listening'); oralMic.textContent = '🎙️ 开口跟读'; }
+    if (oralSkip) oralSkip.classList.add('hidden');
+    if (oralFb) { oralFb.className = 'oral-feedback hidden'; oralFb.textContent = ''; }
+    const grantWarmupOral = () => {
+      if (!state.warmupOralRewarded) {
+        state.warmupOralRewarded = true;
+        window.rushStore.state.gold += 1;
+        window.rushStore.save();
+        if (oralTag) oralTag.textContent = '本关已奖励';
+        if (oralFb) {
+          oralFb.className = 'oral-feedback is-ok';
+          oralFb.textContent = '✅ 发音清晰！本关口语鼓励金 +1 贯！';
+        }
+      } else if (oralFb) {
+        oralFb.className = 'oral-feedback is-ok';
+        oralFb.textContent = '✅ 越读越顺口啦！';
+      }
+    };
+    if (oralSkip) {
+      oralSkip.onclick = () => {
+        speakText(oralTarget);
+        grantWarmupOral();
+      };
+    }
+    if (oralMic) {
+      oralMic.onclick = () => {
+        window.taikouOral?.startPractice?.({
+          targetText: oralTarget,
+          btnEl: oralMic,
+          feedbackEl: oralFb,
+          onPass: grantWarmupOral,
+          onFallbackReady: () => oralSkip?.classList.remove('hidden')
+        });
+      };
     }
 
     document.getElementById('btn-warmup-next').textContent =

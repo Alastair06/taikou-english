@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-  <link rel="stylesheet" href="css/v44-rush.css?v=64">
+  <link rel="stylesheet" href="css/v44-rush.css?v=65">
 
   <script>
     window.__TAIKOU_CRASH__ = { errors: [] };
@@ -221,21 +221,17 @@
     <main class="town-stage">
       <canvas id="town-canvas"></canvas>
       <button type="button" class="town-interact-pill hidden" id="town-interact-pill" onclick="window.taikouTown.interactNearest()"></button>
-    </main>
-
-    <footer class="town-dock">
-      <div class="town-dpad" aria-label="四方向移动">
+      <div class="town-floating-dpad" aria-label="四方向移动">
         <button type="button" class="town-walk-btn is-up" aria-label="向上走" onpointerdown="window.taikouTown.setHoldVec(0,-1)" onpointerup="window.taikouTown.setHoldVec(0,0)" onpointerleave="window.taikouTown.setHoldVec(0,0)" onpointercancel="window.taikouTown.setHoldVec(0,0)">▲</button>
         <button type="button" class="town-walk-btn is-left" aria-label="向左走" onpointerdown="window.taikouTown.setHoldVec(-1,0)" onpointerup="window.taikouTown.setHoldVec(0,0)" onpointerleave="window.taikouTown.setHoldVec(0,0)" onpointercancel="window.taikouTown.setHoldVec(0,0)">◀</button>
         <button type="button" class="town-walk-btn is-down" aria-label="向下走" onpointerdown="window.taikouTown.setHoldVec(0,1)" onpointerup="window.taikouTown.setHoldVec(0,0)" onpointerleave="window.taikouTown.setHoldVec(0,0)" onpointercancel="window.taikouTown.setHoldVec(0,0)">▼</button>
         <button type="button" class="town-walk-btn is-right" aria-label="向右走" onpointerdown="window.taikouTown.setHoldVec(1,0)" onpointerup="window.taikouTown.setHoldVec(0,0)" onpointerleave="window.taikouTown.setHoldVec(0,0)" onpointercancel="window.taikouTown.setHoldVec(0,0)">▶</button>
       </div>
-      <div class="town-hint">点地图任意处或按 WASD / 方向键四处走动</div>
-      <div class="town-quick-btns">
+      <div class="town-floating-actions">
         <button type="button" class="town-quick-btn is-story" id="town-main-btn" onclick="window.taikouTown.walkToMainNpc()">🔥 主线</button>
         <button type="button" class="town-quick-btn" onclick="window.rushApp.openGeneralsModal('generals')">🎒 军备</button>
       </div>
-    </footer>
+    </main>
   </section>
 
   <!-- 弹窗：街坊双语寒暄 -->
@@ -259,6 +255,15 @@
         </div>
         <div class="riddle-options" id="town-chat-options"></div>
         <div class="riddle-feedback hidden" id="town-chat-feedback"></div>
+        <div class="town-chat-oral-step hidden" id="town-chat-oral-step">
+          <div class="oral-bar">
+            <span class="oral-tag">第2步 · 开口成交</span>
+            <button type="button" class="riddle-en-btn" id="town-chat-oral-target">🔊</button>
+            <button type="button" class="oral-mic-btn" id="town-chat-oral-mic">🎙️ 开口说</button>
+            <button type="button" class="oral-skip-btn hidden" id="town-chat-oral-skip">🎧 听原音</button>
+          </div>
+          <div class="oral-feedback hidden" id="town-chat-oral-fb"></div>
+        </div>
       </div>
       <button type="button" class="btn-outline" onclick="window.rushApp.closeModal('modal-town-chat')">继续逛街</button>
     </div>
@@ -397,6 +402,7 @@
       <div class="dispatch-beat-dots" id="dispatch-beat-dots"></div>
       <div class="dialogue-stack" id="dispatch-dialogues"></div>
       <div class="riddle-box hidden" id="dispatch-riddle-box"></div>
+      <div class="oral-wrap hidden" id="dispatch-oral-box"></div>
       <div class="dispatch-note" id="dispatch-note">本折目标：学习 6 个新词</div>
       <button type="button" class="btn-solid" id="btn-dispatch-go">接令出阵！</button>
       <button type="button" class="btn-outline hidden" id="btn-dispatch-mute-alt" onclick="window.taikouMap.acceptStoryBeat(true)">不便出声 · 改练听音</button>
@@ -465,6 +471,14 @@
         <div class="warmup-ipa" id="warmup-ipa">/miːt/</div>
         <div class="warmup-cn" id="warmup-cn">遇见</div>
         <div class="warmup-sent" id="warmup-sent" onclick="window.rushApp.speakWarmupExtra()">🔊 Nice to meet you!</div>
+      </div>
+      <div class="oral-wrap">
+        <div class="oral-bar">
+          <span class="oral-tag" id="warmup-oral-tag">跟读首赏 +1贯</span>
+          <button type="button" class="oral-mic-btn" id="btn-warmup-mic">🎙️ 开口跟读</button>
+          <button type="button" class="oral-skip-btn hidden" id="btn-warmup-skip-oral">🎧 听原音</button>
+        </div>
+        <div class="oral-feedback hidden" id="warmup-oral-fb"></div>
       </div>
       <div class="btn-row">
         <button class="btn-outline" onclick="window.rushApp.speakWarmup()">重听发音</button>
@@ -605,8 +619,8 @@
       const hadController = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         try {
-          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v64') !== '1') {
-            sessionStorage.setItem('taikou_sw_reloaded_v64', '1');
+          if (hadController && sessionStorage.getItem('taikou_sw_reloaded_v65') !== '1') {
+            sessionStorage.setItem('taikou_sw_reloaded_v65', '1');
             window.location.reload();
           }
         } catch (err) {}
@@ -625,8 +639,8 @@
       const topbar = document.querySelector('.map-topbar');
       if (topbar && window.getComputedStyle(topbar).display !== 'flex') {
         try {
-          if (sessionStorage.getItem('taikou_css_heal_v64') !== '1') {
-            sessionStorage.setItem('taikou_css_heal_v64', '1');
+          if (sessionStorage.getItem('taikou_css_heal_v65') !== '1') {
+            sessionStorage.setItem('taikou_css_heal_v65', '1');
             if ('caches' in window) {
               caches.keys()
                 .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
@@ -640,16 +654,16 @@
     });
   </script>
 
-  <script src="js/words-data.js?v=64"></script>
-  <script src="js/speech.js?v=64"></script>
-  <script src="js/curriculum-extra.js?v=64"></script>
-  <script src="js/curriculum-data.js?v=64"></script>
-  <script src="js/taikou-chronicle.js?v=64"></script>
-  <script src="js/rush-store.js?v=64"></script>
-  <script src="js/rush-engine.js?v=64"></script>
-  <script src="js/taikou-map.js?v=64"></script>
-  <script src="js/taikou-town.js?v=64"></script>
-  <script src="js/dojo-games.js?v=64"></script>
-  <script src="js/dojo-extra.js?v=64"></script>
+  <script src="js/words-data.js?v=65"></script>
+  <script src="js/speech.js?v=65"></script>
+  <script src="js/curriculum-extra.js?v=65"></script>
+  <script src="js/curriculum-data.js?v=65"></script>
+  <script src="js/taikou-chronicle.js?v=65"></script>
+  <script src="js/rush-store.js?v=65"></script>
+  <script src="js/rush-engine.js?v=65"></script>
+  <script src="js/taikou-map.js?v=65"></script>
+  <script src="js/taikou-town.js?v=65"></script>
+  <script src="js/dojo-games.js?v=65"></script>
+  <script src="js/dojo-extra.js?v=65"></script>
 </body>
 </html>

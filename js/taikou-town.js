@@ -33,7 +33,8 @@
     'assets/portraits/kiyomasa.jpg': `${V63}npc_kiyomasa.png`,
     'assets/portraits/shingen.jpg': `${V63}npc_shingen.png`,
     'assets/portraits/masamune.jpg': `${V63}npc_masamune.png`,
-    'assets/portraits/tokichiro.jpg': `${V63}hero_hashiba_down_0.png`
+    'assets/portraits/tokichiro.jpg': `${V63}hero_hashiba_down_0.png`,
+    'assets/portraits/sandalmaker.jpg': `${V63}npc_sandalmaker.png`
   };
 
   const PET_TO_SPRITE = {
@@ -208,7 +209,7 @@
       praise: '眼光真准！港里正停着商船！'
     },
     kiyosu: {
-      npcName: '清洲草鞋匠', npcRole: '尾张手艺人', portrait: 'assets/portraits/toshiie.jpg',
+      npcName: '清洲草鞋匠', npcRole: '尾张手艺人', portrait: 'assets/portraits/sandalmaker.jpg',
       scene: '西市铺子摆满新编的草鞋，大伙儿都在赶路。',
       enText: 'These shoes are very nice.',
       enSpeak: 'These shoes are very nice.',
@@ -221,6 +222,7 @@
     },
     sunomata: {
       npcName: '墨俣木匠', npcRole: '筑城巧匠', portrait: 'assets/portraits/hidenaga.jpg',
+      sprite: `${V63}folk_peddler.png`,
       scene: '河岸边堆着圆木，木屑飞舞一片繁忙。',
       enText: 'Pass me the wood, please.',
       enSpeak: 'Pass me the wood, please.',
@@ -256,7 +258,8 @@
       praise: '请慢用，一碗热茶最解旅途疲惫。'
     },
     nagahama: {
-      npcName: '长浜侍女', npcRole: '湖畔人家', portrait: 'assets/portraits/hidenaga.jpg',
+      npcName: '长浜侍女', npcRole: '湖畔人家', portrait: 'assets/portraits/nene.jpg',
+      sprite: `${V63}folk_maiden.png`,
       scene: '琵琶湖微风拂面，孩子们在樱树下玩耍。',
       enText: 'Look at the blue lake!',
       enSpeak: 'Look at the blue lake!',
@@ -578,7 +581,7 @@
       label: chatDone ? `💬 ${chatData.npcName}` : `💬 ${chatData.npcName} +2贯`,
       btnText: chatDone ? `💬 与${chatData.npcName}再聊聊` : `💬 双语寒暄（+2贯）`,
       portrait: chatData.portrait,
-      sprite: PORTRAIT_TO_SPRITE[chatData.portrait] || `${V63}npc_hidenaga.png`,
+      sprite: chatData.sprite || PORTRAIT_TO_SPRITE[chatData.portrait] || `${V63}npc_hidenaga.png`,
       speaker: chatData.npcName,
       mapColor: '#0D9488'
     });
@@ -684,6 +687,7 @@
     const data = TOWN_CHATS[city.id] || TOWN_CHATS.default;
     const store = window.rushStore;
     const claimed = typeof store.hasTownChatClaimed === 'function' && store.hasTownChatClaimed(city.id);
+    const rightOpt = data.options.find(o => o.correct) || data.options[0];
 
     document.getElementById('town-chat-avatar').src = data.portrait;
     document.getElementById('town-chat-name').textContent = data.npcName;
@@ -699,6 +703,53 @@
     fb.className = 'riddle-feedback hidden';
     fb.textContent = '';
 
+    const oralStep = document.getElementById('town-chat-oral-step');
+    const oralTargetEl = document.getElementById('town-chat-oral-target');
+    const oralMicBtn = document.getElementById('town-chat-oral-mic');
+    const oralSkipBtn = document.getElementById('town-chat-oral-skip');
+    const oralFb = document.getElementById('town-chat-oral-fb');
+    if (oralStep) oralStep.classList.add('hidden');
+    if (oralSkipBtn) oralSkipBtn.classList.add('hidden');
+    if (oralFb) { oralFb.className = 'oral-feedback hidden'; oralFb.textContent = ''; }
+
+    const completeDeal = () => {
+      const res = store.claimTownChatReward(city.id);
+      fb.className = 'riddle-feedback is-ok';
+      fb.textContent = res.firstTime
+        ? `✅ 成交！${data.praise}（+${res.goldEarned}贯）`
+        : `✅ ${data.praise}`;
+      if (tagEl) tagEl.textContent = '今日已赏';
+      window.rushApp?.playSfx?.('coin');
+      tState.hotspots = buildHotspots();
+      updateTopbar();
+    };
+
+    if (oralTargetEl) {
+      oralTargetEl.textContent = `🔊 ${rightOpt.label}`;
+      oralTargetEl.onclick = () => window.rushApp?.speakText?.(rightOpt.label);
+    }
+    if (oralSkipBtn) {
+      oralSkipBtn.onclick = () => {
+        window.rushApp?.speakText?.(rightOpt.label);
+        if (oralFb) {
+          oralFb.className = 'oral-feedback is-ok';
+          oralFb.textContent = '✅ 已听原音跟读完成！';
+        }
+        completeDeal();
+      };
+    }
+    if (oralMicBtn) {
+      oralMicBtn.onclick = () => {
+        window.taikouOral?.startPractice?.({
+          targetText: rightOpt.label,
+          btnEl: oralMicBtn,
+          feedbackEl: oralFb,
+          onPass: completeDeal,
+          onFallbackReady: () => oralSkipBtn?.classList.remove('hidden')
+        });
+      };
+    }
+
     const optBox = document.getElementById('town-chat-options');
     optBox.innerHTML = data.options.map((o, idx) =>
       `<button type="button" class="riddle-opt-btn" data-idx="${idx}">${o.label}</button>`
@@ -713,16 +764,14 @@
         if (opt.correct) {
           btns.forEach(b => { b.disabled = true; });
           btn.classList.add('is-right');
-          const res = store.claimTownChatReward(city.id);
-          fb.className = 'riddle-feedback is-ok';
-          fb.textContent = res.firstTime
-            ? `✅ ${data.praise}（+${res.goldEarned}贯）`
-            : `✅ ${data.praise}`;
-          if (tagEl) tagEl.textContent = '今日已赏';
-          window.rushApp?.playSfx?.('coin');
-          window.rushApp?.speakText?.(data.enSpeak);
-          tState.hotspots = buildHotspots();
-          updateTopbar();
+          window.rushApp?.speakText?.(rightOpt.label);
+          if (oralStep) {
+            oralStep.classList.remove('hidden');
+            fb.className = 'riddle-feedback is-ok';
+            fb.textContent = '👍 选对了！再点下方「开口说」读一遍即可成交领赏！';
+          } else {
+            completeDeal();
+          }
         } else {
           btn.classList.add('is-wrong');
           fb.className = 'riddle-feedback is-bad';
@@ -1333,6 +1382,10 @@
   function enterCity(cityId, opts = {}) {
     const city = window.taikouMap?.getCityById?.(cityId) || window.TAIKOU_MAP_CITIES?.[0];
     if (!city) return;
+    if (window.rushStore && typeof window.rushStore.isCityUnlocked === 'function' && !window.rushStore.isCityUnlocked(city.id)) {
+      window.rushApp?.showToast?.(`🔒 ${city.name}将于第 ${city.unlockChapter || '?'} 幕解锁，先推进主线剧情吧！`);
+      return;
+    }
     window.rushStore?.setCurrentCity?.(city.id);
 
     ensureAssets();

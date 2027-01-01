@@ -516,7 +516,8 @@
       townChatDate: '',
       townChatClaimed: {},
       townChestDate: '',
-      townChestClaimed: {}
+      townChestClaimed: {},
+      oralStoryClaimed: {}
     };
   }
 
@@ -556,9 +557,10 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v60';
+    st.version = 'v65';
     const validIds = getValidBookIds();
     if (!st.riddleSolved || typeof st.riddleSolved !== 'object') st.riddleSolved = {};
+    if (!st.oralStoryClaimed || typeof st.oralStoryClaimed !== 'object') st.oralStoryClaimed = {};
     if (!st.townChatClaimed || typeof st.townChatClaimed !== 'object') st.townChatClaimed = {};
     if (!st.townChestClaimed || typeof st.townChestClaimed !== 'object') st.townChestClaimed = {};
     if (st.townChatDate !== getTodayStr()) {
@@ -573,7 +575,7 @@
     st.storyChapter = Math.max(1, Math.min(33, Math.floor(Number(st.storyChapter) || 1)));
     st.storyBeat = Math.max(0, Math.min(3, Math.floor(Number(st.storyBeat) || 0)));
     if (!st.completedChapters || typeof st.completedChapters !== 'object') st.completedChapters = {};
-    if (!st.currentCityId || typeof st.currentCityId !== 'string') st.currentCityId = 'kiyosu';
+    if (!st.currentCityId || typeof st.currentCityId !== 'string') st.currentCityId = 'sakai';
     if (!Array.isArray(st.unlockedDojos)) st.unlockedDojos = [];
     if (!st.bondDiscounts || typeof st.bondDiscounts !== 'object') st.bondDiscounts = {};
     if (!Array.isArray(st.recentStoryWords)) st.recentStoryWords = [];
@@ -961,7 +963,8 @@
     isCityUnlocked(cityId) {
       const city = (window.TAIKOU_MAP_CITIES || []).find(c => c.id === cityId);
       if (!city) return false;
-      return this.isRegionUnlocked(city.region);
+      const chapOk = Number(this.state.storyChapter || 1) >= Number(city.unlockChapter || 1);
+      return this.isRegionUnlocked(city.region) && chapOk;
     },
 
     setCurrentCity(cityId) {
@@ -988,6 +991,23 @@
 
     isRiddleSolved(chapterId) {
       return !!(this.state.riddleSolved && this.state.riddleSolved[chapterId]);
+    },
+
+    isStoryOralClaimed(chapterId) {
+      return !!(this.state.oralStoryClaimed && this.state.oralStoryClaimed[chapterId]);
+    },
+
+    claimStoryOralBonus(chapterId) {
+      if (!this.state.oralStoryClaimed || typeof this.state.oralStoryClaimed !== 'object') {
+        this.state.oralStoryClaimed = {};
+      }
+      if (this.state.oralStoryClaimed[chapterId]) {
+        return { firstTime: false, goldEarned: 0 };
+      }
+      this.state.oralStoryClaimed[chapterId] = getTodayStr();
+      this.state.gold += 1;
+      this.save();
+      return { firstTime: true, goldEarned: 1 };
     },
 
     claimStoryRiddle(chapterId) {
