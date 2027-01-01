@@ -508,7 +508,7 @@
       storyChapter: 1,
       storyBeat: 0,
       completedChapters: {},
-      currentCityId: 'kiyosu',
+      currentCityId: 'sakai',
       unlockedDojos: [],
       bondDiscounts: {},
       recentStoryWords: [],
@@ -557,7 +557,7 @@
 
   function normalizeState(rawState) {
     const st = { ...getDefaultState(), ...(rawState || {}) };
-    st.version = 'v65';
+    st.version = 'v66';
     const validIds = getValidBookIds();
     if (!st.riddleSolved || typeof st.riddleSolved !== 'object') st.riddleSolved = {};
     if (!st.oralStoryClaimed || typeof st.oralStoryClaimed !== 'object') st.oralStoryClaimed = {};
@@ -576,6 +576,23 @@
     st.storyBeat = Math.max(0, Math.min(3, Math.floor(Number(st.storyBeat) || 0)));
     if (!st.completedChapters || typeof st.completedChapters !== 'object') st.completedChapters = {};
     if (!st.currentCityId || typeof st.currentCityId !== 'string') st.currentCityId = 'sakai';
+    {
+      const cities = window.TAIKOU_MAP_CITIES || [];
+      const regions = window.TAIKOU_MAP_REGIONS || [];
+      if (cities.length > 0) {
+        const isOpenForChapter = (cid) => {
+          const c = cities.find(item => item.id === cid);
+          if (!c) return false;
+          const reg = regions.find(r => r.id === c.region);
+          const regOk = !reg || st.storyChapter >= Number(reg.unlockChapter || 1);
+          return regOk && st.storyChapter >= Number(c.unlockChapter || 1);
+        };
+        if (!isOpenForChapter(st.currentCityId)) {
+          const chap = (window.TAIKOU_CHRONICLE || []).find(ch => ch.id === st.storyChapter);
+          st.currentCityId = (chap && isOpenForChapter(chap.cityId)) ? chap.cityId : 'sakai';
+        }
+      }
+    }
     if (!Array.isArray(st.unlockedDojos)) st.unlockedDojos = [];
     if (!st.bondDiscounts || typeof st.bondDiscounts !== 'object') st.bondDiscounts = {};
     if (!Array.isArray(st.recentStoryWords)) st.recentStoryWords = [];

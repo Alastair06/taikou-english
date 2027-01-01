@@ -261,6 +261,25 @@
     return SPEEDS[idx];
   }
 
+  function getFilledBlankSentence(data) {
+    return String(data?.promptEn || '').replace(/_{2,}/g, String(data?.answerEn || '').trim());
+  }
+
+  function speakBlankText(template) {
+    if (!template) return;
+    const rate = getSpeedObj().rate;
+    try {
+      if (window.audioEngine && typeof window.audioEngine.speakBlankSentence === 'function') {
+        window.audioEngine.speechRate = rate;
+        window.audioEngine.unlockAudio?.();
+        window.audioEngine.speakBlankSentence(template, rate);
+        return;
+      }
+      const fallback = String(template).replace(/_{2,}/g, ', ... ,');
+      speakText(fallback);
+    } catch (e) {}
+  }
+
   function speakText(text) {
     if (!text) return;
     const rate = getSpeedObj().rate;
@@ -399,6 +418,7 @@
       clearTimeout(nextQuestionTimer);
       nextQuestionTimer = null;
     }
+    window.audioEngine?.stopSpeaking?.();
     window.taikouTown?.stopLoop?.();
     document.getElementById('screen-town')?.classList.add('hidden');
     document.getElementById('screen-home')?.classList.remove('hidden');
@@ -817,7 +837,7 @@
       document.getElementById('warmup-ipa').textContent = item.data.promptCn;
       document.getElementById('warmup-cn').textContent = `答：${item.data.answerEn}`;
       document.getElementById('warmup-sent').textContent = `🔊 点读应答（${item.data.answerCn}）`;
-      speakText(item.data.promptEn);
+      speakText(item.kind === 'blank' ? getFilledBlankSentence(item.data) : item.data.promptEn);
     } else {
       enEl.textContent = item.data.en;
       document.getElementById('warmup-ipa').textContent = item.data.ipa || item.data.unitName;
@@ -874,7 +894,13 @@
   function speakWarmup() {
     const item = state.warmupList[state.warmupIdx];
     if (!item) return;
-    speakText(item.kind === 'word' ? item.data.en : item.data.promptEn);
+    if (item.kind === 'word') {
+      speakText(item.data.en);
+    } else if (item.kind === 'blank') {
+      speakText(getFilledBlankSentence(item.data));
+    } else {
+      speakText(item.data.promptEn);
+    }
   }
 
   function speakWarmupExtra() {
@@ -1036,6 +1062,7 @@
   }
 
   function loadNextQuestion() {
+    window.audioEngine?.stopSpeaking?.();
     state.locked = false;
     state.revealCn = false;
     state.elapsed = 0;
@@ -1135,8 +1162,10 @@
     if (!state.currentItem) return;
     if (state.currentItem.kind === 'word' || state.currentItem.kind === 'spell') {
       speakText(state.currentItem.data.en);
+    } else if (state.currentItem.kind === 'blank') {
+      speakBlankText(state.currentItem.data.promptEn);
     } else {
-      speakText(state.currentItem.data.promptEn.replace('___', 'blank'));
+      speakText(state.currentItem.data.promptEn);
     }
   }
 
@@ -1792,7 +1821,28 @@
         }
       }, 650);
     } else if (state.phase === 'boss') {
-      const replySpeech = state.currentItem.data.answerEn;
+      window.audioEngine?.stopSpeaking?.();
+      const isBlankBoss = state.currentItem.kind === 'blank';
+      let replySpeech = state.currentItem.data.answerEn;
+      if (isBlankBoss) {
+        replySpeech = getFilledBlankSentence(state.currentItem.data);
+        const mainEl = document.getElementById('prompt-main');
+        if (mainEl) {
+          const tpl = String(state.currentItem.data.promptEn || '');
+          const ans = String(state.currentItem.data.answerEn || '').trim();
+          const parts = tpl.split(/_{2,}/);
+          mainEl.textContent = '';
+          parts.forEach((p, pi) => {
+            if (p) mainEl.appendChild(document.createTextNode(p));
+            if (pi < parts.length - 1) {
+              const span = document.createElement('span');
+              span.className = 'blank-filled-word';
+              span.textContent = ans;
+              mainEl.appendChild(span);
+            }
+          });
+        }
+      }
       setTimeout(() => speakText(replySpeech), 160);
       let shieldDmg = 1;
       if (isCrit && blade.bossDoubleBreak && state.bossShields >= 2 && Math.random() < 0.5) {
@@ -1815,7 +1865,7 @@
         } else {
           loadNextQuestion();
         }
-      }, 1050);
+      }, isBlankBoss ? 1750 : 1050);
     } else {
       state.hitStop = state.phase === 'blitz' ? 0.035 : (isCrit ? 0.085 : 0.055);
       state.shake = isCrit ? 11 : 7;
@@ -1878,6 +1928,7 @@
       return;
     }
 
+    window.audioEngine?.stopSpeaking?.();
     playSfx('hit');
     state.combo = 0;
     state.heroHurt = 0.85;

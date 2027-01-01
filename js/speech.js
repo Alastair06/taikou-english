@@ -40,6 +40,8 @@ class AudioEngine {
     // Web Speech API 麦克风发音评测引擎
     this.recognizer = null;
     this.isListening = false;
+    this._speakSeq = 0;
+    this._blankTimer = null;
 
     this.ensureAudioContext();
     this.initVoices();
@@ -254,6 +256,219 @@ class AudioEngine {
     return matrix[b.length][a.length];
   }
 
+  stopSpeaking() {
+    this._speakSeq += 1;
+    if (this._blankTimer) {
+      clearTimeout(this._blankTimer);
+      this._blankTimer = null;
+    }
+    if (this.wordAudio) {
+      try {
+        this.wordAudio.onended = null;
+        this.wordAudio.onplaying = null;
+        this.wordAudio.onerror = null;
+        this.wordAudio.pause();
+        this.wordAudio.currentTime = 0;
+      } catch (e) {}
+    }
+    if (this.speechSynth) {
+      try {
+        this.speechSynth.cancel();
+      } catch (e) {}
+    }
+    this.activeUtterance = null;
+  }
+
+  playBlankChime() {
+    const ctx = this.ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 587.33, type: 'sine', start: 0, dur: 0.095, gain: 0.065 },
+        { freq: 739.99, type: 'triangle', start: 0.045, dur: 0.11, gain: 0.048 }
+      ];
+      notes.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = n.type;
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+        g.gain.setValueAtTime(0.0001, now + n.start);
+        g.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur + 0.02);
+      });
+    } catch (e) {}
+  }
+
+  _speakSegmentSynthAsync(text, rate, seqId) {
+    return new Promise((resolve) => {
+      if (seqId !== this._speakSeq || !this.speechSynth) {
+        resolve();
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (safetyId) clearTimeout(safetyId);
+        if (this.activeUtterance === u) this.activeUtterance = null;
+        resolve();
+      };
+      const safetyMs = Math.max(2600, text.length * 150);
+      const safetyId = setTimeout(finish, safetyMs);
+      let u = null;
+      try {
+        if (this.speechSynth.paused) this.speechSynth.resume();
+        u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.volume = 1.0;
+        if (this.selectedVoice) u.voice = this.selectedVoice;
+        u.rate = (rate !== null && rate > 0) ? rate : this.speechRate;
+        u.pitch = 1.0;
+        this.activeUtterance = u;
+        u.onend = finish;
+        u.onerror = finish;
+        this.speechSynth.speak(u);
+      } catch (e) {
+        finish();
+      }
+    });
+  }
+
+  _speakSegmentAsync(text, rate, seqId) {
+    const clean = (text || '').trim();
+    if (!clean || seqId !== this._speakSeq) return Promise.resolve();
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return this._speakSegmentSynthAsync(clean, rate, seqId);
+    }
+
+    if (!this.wordAudio && typeof document !== 'undefined') {
+      try {
+        this.wordAudio = document.createElement('audio');
+        this.wordAudio.id = 'taikou-word-audio';
+        this.wordAudio.setAttribute('playsinline', '');
+        this.wordAudio.setAttribute('webkit-playsinline', '');
+        this.wordAudio.preload = 'auto';
+        document.body.appendChild(this.wordAudio);
+      } catch (e) {}
+    }
+
+    if (!this.wordAudio) {
+      return this._speakSegmentSynthAsync(clean, rate, seqId);
+    }
+
+    return new Promise((resolve) => {
+      if (seqId !== this._speakSeq) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      let started = false;
+      const safetyMs = Math.max(2600, clean.length * 150);
+      const clearTimers = () => {
+        if (connectTimer) clearTimeout(connectTimer);
+        if (safetyTimer) clearTimeout(safetyTimer);
+      };
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        if (this.wordAudio) {
+          this.wordAudio.onended = null;
+          this.wordAudio.onplaying = null;
+          this.wordAudio.onerror = null;
+        }
+        resolve();
+      };
+      const fallbackToLocal = () => {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        if (this.wordAudio) {
+          this.wordAudio.onended = null;
+          this.wordAudio.onplaying = null;
+          this.wordAudio.onerror = null;
+        }
+        if (seqId !== this._speakSeq) {
+          resolve();
+          return;
+        }
+        this._speakSegmentSynthAsync(clean, rate, seqId).then(resolve);
+      };
+
+      const connectTimer = setTimeout(() => {
+        if (!started) fallbackToLocal();
+      }, 1200);
+      const safetyTimer = setTimeout(done, safetyMs);
+
+      try {
+        this.wordAudio.pause();
+        this.wordAudio.currentTime = 0;
+      } catch (e) {}
+
+      const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=2`;
+      this.wordAudio.src = audioUrl;
+      this.wordAudio.playbackRate = (rate !== null && rate > 0) ? rate : 1.0;
+
+      this.wordAudio.onplaying = () => {
+        if (seqId !== this._speakSeq) { done(); return; }
+        started = true;
+        if (connectTimer) clearTimeout(connectTimer);
+      };
+      this.wordAudio.onended = done;
+      this.wordAudio.onerror = fallbackToLocal;
+
+      const playPromise = this.wordAudio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (seqId !== this._speakSeq) { done(); return; }
+            started = true;
+            if (connectTimer) clearTimeout(connectTimer);
+          })
+          .catch(fallbackToLocal);
+      }
+    });
+  }
+
+  async speakBlankSentence(template, rate = null) {
+    if (!template || typeof template !== 'string') return;
+    this.unlockAudio();
+
+    if (!/_{2,}/.test(template)) {
+      this.speak(template, rate);
+      return;
+    }
+
+    this.stopSpeaking();
+    const seqId = this._speakSeq;
+    const parts = template.split(/_{2,}/);
+
+    for (let i = 0; i < parts.length; i++) {
+      if (seqId !== this._speakSeq) return;
+      const seg = parts[i].trim();
+      if (/[a-zA-Z0-9]/.test(seg)) {
+        await this._speakSegmentAsync(seg, rate, seqId);
+      }
+      if (i < parts.length - 1) {
+        if (seqId !== this._speakSeq) return;
+        this.playBlankChime();
+        await new Promise((resolve) => {
+          this._blankTimer = setTimeout(() => {
+            this._blankTimer = null;
+            resolve();
+          }, 320);
+        });
+        if (seqId !== this._speakSeq) return;
+      }
+    }
+  }
+
   /**
    * 纯正真人美音单词朗读系统 (双引擎智能降级)
    * 引擎 1 (主): HTML5 Audio 播放在线有道纯正美音真人录音 (100% 覆盖所有手机，包括无 Google TTS 的安卓手机与各版本 iOS)
@@ -261,6 +476,11 @@ class AudioEngine {
    */
   speak(text, rate = null) {
     if (!text || typeof text !== 'string') return;
+    this._speakSeq += 1;
+    if (this._blankTimer) {
+      clearTimeout(this._blankTimer);
+      this._blankTimer = null;
+    }
     this.unlockAudio();
 
     const clean = text.trim();

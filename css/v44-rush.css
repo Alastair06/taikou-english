@@ -4285,3 +4285,10 @@ body.theme-dark .town-chat-oral-step {
   color: #1E40AF;
   background: #DBEAFE;
 }
+
+.blank-filled-word {
+  color: #15803D;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 800;
+}

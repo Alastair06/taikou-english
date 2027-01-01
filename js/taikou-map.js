@@ -95,7 +95,7 @@
         const storyCity = ch && store.isCityUnlocked(ch.cityId) ? getCityById(ch.cityId) : null;
         const curCityId = store.isCityUnlocked(store.state.currentCityId)
           ? store.state.currentCityId
-          : (storyCity ? storyCity.id : 'kiyosu');
+          : (storyCity ? storyCity.id : 'sakai');
         centerBoardOnCity(getCityById(curCityId), true, storyCity);
       }, 100);
     });
@@ -146,7 +146,7 @@
     const storyCityId = ch ? ch.cityId : '';
     const curCityId = store.isCityUnlocked(store.state.currentCityId)
       ? store.state.currentCityId
-      : (storyCityId || 'kiyosu');
+      : (storyCityId || 'sakai');
     const curCity = getCityById(curCityId);
 
     // 1. 地域云雾标牌（点击可提示解锁幕数）
